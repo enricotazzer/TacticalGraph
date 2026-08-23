@@ -270,18 +270,33 @@ The pre-registered ablation, 3 seeds, mean over seeds:
 - **Seed spread is ~1e-5 and is not the uncertainty.** A logistic regression on a fixed fold is
   convex; the seeds differ only in initialisation. The bootstrap interval is the honest one.
 
-**The pass-choice layer is bounded and is reported as such.** `pass_candidates` builds ~164k
-options over ~47k decisions, but only **53.4%** of played passes land within 5 m of a visible
-team-mate, against a pre-registered 70% bar — the frame is taken at ball release and the receiver
-moves during flight. Two further constraints were registered before anything ran: behaviour
-propensities are unobserved, so importance weights need an *estimated* behaviour policy and IPS
-is biased rather than unbiased; and the reward would be xT x a fitted completion probability,
-so "the agent beats the human" would mean "the agent scores higher on our own value function",
-which is circular. Recorded as uninformative so it cannot be presented as a result later.
+**The pass-choice layer is built, exploratory, and bounded.** A conditional logit over the
+~164k candidates in ~47k decisions, reported as two claims that do not have the same standing.
+
+*Imitation* has a real label and could have failed. Top-1 accuracy, 3 seeds, ties given `1/k`:
+the learned `event+360` policy reaches **0.6137 / 0.6135** (control / headline) against **0.3227 /
+0.3218** for uniform and **0.4462 / 0.4681** for nearest-team-mate — **+0.291 and +0.168 over
+those two, significant in 3 of 3 seeds on both splits**, paired bootstrap resampled by match.
+`event+360` beats `event_only` by **+0.138 / +0.132**, and `frame_only` again beats `event_only`.
+Two independent tasks on this corpus now agree on the same ordering.
+
+*Value* under `P(complete) x xT(end) - xT(start)` is circular and is labelled so. The greedy agent
+tops that column by construction, since it maximises the quantity being measured. The informative
+part is the cross-comparison: **the value-maximising policy predicts human choice at 0.368, barely
+above guessing at 0.323.** Either players optimise something else or the reward is a poor proxy;
+this data cannot separate them.
+
+Three pre-registered bounds, all of which held. The chosen action is identifiable for **53.6%** of
+decisions against a 70% bar, so imitation is scored on that subset rather than patched by
+filtering to short passes. Behaviour propensities are unobserved, so every importance-weighted
+estimate is biased and ESS is printed beside it (0.14 of the sample for B1, 1.00 for the arm that
+*is* the behaviour model). And because the reward is computable at every candidate, the
+doubly-robust residual is **identically zero** — `residual_max_abs` is 0.0 in all six reports —
+so DR collapses onto the direct method. The estimator returns that residual rather than asserting
+the collapse in prose; it is the module's actual finding about off-policy evaluation.
 
 Open, if the module is taken further: a short-pass-only policy (candidates within 15 m, where
-identification is 72-84%) evaluated with self-normalised IPS and effective sample size reported
-next to every estimate.
+identification is 72-84%), which would trade the coverage bound for a selection one.
 
 ## Module 6 — Coach-facing dashboard (partially built)
 

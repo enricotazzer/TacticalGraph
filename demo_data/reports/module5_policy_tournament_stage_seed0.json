@@ -1,0 +1,206 @@
+{
+  "split": "tournament_stage",
+  "seed": 0,
+  "epsilon": 0.05,
+  "n_train_rows": 78761,
+  "n_test_rows": 44558,
+  "n_test_decisions": 12603,
+  "n_identifiable": 6873,
+  "identifiable_share": 0.5453,
+  "mean_candidates": 3.536,
+  "imitation": [
+    {
+      "policy": "B0 nearest",
+      "top1_accuracy": 0.46806,
+      "decision_log_loss": 2.33298
+    },
+    {
+      "policy": "B1 most advanced",
+      "top1_accuracy": 0.24342,
+      "decision_log_loss": 3.27317
+    },
+    {
+      "policy": "B2 played (human)",
+      "top1_accuracy": 1.0,
+      "decision_log_loss": 0.03454
+    },
+    {
+      "policy": "B3 uniform",
+      "top1_accuracy": 0.32183,
+      "decision_log_loss": 1.23855
+    },
+    {
+      "policy": "greedy value (agent)",
+      "top1_accuracy": 0.362,
+      "decision_log_loss": 1.24511
+    },
+    {
+      "policy": "imitation event_only",
+      "top1_accuracy": 0.48145,
+      "decision_log_loss": 1.123
+    },
+    {
+      "policy": "imitation frame_only",
+      "top1_accuracy": 0.52714,
+      "decision_log_loss": 1.03624
+    },
+    {
+      "policy": "imitation event+360",
+      "top1_accuracy": 0.61341,
+      "decision_log_loss": 0.90885
+    }
+  ],
+  "imitation_paired": {
+    "imitation event+360 vs B3 uniform": {
+      "delta_accuracy": 0.29159,
+      "ci_low": 0.27814,
+      "ci_high": 0.30514,
+      "significant": true
+    },
+    "imitation event+360 vs B0 nearest": {
+      "delta_accuracy": 0.14535,
+      "ci_low": 0.12934,
+      "ci_high": 0.16215,
+      "significant": true
+    },
+    "imitation event+360 vs imitation event_only": {
+      "delta_accuracy": 0.13197,
+      "ci_low": 0.12666,
+      "ci_high": 0.13866,
+      "significant": true
+    },
+    "greedy value vs B3 uniform": {
+      "delta_accuracy": 0.04017,
+      "ci_low": 0.02531,
+      "ci_high": 0.05561,
+      "significant": true
+    }
+  },
+  "value": [
+    {
+      "policy": "B0 nearest",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.001477,
+      "snips_value": -0.002025,
+      "ess": 2125.5,
+      "ess_share": 0.3093,
+      "clipped_share": 0.0035,
+      "mean_weight": 1.0129,
+      "dr_value": -0.001477,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "B1 most advanced",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.001632,
+      "snips_value": -0.00152,
+      "ess": 1026.5,
+      "ess_share": 0.1493,
+      "clipped_share": 0.0105,
+      "mean_weight": 0.8004,
+      "dr_value": -0.001632,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "B2 played (human)",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.000641,
+      "snips_value": -0.001477,
+      "ess": 4180.2,
+      "ess_share": 0.6082,
+      "clipped_share": 0.0271,
+      "mean_weight": 2.9767,
+      "dr_value": -0.000641,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "B3 uniform",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.001335,
+      "snips_value": -0.001637,
+      "ess": 3306.4,
+      "ess_share": 0.4811,
+      "clipped_share": 0.0007,
+      "mean_weight": 0.9271,
+      "dr_value": -0.001335,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "greedy value (agent)",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.000538,
+      "snips_value": -0.000414,
+      "ess": 3446.5,
+      "ess_share": 0.5015,
+      "clipped_share": 0.0006,
+      "mean_weight": 0.9202,
+      "dr_value": -0.000538,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "imitation event_only",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.001445,
+      "snips_value": -0.00195,
+      "ess": 4039.1,
+      "ess_share": 0.5877,
+      "clipped_share": 0.0007,
+      "mean_weight": 0.9614,
+      "dr_value": -0.001445,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "imitation frame_only",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.001082,
+      "snips_value": -0.00097,
+      "ess": 5298.4,
+      "ess_share": 0.7709,
+      "clipped_share": 0.0,
+      "mean_weight": 0.9748,
+      "dr_value": -0.001082,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    },
+    {
+      "policy": "imitation event+360",
+      "n_decisions": 12603,
+      "n_weighted": 6873,
+      "dm_value": -0.00105,
+      "snips_value": -0.001109,
+      "ess": 6873.0,
+      "ess_share": 1.0,
+      "clipped_share": 0.0,
+      "mean_weight": 1.0,
+      "dr_value": -0.00105,
+      "residual_mean": 0.0,
+      "residual_max_abs": 0.0
+    }
+  ],
+  "resources": {
+    "name": "pass-policy-tournament_stage",
+    "seconds": 1.02,
+    "peak_rss_mb": 566.2,
+    "gpu_peak_mb": 0.0,
+    "device": "mps (Apple Silicon)"
+  },
+  "caveats": [
+    "The chosen action is identifiable for only part of the decisions; imitation is scored on that subset and the share is reported above.",
+    "Behaviour propensities are estimated, not logged, so every importance-weighted estimate is biased. ESS is reported next to each.",
+    "The reward is this project's own model, so the doubly-robust residual is exactly zero and DR equals the direct method by construction.",
+    "No claim is made against B2 (the human policy). Beating it on our own reward is pre-registered as uninformative."
+  ]
+}

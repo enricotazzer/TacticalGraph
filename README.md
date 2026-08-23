@@ -903,6 +903,71 @@ so it is not reported as a pass. The completion model sidesteps this entirely: i
 pass to *this location* survives and never identifies a recipient, which is why it is the layer
 that carries the module.
 
+### The pass-choice layer — two claims, only one of which is evidence
+
+The RL leg is built and reported as **exploratory**, split into two claims that are not the same
+kind of statement. A conditional (McFadden) logit scores each visible team-mate and softmaxes over
+whichever candidates the frame happens to show — the choice set varies from decision to decision,
+which is exactly what that model is for, and 360 objects are anonymous so there is no player
+identity for a network to embed.
+
+**Claim 1 — imitation. Real observed label, and it could have failed.** Did we predict the pass a
+World Cup player actually made? Top-1 accuracy over test decisions, 3 seeds, ties given `1/k`
+credit rather than a free hit:
+
+| Policy | group_stage (control) | tournament_stage (confounded) |
+|---|---|---|
+| B1 · team-mate furthest up the pitch | 0.2390 | 0.2434 |
+| B3 · uniform over visible team-mates | 0.3227 | 0.3218 |
+| greedy value · the agent, maximising our reward | 0.3680 | 0.3622 |
+| B0 · nearest visible team-mate | 0.4462 | 0.4681 |
+| imitation · event geometry only | 0.4755 | 0.4814 |
+| imitation · 360 features only | 0.5484 | 0.5271 |
+| **imitation · both** | **0.6137** | **0.6135** |
+
+Read these against B3, not against zero: with 3.57 candidates per decision, guessing already
+scores 32%. The learned policy beats uniform by **+0.291 / +0.292** and the nearest-team-mate
+baseline by **+0.168 / +0.145**, significant in 3 of 3 seeds on both splits under a paired
+bootstrap resampled *by match*. `event+360` beats `event_only` by **+0.138 / +0.132**, 3 of 3 —
+**the same ordering as the completion layer, and `frame_only` again beats `event_only`.** Two
+independent tasks on the same corpus agree that where the opponents stood carries more than the
+event geometry does.
+
+**Claim 2 — value under our own reward. Circular, and reported as such.** Under
+`P(complete) × xT(end) − xT(start)`, the greedy agent scores −0.00031 against the human's
+−0.00064 on the control split. That is not a finding: the greedy policy selects the candidate
+maximising the exact quantity the column measures, so its lead is arithmetic. Pre-registered
+target 4 set no bar against B2 and none is claimed.
+
+The cross-comparison between the two tables is where the interesting thing sits. **The
+value-maximising agent predicts human choices at 0.368 — barely above the 0.323 of guessing.**
+World Cup players are not picking the option that maximises completion-weighted threat. That
+admits two readings and this data cannot separate them: either the players are optimising
+something else (tempo, risk, what happens two passes later), or our reward is a poor proxy for
+what a good pass is. Stating which would require exactly the ground truth the module does not
+have.
+
+**Off-policy evaluation was built, and the honest result is that it collapses.** SNIPS, the
+doubly-robust estimator, weight clipping and effective sample size are all implemented in
+[`eval/off_policy.py`](src/tacticalgraph/eval/off_policy.py). Two things defeat them here, both
+registered in advance:
+
+- **Behaviour propensities are not logged.** These are human decisions with no action
+  distribution, so the denominator of every importance ratio is *estimated*, which makes IPS
+  biased rather than unbiased. Nothing reports a bare IPS number, and ESS sits next to every
+  estimate — it ranges from 0.14 of the sample for B1 to 1.00 for the arm that *is* the behaviour
+  model.
+- **The reward is computable for every candidate, not just the taken one.** Importance sampling
+  exists to recover the outcome of actions nobody took; here there are none. The doubly-robust
+  residual `r − Q(s, a)` is therefore identically zero — `residual_max_abs` is **0.0** in all six
+  reports — and DR is the direct method wearing a different name. That is the module's actual
+  finding about off-policy evaluation, and the estimator returns the residual so the collapse is
+  visible in the output rather than asserted in prose.
+
+The bound underneath all of it: **the chosen action is identifiable for only 53.6% of decisions**,
+so imitation is scored on that subset, and the action space averages 3.57 candidates rather than
+the ten a complete frame would give.
+
 ### Trained on Kaggle
 
 Extraction and training are deliberately split. `scripts/build_pass_options.py` runs locally
@@ -936,6 +1001,8 @@ Everything runs on a laptop; nothing here needs a Kaggle GPU session, which is t
 | M5 360 ingest + coverage check (64 matches) | 17.2 s | 822 MB | 1.8 M frame objects |
 | M5 feature extraction (57k passes + 164k candidates) | 52.3 s | 836 MB | writes a 6.2 MB portable parquet |
 | M5 completion ablation (5 arms + bootstrap) | 0.1 s | 327 MB | logistic; runs on Kaggle CPU |
+| M5 feature extraction incl. per-split xT surfaces | 55.0 s | 871 MB | two surfaces, each fitted on its own train fold |
+| M5 pass-choice policy (8 policies + OPE + bootstrap) | 0.6 s | 540 MB | conditional logit; no GPU |
 
 Device: Apple M-series (MPS). GPU allocation is reported as ~0 MB because these graphs
 (~13 nodes each, 1,520 graphs) are trained full-batch on CPU tensors — neighbour sampling
@@ -966,6 +1033,16 @@ python scripts/train_outcome.py                       # Module 3
 python scripts/train_outcome.py --split within_season  # control
 python scripts/train_patterns.py --k 8                # Module 4
 python scripts/review_patterns.py                     # review sheet + figures
+
+# Module 5 lives on its own 360 corpus
+python scripts/ingest.py --corpus world_cup_2022 --statsbomb
+python scripts/build_spadl.py --corpus world_cup_2022 --provider statsbomb
+python scripts/measure_360_coverage.py --corpus world_cup_2022   # the gating measurement
+python scripts/build_pass_options.py --corpus world_cup_2022     # portable parquet + xT surfaces
+for s in group_stage tournament_stage; do for k in 0 1 2; do
+  python scripts/train_pass_completion.py --split $s --seed $k   # headline, real label
+  python scripts/train_pass_policy.py     --split $s --seed $k   # exploratory policy
+done; done
 
 python scripts/export_demo_bundle.py         # refresh demo_data/
 pytest                                       # 74 tests
@@ -1012,12 +1089,19 @@ pytest                                       # 74 tests
   `tournament_stage` is reported next to an unconfounded `group_stage` control. Nothing from
   Module 5 transfers back to the league analysis.
 - **Module 5's pass-choice layer is bounded by an action space 360 can only partly identify** —
-  53.4% of played passes land within 5 m of a visible team-mate. The completion model avoids
-  this; a policy built on the candidate table would inherit it, alongside two further problems
-  registered in advance: behaviour propensities are unobserved (so IPS would be biased, not
-  unbiased), and the reward would be this project's own value model.
+  53.6% of decisions have a recoverable chosen action, against a pre-registered 70% bar, so
+  imitation is scored on that subset and the module is reported as data-limited rather than
+  patched by filtering to short passes (which would select on the action taken). The completion
+  model avoids the problem entirely. Two further bounds were registered before anything ran and
+  both held: behaviour propensities are unobserved, so every importance-weighted estimate is
+  biased and ESS is reported beside it; and the reward is this project's own value model, which
+  makes the doubly-robust residual identically zero and collapses DR onto the direct method.
+- **The value-maximising policy is not a model of how football is played.** It predicts human
+  pass choice at 0.368 against 0.323 for guessing. Either players optimise something other than
+  completion-weighted xT, or that reward is a poor proxy; this data cannot separate the two, and
+  no claim is made against the human policy in either direction.
 - **Modules 1-4 have no 360 freeze-frame data.** Premier League 2015/16 has 0 of 380 matches;
-  Serie A has none in either season. Module 5's pass-choice RL agent needs a third corpus
+  Serie A has none in either season. Module 5 therefore needs a third corpus
   (World Cup 2022, 64 matches, or Euro 2024, 51), which departs from the league framing. 360 is
   also anonymous and partially visible — measured on a real match: **mean 14.9 of 22 players,
   0% of frames with all 22**, only `teammate`/`actor`/`keeper` flags and no player ids — so the

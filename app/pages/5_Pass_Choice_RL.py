@@ -27,6 +27,7 @@ st.warning(
 
 ALL = reports()
 completion = {k: v for k, v in ALL.items() if k.startswith("module5_completion_")}
+policy = {k: v for k, v in ALL.items() if k.startswith("module5_policy_")}
 coverage = ALL.get("module5_360_coverage")
 
 # ============================================================== the headline result
@@ -159,11 +160,136 @@ else:
     st.caption("Coverage report not in the bundle — run `scripts/measure_360_coverage.py`.")
 
 st.divider()
-st.subheader("The pass-choice layer, and what it can honestly claim")
+st.subheader("The pass-choice layer — two claims with very different standing")
 st.markdown(
-    "The candidate table (`module5_pass_candidates.parquet`, ~164k options over ~47k decisions) "
-    "is built and shipped, and a policy over it would be a one-step offline contextual bandit. "
-    "Two things bound what it could report, both stated before anything was run:\n\n"
+    "The layer above the completion model asks which team-mate should get the ball. It is "
+    "reported as **exploratory**, and it is split into two claims that are not the same kind of "
+    "statement:\n\n"
+    "- **Imitation** — did we predict the pass a World Cup player actually made? The label is "
+    "real, the baselines are explicit, and it can fail.\n"
+    "- **Value** — what does each policy score under `P(complete) × xT(end) − xT(start)`? That "
+    "reward is *our own model*, so this one is circular and is never presented as skill."
+)
+
+if not policy:
+    st.caption(
+        "No policy reports in the bundle — run "
+        "`python scripts/train_pass_policy.py --split group_stage`."
+    )
+else:
+    POLICY_ORDER = [
+        "B3 uniform", "B0 nearest", "B1 most advanced", "greedy value (agent)",
+        "imitation event_only", "imitation frame_only", "imitation event+360",
+        "B2 played (human)",
+    ]
+    POLICY_LABEL = {
+        "B3 uniform": "B3 · uniform over visible team-mates",
+        "B0 nearest": "B0 · nearest visible team-mate",
+        "B1 most advanced": "B1 · team-mate furthest up the pitch",
+        "B2 played (human)": "B2 · the pass actually played — uninformative by design",
+        "greedy value (agent)": "greedy value · the agent, maximising our reward",
+        "imitation event_only": "imitation · event geometry only",
+        "imitation frame_only": "imitation · 360 features only",
+        "imitation event+360": "imitation · both",
+    }
+    policy_split = st.radio(
+        "Split ",
+        sorted({r["split"] for r in policy.values()}),
+        horizontal=True,
+        format_func=lambda s: (
+            "group_stage — unconfounded control" if s == "group_stage"
+            else "tournament_stage — headline, CONFOUNDED"
+        ),
+        key="policy_split",
+    )
+    picked = [r for r in policy.values() if r["split"] == policy_split]
+    first = picked[0]
+
+    a, b, c = st.columns(3)
+    a.metric("Test decisions", f"{first['n_test_decisions']:,}", border=True)
+    b.metric("Candidates per decision", f"{first['mean_candidates']:.2f}",
+             "not the 10 a full frame would give", border=True)
+    c.metric("Chosen action identifiable", f"{first['identifiable_share']:.1%}",
+             "target ≥70% — FAILED", delta_color="inverse", border=True)
+
+    st.markdown("**Claim 1 — imitation.** Real observed label; scored on the identifiable subset.")
+    imitation = pd.DataFrame(
+        [{"seed": r["seed"], **row} for r in picked for row in r["imitation"]]
+    )
+    table = (
+        imitation.groupby("policy")[["top1_accuracy", "decision_log_loss"]]
+        .mean()
+        .reindex([m for m in POLICY_ORDER if m in set(imitation["policy"])])
+        .round(4)
+        .reset_index()
+    )
+    table["policy"] = table["policy"].map(POLICY_LABEL).fillna(table["policy"])
+    table.columns = ["Policy", "Top-1 accuracy ↑", "Decision log loss ↓"]
+    st.dataframe(table, hide_index=True, width="stretch")
+
+    uniform = float(
+        imitation[imitation["policy"] == "B3 uniform"]["top1_accuracy"].mean()
+    )
+    st.caption(
+        f"Read every accuracy against B3, not against zero: with "
+        f"{first['mean_candidates']:.2f} candidates per decision, guessing already scores "
+        f"{uniform:.1%}. B2 scores 1.000 by construction — it *is* the played pass."
+    )
+
+    deltas = [r["imitation_paired"]["imitation event+360 vs B3 uniform"] for r in picked]
+    mean_delta = float(np.mean([d["delta_accuracy"] for d in deltas]))
+    n_sig = sum(bool(d["significant"]) for d in deltas)
+    st.success(
+        f"**The imitation policy beats uniform by {mean_delta:+.3f} top-1 accuracy**, "
+        f"significant in {n_sig} of {len(deltas)} seeds under a paired bootstrap **resampled by "
+        "match**. Human pass choice is partly predictable from the frame — which is a weaker and "
+        "much better-supported statement than anything about optimal play."
+    )
+
+    st.markdown("**Claim 2 — value under our own reward.** Circular; reported, never claimed.")
+    value = pd.DataFrame([{"seed": r["seed"], **row} for r in picked for row in r["value"]])
+    value_table = (
+        value.groupby("policy")[["dm_value", "snips_value", "dr_value", "ess_share"]]
+        .mean()
+        .reindex([m for m in POLICY_ORDER if m in set(value["policy"])])
+        .round(5)
+        .reset_index()
+    )
+    value_table["policy"] = value_table["policy"].map(POLICY_LABEL).fillna(value_table["policy"])
+    value_table.columns = ["Policy", "Direct method", "SNIPS", "Doubly robust", "ESS / n"]
+    st.dataframe(value_table, hide_index=True, width="stretch")
+
+    st.warning(
+        "**The greedy agent wins this table by construction.** It selects the candidate that "
+        "maximises the very quantity the column measures, so its lead is arithmetic, not "
+        "football. That is why no target was ever set against B2, and why the module's headline "
+        "is the completion model rather than this."
+    )
+
+    with st.expander("Why doubly-robust equals the direct method exactly"):
+        st.markdown(
+            "Importance sampling exists to recover the reward of actions that were **not** "
+            "taken. Here the reward is `P(complete) × xT(end) − xT(start)`, computable at every "
+            "candidate, so there is no unobserved outcome to recover: the doubly-robust residual "
+            "`r − Q(s, a)` is identically zero and DR collapses onto the direct method on every "
+            "dataset. The reports carry `residual_max_abs` so the collapse is visible in the "
+            "output rather than asserted in prose.\n\n"
+            "The **ESS / n** column is the one to read in the SNIPS row. Behaviour propensities "
+            "are not logged — they are estimated by a model fitted here — so every "
+            "importance-weighted estimate is biased, and a policy far from human behaviour "
+            "burns effective sample size to reach its number."
+        )
+
+st.divider()
+st.subheader("What the policy layer cannot claim, stated before it was run")
+
+st.markdown(
+    "Three constraints were pre-registered before any number was produced, so none of them is "
+    "an excuse written afterwards:\n\n"
+    "0. **The chosen action is identifiable for only ~53% of decisions**, against a "
+    "pre-registered bar of 70%. The module is reported as data-limited rather than patched by "
+    "filtering to the short passes where the match rate clears the bar — that would select on "
+    "the action actually taken.\n"
     "1. **Behaviour propensities are not observed.** These are human decisions with no logged "
     "action distribution, so importance weights need an *estimated* behaviour policy — which "
     "makes IPS biased rather than unbiased. Any estimate must be self-normalised or "

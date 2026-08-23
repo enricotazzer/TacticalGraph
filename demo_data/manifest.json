@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-22T18:16:12+00:00",
-  "git_sha": "02f179e",
+  "generated_at": "2026-08-23T10:04:40+00:00",
+  "git_sha": "cebb11b",
   "source": "/Volumes/T7/tacticalgraph/corpora/premier_league",
   "corpus": "premier_league",
   "corpus_label": "Premier League 2015/16",
@@ -126,6 +126,12 @@
     "module5_completion_tournament_stage_seed0.json",
     "module5_completion_tournament_stage_seed1.json",
     "module5_completion_tournament_stage_seed2.json",
+    "module5_policy_group_stage_seed0.json",
+    "module5_policy_group_stage_seed1.json",
+    "module5_policy_group_stage_seed2.json",
+    "module5_policy_tournament_stage_seed0.json",
+    "module5_policy_tournament_stage_seed1.json",
+    "module5_policy_tournament_stage_seed2.json",
     "pattern_review_sheet_gru-autoencoder.csv",
     "pattern_review_sheet_hand-crafted.csv"
   ]

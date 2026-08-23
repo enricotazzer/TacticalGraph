@@ -104,6 +104,12 @@ reported as a pass. **This is a limit of the action-space formulation, not of th
 is why Module 5's headline is the completion model, which never needs to identify a recipient.
 Reproduce with `scripts/measure_360_coverage.py`.
 
+The pass-choice layer was built anyway, as an explicitly exploratory arm, and this number is the
+bound it carries: imitation is scored only on the ~53% of decisions with a recoverable choice, and
+the surviving action space averages **3.57 candidates** rather than the ten a complete frame would
+offer -- so uniform guessing already scores 32%, which is what every accuracy figure there is read
+against. See `scripts/train_pass_policy.py`.
+
 ## Tracking data
 
 Tracking is the only data that fully answers off-ball questions: continuous, identified, and

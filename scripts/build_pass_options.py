@@ -37,6 +37,7 @@ from tacticalgraph.features.pass_options import (  # noqa: E402
     pass_candidates,
     pass_completion_features,
 )
+from tacticalgraph.features.xthreat import fit_xthreat_grid, xt_at  # noqa: E402
 
 log = logging.getLogger("build_pass_options")
 
@@ -98,6 +99,18 @@ def main() -> int:
             for kind in spec.split_kinds:
                 split = temporal_split(games, kind=kind, corpus=args.corpus)
                 candidates[f"fold_{kind}"] = split.assign(candidates["game_id"])
+                reject_random_split(candidates[f"fold_{kind}"], candidates["game_id"])
+
+                # One xT surface per split, each fitted on that split's own train fold. Sharing a
+                # single surface would leak the tournament split's knockout matches into the
+                # group-stage control's rewards -- the whole reason that control exists.
+                grid = fit_xthreat_grid(actions, split.train)
+                candidates[f"xt_start_{kind}"] = xt_at(
+                    grid, candidates["start_x"], candidates["start_y"]
+                )
+                candidates[f"xt_end_{kind}"] = xt_at(
+                    grid, candidates["end_x"], candidates["end_y"]
+                )
             cand_out = paths.derived / "module5_pass_candidates.parquet"
             candidates.to_parquet(cand_out, index=False)
             log.info("wrote %d candidate rows -> %s (%.1f MB)", len(candidates), cand_out,
@@ -114,8 +127,9 @@ def main() -> int:
             f"{name}={int(n) if pd.notna(n) else 0}" for name, n in counts.items()
         ))
     print()
-    print("Upload module5_pass_features.parquet as a Kaggle Dataset; train with")
-    print("  python scripts/train_pass_completion.py --table <path> --split <kind>")
+    print("Train the two layers with")
+    print("  python scripts/train_pass_completion.py --split <kind>   # headline, real label")
+    print("  python scripts/train_pass_policy.py     --split <kind>   # exploratory policy")
     print(f"resource footprint: {monitor.summary()}")
     return 0
 

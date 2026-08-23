@@ -23,6 +23,7 @@ import logging
 import numpy as np
 import pandas as pd
 
+from tacticalgraph.config import PITCH_LENGTH, PITCH_WIDTH
 from tacticalgraph.data.recipient import PASS_LIKE_TYPES
 
 log = logging.getLogger(__name__)
@@ -72,6 +73,61 @@ def fit_xthreat(
         len(values),
     )
     return pd.Series(values, index=actions.index)
+
+
+def fit_xthreat_grid(
+    actions: pd.DataFrame,
+    train_game_ids: set[int] | frozenset[int],
+    grid_length: int = GRID_LENGTH,
+    grid_width: int = GRID_WIDTH,
+) -> np.ndarray:
+    """The fitted xT *surface*, as a `(grid_width, grid_length)` array.
+
+    `fit_xthreat` rates actions that happened. Module 5 needs to value passes that were **not**
+    played -- a candidate team-mate standing where the ball never went -- so it needs the surface
+    itself rather than the ratings. Same fit, same fit-on-train-only rule, different return type.
+
+    Row order follows `socceraction`'s own convention (`grid[w - 1 - yj, xi]`, row 0 = the top of
+    the pitch), which `xt_at` reproduces. Reading the grid with the axes swapped is a silent error
+    -- the array is square-ish and every value is a plausible probability -- so nothing outside
+    this module should index it directly.
+    """
+    from socceraction.xthreat import ExpectedThreat
+
+    if not train_game_ids:
+        raise ValueError("train_game_ids is empty; xT must be fitted on a non-empty training fold")
+
+    train_actions = actions[actions["game_id"].isin(train_game_ids)]
+    if train_actions.empty:
+        raise ValueError(
+            "no actions match train_game_ids -- check the split was assigned before fitting"
+        )
+
+    model = ExpectedThreat(l=grid_length, w=grid_width)
+    model.fit(train_actions)
+    grid = np.asarray(model.xT, dtype=float)
+    log.info(
+        "xT surface fitted on %d train games: %s grid, range %.4f-%.4f",
+        train_actions["game_id"].nunique(),
+        grid.shape,
+        grid.min(),
+        grid.max(),
+    )
+    return grid
+
+
+def xt_at(grid: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Value the surface at arbitrary pitch coordinates, clamped to the pitch.
+
+    Nearest-cell, not interpolated, so a location and the action that ends there get exactly the
+    same number -- an interpolated candidate would not be comparable to `fit_xthreat`'s ratings.
+    Off-pitch coordinates are clamped rather than rejected: SPADL end locations can sit fractionally
+    outside the touchline, and dropping those passes would bias the sample toward the middle.
+    """
+    width, length = grid.shape
+    xi = np.clip((np.asarray(x, dtype=float) / PITCH_LENGTH * length).astype(int), 0, length - 1)
+    yj = np.clip((np.asarray(y, dtype=float) / PITCH_WIDTH * width).astype(int), 0, width - 1)
+    return grid[width - 1 - yj, xi]
 
 
 def player_threat(
