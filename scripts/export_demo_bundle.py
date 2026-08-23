@@ -222,6 +222,25 @@ def main() -> int:
         shutil.copy2(report, BUNDLE_DIR / "reports" / report.name)
         manifest["reports"].append(report.name)
 
+    # Module 5 lives on the 360 corpus, which is never the corpus being exported: Modules 1-4
+    # belong on a league season and Module 5 needs freeze frames, which only the World Cup has.
+    # Its reports are a few KB of JSON, so the app can show all six modules from one bundle
+    # rather than forcing a corpus switch mid-demo. The page states the corpus explicitly.
+    for slug, spec in CORPORA.items():
+        if not spec.has_360 or slug == paths.corpus:
+            continue
+        try:
+            other = Paths.load(slug)
+        except Exception as exc:  # noqa: BLE001 - a missing 360 corpus must not fail the export
+            log.warning("skipping Module 5 reports from %s: %s", slug, exc)
+            continue
+        for report in sorted(other.reports.glob("module5_*.json")):
+            if report.name.startswith("._"):
+                continue
+            shutil.copy2(report, BUNDLE_DIR / "reports" / report.name)
+            manifest["reports"].append(report.name)
+            log.info("%-38s (module 5, from %s)", report.name, slug)
+
     # Module 4 human-review sheets (blank verdict column until a person fills them in).
     for sheet in sorted(paths.reports.glob(COPY_CSV_GLOB)):
         if sheet.name.startswith("._"):

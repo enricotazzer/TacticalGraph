@@ -112,6 +112,17 @@ class Paths:
         return self.root / "raw" / "statsbomb"
 
     @property
+    def raw_statsbomb_360(self) -> Path:
+        """360 freeze frames, keyed by the same globally unique match id as the events.
+
+        Shared rather than per-corpus for the same reason `raw_statsbomb` is: only one corpus
+        has 360 today, but the tree is keyed by match id and a second one would reuse, not
+        collide. StatsBomb's own path segment is `three-sixty`, which is what
+        `download_statsbomb_season` requests, so the local name matches the remote one.
+        """
+        return self.root / "raw" / "statsbomb" / "three-sixty"
+
+    @property
     def raw_wyscout(self) -> Path:
         return self.root / "raw" / "wyscout"
 
@@ -203,6 +214,21 @@ PREMIER_LEAGUE_2015 = SeasonSpec(
     n_matches_expected=380,
 )
 
+# FIFA World Cup 2022: the only corpus here with 360 freeze frames, and the only reason it
+# exists. Module 5 needs to know where the *other* players were, which no amount of event data
+# supplies. 64 matches is far too few for Module 3 (whose unit is a match) but ample for Module 5
+# (whose unit is a pass, ~50k of them), so this corpus hosts Module 5 and nothing else.
+#
+# The cost is honest and worth stating: it is a tournament, not a league, so it departs from the
+# framing the rest of the project keeps, and its knockout rounds differ systematically from its
+# group stage. See `eval.splits` for how that confound is controlled.
+WORLD_CUP_2022 = SeasonSpec(
+    key="2022",
+    provider="statsbomb",
+    label="FIFA World Cup 2022",
+    n_matches_expected=64,
+)
+
 STATSBOMB_BASE_URL = "https://raw.githubusercontent.com/statsbomb/open-data/master/data"
 
 # StatsBomb open-data identifiers for Serie A 2015/16, kept as module constants for
@@ -262,9 +288,25 @@ PREMIER_LEAGUE_CORPUS = CorpusSpec(
     ),
 )
 
+WORLD_CUP_CORPUS = CorpusSpec(
+    slug="world_cup_2022",
+    label="FIFA World Cup 2022",
+    seasons=(WORLD_CUP_2022,),
+    split_kinds=("tournament_stage", "group_stage"),
+    statsbomb_ids=((43, 106),),
+    uses_wyscout=False,
+    has_360=True,
+    notes=(
+        "The only corpus with 360 freeze frames (64 of 64 matches), which is what Module 5 "
+        "needs and no event stream supplies. Hosts Module 5 only: 64 matches is too few for "
+        "Module 3, whose unit is a match, while Module 5's unit is a pass."
+    ),
+)
+
 CORPORA: dict[str, CorpusSpec] = {
     SERIE_A_CORPUS.slug: SERIE_A_CORPUS,
     PREMIER_LEAGUE_CORPUS.slug: PREMIER_LEAGUE_CORPUS,
+    WORLD_CUP_CORPUS.slug: WORLD_CUP_CORPUS,
 }
 
 # Union of split kinds across all corpora, for `--split` argparse choices. The *valid* set

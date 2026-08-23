@@ -1,0 +1,66 @@
+{
+  "split": "group_stage",
+  "seed": 0,
+  "n_train": 14431,
+  "n_test": 13908,
+  "test_completion_rate": 0.82801,
+  "results": [
+    {
+      "model": "B0 base rate",
+      "log_loss": 0.45918,
+      "brier": 0.14245,
+      "auc": 0.5
+    },
+    {
+      "model": "B1 length only",
+      "log_loss": 0.44315,
+      "brier": 0.13505,
+      "auc": 0.5716
+    },
+    {
+      "model": "event_only",
+      "log_loss": 0.36459,
+      "brier": 0.11256,
+      "auc": 0.8068
+    },
+    {
+      "model": "event+360",
+      "log_loss": 0.30737,
+      "brier": 0.09777,
+      "auc": 0.88616
+    },
+    {
+      "model": "frame_only",
+      "log_loss": 0.32413,
+      "brier": 0.10318,
+      "auc": 0.87203
+    }
+  ],
+  "paired": {
+    "event+360 vs event_only": {
+      "delta_log_loss": -0.05722,
+      "ci_low": -0.06387,
+      "ci_high": -0.04917,
+      "significant": true
+    },
+    "event_only vs B1 length only": {
+      "delta_log_loss": -0.07855,
+      "ci_low": -0.08768,
+      "ci_high": -0.07049,
+      "significant": true
+    },
+    "event+360 vs B1 length only": {
+      "delta_log_loss": -0.13577,
+      "ci_low": -0.14496,
+      "ci_high": -0.12676,
+      "significant": true
+    }
+  },
+  "resources": {
+    "name": "pass-completion-group_stage",
+    "seconds": 0.13,
+    "peak_rss_mb": 326.9,
+    "gpu_peak_mb": 0.0,
+    "device": "mps (Apple Silicon)"
+  }
+}

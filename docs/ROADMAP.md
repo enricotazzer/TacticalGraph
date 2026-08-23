@@ -11,6 +11,10 @@ re-litigated later. Data availability is documented separately in
   Modules 1–4. One provider, one complete season, so no provider confound.
 - **`serie_a`** (760 matches, StatsBomb + Wyscout) is retained as a cross-*provider*
   generalisation study, which is the only question it can answer cleanly.
+- **`world_cup_2022`** (64 matches, StatsBomb, all with 360) hosts **Module 5 and nothing else**.
+  64 matches is far too few for Module 3, whose unit is a match; Module 5's unit is a pass, of
+  which there are ~57k. The cost is honest: it is a tournament, not a league, so nothing
+  transfers back to the league analysis in either direction.
 - **Tracking is out of scope.** No open tracking exists at league-season scale. If it is ever
   added, PFF FC's World Cup 2022 release (64 matches, 30 fps, identified players) is the
   candidate, because it overlaps StatsBomb's WC 2022 events and 360 exactly.
@@ -236,27 +240,48 @@ not. These are real limitations, not speculation — the measurements behind the
    on StatsBomb); out-of-possession is not. Splitting on `possession_team_id` is cheap and
    would at least stop contested touches polluting the possession network.
 
-## Module 5 — RL pass choice (BLOCKED)
+## Module 5 — pass completion and pass choice: IMPLEMENTED
 
-One-step offline contextual bandit rather than a simulator, framed honestly as an exploratory
-value estimator.
+Built on `world_cup_2022`. The module has two layers with very different evidential status, and
+which one is the headline was decided by a measurement rather than by preference.
 
-- **State** — graph over visible players in a 360 freeze-frame.
-- **Action** — which visible team-mate to pass to (≤10 discrete).
-- **Reward** — xThreat delta of the resulting position, discounted by a learned completion
-  probability.
-- **Baselines** — most-advanced team-mate, nearest team-mate, and the pass actually played.
-- **Evaluation** — off-policy (IPS / doubly-robust) on held-out matches.
+**The headline is pass completion, because its label is observed.** Whether a pass completed is
+in the data; which team-mate a player *should* have chosen is not. A policy can therefore only be
+scored against a value function this project invented, while completion can be scored the way
+Modules 2-4 are — explicit baselines, a temporal split, a paired bootstrap resampled by match.
 
-Two hard constraints:
+The pre-registered ablation, 3 seeds, mean over seeds:
 
-1. **Neither corpus has 360 data.** Premier League 2015/16 has 0 of 380; Serie A has none in
-   either season. Module 5 needs a third corpus — World Cup 2022 (64 matches) or Euro 2024
-   (51) — and the README must say so. Note this *helps* Module 5, whose unit is a pass
-   (~50k decisions in 64 matches), while it would hurt Module 3, whose unit is a match.
-2. **360 freeze-frames are anonymous and partially visible** — mean 14.9 of 22 players, never
-   all 22. The action space is therefore position slots, not named players, and the true
-   recipient must be matched to the nearest frame object by `end_location`.
+| | group_stage (control) | tournament_stage (confounded) |
+|---|---|---|
+| B0 completion rate of the train fold | 0.4592 / AUC 0.500 | 0.4411 / 0.500 |
+| B1 logistic on pass length alone | 0.4432 / 0.572 | 0.4201 / 0.587 |
+| `event_only` all event-stream geometry | 0.3646 / 0.807 | 0.3382 / 0.827 |
+| `frame_only` the 360 features alone | 0.3241 / 0.872 | 0.3045 / 0.881 |
+| **`event+360`** | **0.3074 / 0.886** | **0.2873 / 0.895** |
+
+`event+360` beats `event_only` by **−0.0572** (control) and **−0.0509** (headline) log loss,
+**significant in 3 of 3 seeds on both splits**. Two things are worth carrying forward:
+
+- **`frame_only` beats `event_only`.** Where the opponents were standing carries more about
+  whether a pass survives than the length and direction of the pass do. This is the first
+  unambiguous "the enrichment works" result in the project, and unlike the graph-representation
+  work it rests on an observed label rather than on a metric this project chose.
+- **Seed spread is ~1e-5 and is not the uncertainty.** A logistic regression on a fixed fold is
+  convex; the seeds differ only in initialisation. The bootstrap interval is the honest one.
+
+**The pass-choice layer is bounded and is reported as such.** `pass_candidates` builds ~164k
+options over ~47k decisions, but only **53.4%** of played passes land within 5 m of a visible
+team-mate, against a pre-registered 70% bar — the frame is taken at ball release and the receiver
+moves during flight. Two further constraints were registered before anything ran: behaviour
+propensities are unobserved, so importance weights need an *estimated* behaviour policy and IPS
+is biased rather than unbiased; and the reward would be xT x a fitted completion probability,
+so "the agent beats the human" would mean "the agent scores higher on our own value function",
+which is circular. Recorded as uninformative so it cannot be presented as a result later.
+
+Open, if the module is taken further: a short-pass-only policy (candidates within 15 m, where
+identification is 72-84%) evaluated with self-normalised IPS and effective sample size reported
+next to every estimate.
 
 ## Module 6 — Coach-facing dashboard (partially built)
 
@@ -271,8 +296,13 @@ misread.
 
 - **Weights & Biases** in offline mode unless `WANDB_API_KEY` is set, so no run blocks on an
   account.
-- **Kaggle**: cache the processed SPADL store as a Kaggle Dataset so notebooks never
-  re-download 1.4 GB, and checkpoint frequently enough to survive session limits.
+- **Kaggle**: Module 5 is set up for it. `scripts/build_pass_options.py` runs locally (it needs
+  1.8 M raw freeze-frame objects) and writes a **6.2 MB** self-contained parquet;
+  `scripts/train_pass_completion.py --table <path>` then runs anywhere with no `DATA_ROOT`,
+  no corpus and no split machinery, because the fold assignment is a column in the table. That
+  also means a Kaggle run and a local run provably score the same partition.
+  `notebooks/kaggle/module5_pass_completion.ipynb` drives it. For Modules 1-4, cache the
+  processed SPADL store as a Kaggle Dataset so notebooks never re-download 1.4 GB.
 - Every module reports wall time and peak memory next to its metrics, via
   `eval.resources.ResourceMonitor`.
 - Every predictive model uses `eval.splits.temporal_split` and calls `reject_random_split`.

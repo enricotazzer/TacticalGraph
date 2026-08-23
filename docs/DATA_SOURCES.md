@@ -9,6 +9,7 @@ count here was verified against the actual source, not taken from documentation.
 |---|---|---|---|---|---|
 | `premier_league` | 380 | StatsBomb | matchweek | none | Modules 1-4. Complete single-provider season, **no provider confound**. |
 | `serie_a` | 760 | StatsBomb + Wyscout | cross_season / within_season | none | Retained as a cross-*provider* generalisation study. |
+| `world_cup_2022` | 64 | StatsBomb | tournament_stage / group_stage | **all 64** | Module 5 only. The one corpus with freeze frames. |
 
 The two share a season key (`2015-2016`) *and* a provider (`statsbomb`) and differ only by
 StatsBomb competition id (2 vs 12). That is why derived data is namespaced per corpus under
@@ -59,6 +60,49 @@ Consequences, stated precisely because they bound what is buildable:
   ~15 players are visible regardless of who holds the ball.
 - Player-level defensive centrality **does not**. Without player identity, a category graph
   over defensive actions is a position-slot graph, not a player graph.
+
+### 360 in practice: what it took to use it
+
+Ingested for the World Cup 2022 corpus: 64 matches, **1,795,728 frame objects over 118,560
+events**, mean **15.15 visible players** per frame. Two things had to be established before any
+of it could be modelled, and both are now guarded in code.
+
+**The coordinate transform, which was wrong on the first attempt.** Frames arrive on StatsBomb's
+120x80 grid with the origin top-left; the actions they join to are SPADL's 105x68 with the origin
+bottom-left, after `spadl.play_left_to_right` has mirrored the away team. The natural assumption
+is that frames need the same mirroring. **They do not** — StatsBomb already stores freeze frames
+from the attacking team's perspective, so applying the flip double-flips every away-team frame.
+
+The check that caught it: every frame contains the `actor`, and the actor *is* the player making
+the event, so their converted location must equal the action's `start_x`/`start_y`.
+
+| | within 1 m of the action's start point |
+|---|---|
+| with the flip applied (wrong) | **50.74%** — median 0.000 m, p90 78 m |
+| without it (correct) | **99.37%** — home 99.40%, away 99.34% |
+
+The bimodal signature is the tell: half the data perfect, half mirrored. Nothing downstream would
+have revealed it — a covered team-mate simply reads as open. `data/freeze_frames.py` carries the
+check and `tests/test_freeze_frames.py` reproduces the failure in miniature.
+
+**The action space 360 cannot fully identify.** A pass-*choice* model needs to know which
+team-mate was chosen. The freeze frame is captured when the ball is **released**, and the receiver
+moves while it travels, so the recipient is near the ball's arrival point only for short passes:
+
+| pass length | passes | recipient within 5 m of a visible team-mate |
+|---|---|---|
+| 0-10 m | 12,113 | **84%** |
+| 10-15 m | 12,834 | 72% |
+| 15-20 m | 9,568 | 56% |
+| 30-50 m | 3,219 | 13% |
+| 50 m+ | 529 | **3%** |
+
+Overall, under a state-side 20 m candidate radius, **53.4%** of played passes land within 5 m of a
+visible team-mate, against a pre-registered bar of 70%. Filtering to passes under 20 m lifts it to
+71.7% and would clear the bar, but that selects on the action actually taken, so it is not
+reported as a pass. **This is a limit of the action-space formulation, not of the data**, and it
+is why Module 5's headline is the completion model, which never needs to identify a recipient.
+Reproduce with `scripts/measure_360_coverage.py`.
 
 ## Tracking data
 

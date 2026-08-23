@@ -1,0 +1,66 @@
+{
+  "split": "tournament_stage",
+  "seed": 2,
+  "n_train": 27980,
+  "n_test": 15166,
+  "test_completion_rate": 0.83958,
+  "results": [
+    {
+      "model": "B0 base rate",
+      "log_loss": 0.44114,
+      "brier": 0.1349,
+      "auc": 0.5
+    },
+    {
+      "model": "B1 length only",
+      "log_loss": 0.42005,
+      "brier": 0.12614,
+      "auc": 0.58694
+    },
+    {
+      "model": "event_only",
+      "log_loss": 0.3382,
+      "brier": 0.10253,
+      "auc": 0.82657
+    },
+    {
+      "model": "event+360",
+      "log_loss": 0.28734,
+      "brier": 0.09014,
+      "auc": 0.89533
+    },
+    {
+      "model": "frame_only",
+      "log_loss": 0.30452,
+      "brier": 0.09578,
+      "auc": 0.88072
+    }
+  ],
+  "paired": {
+    "event+360 vs event_only": {
+      "delta_log_loss": -0.05087,
+      "ci_low": -0.0544,
+      "ci_high": -0.0477,
+      "significant": true
+    },
+    "event_only vs B1 length only": {
+      "delta_log_loss": -0.08184,
+      "ci_low": -0.0864,
+      "ci_high": -0.07787,
+      "significant": true
+    },
+    "event+360 vs B1 length only": {
+      "delta_log_loss": -0.13271,
+      "ci_low": -0.13856,
+      "ci_high": -0.12696,
+      "significant": true
+    }
+  },
+  "resources": {
+    "name": "pass-completion-tournament_stage",
+    "seconds": 0.22,
+    "peak_rss_mb": 344.1,
+    "gpu_peak_mb": 0.0,
+    "device": "mps (Apple Silicon)"
+  }
+}

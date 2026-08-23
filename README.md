@@ -4,10 +4,11 @@ Football tactical analysis on event data, combining graph neural networks, seque
 reinforcement learning. Every module is benchmarked against an explicit baseline and validated
 quantitatively, and everything is sized to train inside Kaggle's free tier.
 
-**Status: Modules 1–4 complete, on two corpora.** Data ingestion, passing network construction,
+**Status: Modules 1–5 complete, on three corpora.** Data ingestion, passing network construction,
 the classical centrality baseline, GNN functional-role embeddings, in-match result prediction
-(baseline ladder vs GNN+Transformer), and recurring tactical pattern discovery. Module 5 (RL
-pass choice) is blocked on 360 data neither corpus has; Module 6 exists as the demo app. See
+(baseline ladder vs GNN+Transformer), recurring tactical pattern discovery, and pass completion
+from 360 freeze frames. Module 5 needed a third corpus — the World Cup 2022, the only one here
+with 360 — and is reported with that cost stated. Module 6 exists as the demo app. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Two corpora, and why
@@ -67,7 +68,7 @@ clone with no external drive and no re-ingestion. The bundle is small enough bec
 | Player Roles | M2 | **Live demo.** Centrality leaderboard; centrality on the pitch by metric; the 3-seed ablation; clustering vs baseline; embedding map; **find players with a similar functional role**. |
 | Result Prediction | M3 | *Specification.* B0/B1/B2 ladder, plus the real windowed graph sequences and label availability that already exist. |
 | Tactical Patterns | M4 | *Specification.* Design, plus the real possession-chain statistics. |
-| Pass Choice RL | M5 | *Specification.* Blocked on 360 data Serie A does not have. |
+| Pass Completion & Choice | M5 | **Live demo.** The 360 ablation with its baselines, the coordinate check that caught a mirrored pitch, and the coverage measurement that bounds the pass-choice layer. Runs on the World Cup corpus, stated on the page. |
 | Limitations | — | Every caveat that applies to the numbers above. |
 
 Unimplemented modules open with an explicit banner stating that the page is a specification
@@ -845,6 +846,74 @@ to sibling clusters. They are a reading aid and cannot corroborate anything.
 
 ---
 
+## Module 5 — pass completion from 360 freeze frames
+
+Built on a third corpus, the **FIFA World Cup 2022** (64 matches), because it is the only
+StatsBomb open-data competition here with 360 freeze frames — a snapshot of where the other
+twenty players were standing at each event. Nothing transfers back to the league analysis in
+either direction, and the page says so.
+
+### Why completion is the headline and pass choice is not
+
+The obvious Module 5 is a pass-choice agent. It is not the headline here, for one reason:
+**whether a pass completed is observed; which team-mate a player should have chosen is not.** A
+policy can only be scored against a value function this project invented, so "the agent beats
+the human" would mean "the agent scores higher on our own reward model" — circular as a claim
+about football. Pass completion has a real label and is scored the way Modules 2-4 are.
+
+### Results (3 seeds, mean; lower log loss and Brier are better)
+
+| Model | group_stage (control) | tournament_stage (headline, confounded) |
+|---|---|---|
+| B0 · completion rate of the training fold | 0.4592 / AUC 0.500 | 0.4411 / 0.500 |
+| B1 · logistic on pass length alone | 0.4432 / 0.572 | 0.4201 / 0.587 |
+| `event_only` · all event-stream geometry | 0.3646 / 0.807 | 0.3382 / 0.827 |
+| `frame_only` · the 360 features alone | 0.3241 / 0.872 | 0.3045 / 0.881 |
+| **`event+360`** | **0.3074 / 0.886** | **0.2873 / 0.895** |
+
+**`event+360` beats `event_only` by −0.0572 and −0.0509 log loss, significant in 3 of 3 seeds on
+both splits**, under a paired bootstrap resampled *by match* — passes inside one game share a
+team, an opponent and a game state, so resampling them independently would report an interval
+several times too tight.
+
+The line worth reading twice is `frame_only`: the 360 features with **no event geometry at all**
+beat every event-stream feature combined. Where the opponents stood carries more about whether a
+pass survives than how far and in which direction it was played. **This is the first unambiguous
+"the enrichment works" result in the project** — and unlike the graph-representation work in
+Module 2, it rests on an observed label rather than on a metric this project chose.
+
+Seed spread is ~1e-5 and is *not* the uncertainty: a logistic regression on a fixed fold is a
+convex problem, so the seeds differ only in initialisation. The bootstrap interval is the honest
+one. The model is deliberately a logistic regression — the comparison of interest is between
+*feature sets*, and a linear model keeps that a statement about information rather than capacity.
+
+### The gate that failed, and what it cost
+
+Two targets were registered before anything was built. The coordinate check **passed at 99.37%**
+and immediately earned its place: the first implementation applied SPADL's `play_left_to_right`
+flip to the frames and scored **50.74%** — the bimodal signature of half the data being mirrored.
+StatsBomb already stores 360 from the attacking team's perspective. Nothing downstream would have
+shown it; a covered team-mate simply reads as open.
+
+The action-space target **failed at 53.4%** against a 70% bar. The freeze frame is captured when
+the ball is *released* and the receiver moves while it travels, so the recipient sits near the
+ball's arrival point only for short passes — 84% under 10 m, 13% over 30 m. Filtering to passes
+under 20 m reaches 71.7% and would clear the bar, but that selects on the action actually taken,
+so it is not reported as a pass. The completion model sidesteps this entirely: it asks whether a
+pass to *this location* survives and never identifies a recipient, which is why it is the layer
+that carries the module.
+
+### Trained on Kaggle
+
+Extraction and training are deliberately split. `scripts/build_pass_options.py` runs locally
+because it needs 1.8 M raw freeze-frame objects, and writes a **6.2 MB** self-contained parquet
+with the fold assignment baked in as a column. `scripts/train_pass_completion.py --table <path>`
+then runs anywhere — no `DATA_ROOT`, no corpus, no split machinery — so a Kaggle run and a local
+run provably score the same partition. Driver:
+[`notebooks/kaggle/module5_pass_completion.ipynb`](notebooks/kaggle/module5_pass_completion.ipynb).
+
+---
+
 ## Resource footprint
 
 Everything runs on a laptop; nothing here needs a Kaggle GPU session, which is the point.
@@ -864,6 +933,9 @@ Everything runs on a laptop; nothing here needs a Kaggle GPU session, which is t
 | M3 GNN+Transformer (3-config sweep) | 165 s | 948 MB | all three capacities trained |
 | M4 chain table (109,912 chains) | 1.0 s | 1,840 MB | from 1.26 M actions |
 | M4 GRU autoencoder | 43 s | 362 MB | self-supervised, 30 epochs |
+| M5 360 ingest + coverage check (64 matches) | 17.2 s | 822 MB | 1.8 M frame objects |
+| M5 feature extraction (57k passes + 164k candidates) | 52.3 s | 836 MB | writes a 6.2 MB portable parquet |
+| M5 completion ablation (5 arms + bootstrap) | 0.1 s | 327 MB | logistic; runs on Kaggle CPU |
 
 Device: Apple M-series (MPS). GPU allocation is reported as ~0 MB because these graphs
 (~13 nodes each, 1,520 graphs) are trained full-batch on CPU tensors — neighbour sampling
@@ -934,7 +1006,17 @@ pytest                                       # 74 tests
   action is credited 0 minutes and filtered out of the network.
 - **Role labels are 4-class**, forced by Wyscout. The fine-grained validation signal exists
   for one of the two seasons only.
-- **Neither corpus has 360 freeze-frame data.** Premier League 2015/16 has 0 of 380 matches;
+- **Module 5 runs on a different corpus from Modules 1-4, and that is a real cost.** The World
+  Cup is a tournament: no home/away symmetry, no league table, heterogeneous opponents, and a
+  knockout stage that differs systematically from the group stage — which is why
+  `tournament_stage` is reported next to an unconfounded `group_stage` control. Nothing from
+  Module 5 transfers back to the league analysis.
+- **Module 5's pass-choice layer is bounded by an action space 360 can only partly identify** —
+  53.4% of played passes land within 5 m of a visible team-mate. The completion model avoids
+  this; a policy built on the candidate table would inherit it, alongside two further problems
+  registered in advance: behaviour propensities are unobserved (so IPS would be biased, not
+  unbiased), and the reward would be this project's own value model.
+- **Modules 1-4 have no 360 freeze-frame data.** Premier League 2015/16 has 0 of 380 matches;
   Serie A has none in either season. Module 5's pass-choice RL agent needs a third corpus
   (World Cup 2022, 64 matches, or Euro 2024, 51), which departs from the league framing. 360 is
   also anonymous and partially visible — measured on a real match: **mean 14.9 of 22 players,
@@ -985,8 +1067,9 @@ pytest                                       # 74 tests
   them.
 - **Module 4's human review has not been performed.** The sheets and figures are generated and
   waiting, so any "proportion judged sensible" is absent rather than estimated.
-- **Module 5 is not implemented and cannot be on this corpus**: Serie A has no 360 freeze-frame
-  data in either season.
+- **Module 6 remains partially built.** The app covers Modules 1-5; video-timestamp deep links
+  and a corpus switcher are still missing, and Module 5's reports are bundled alongside the
+  Premier League tables rather than the app being able to switch corpus properly.
 
 ---
 
@@ -1004,6 +1087,7 @@ src/tacticalgraph/
     roles.py           25-position -> 4-class collapse, the only place it is defined
     aliases.py         club table + player name matching
     players.py         cross-provider player directory
+    freeze_frames.py   360 ingestion; the coordinate check that caught a mirrored pitch
     enrichment.py      StatsBomb-only fields, quarantined for validation
     spadl_store.py     partitioned parquet store
   graphs/
@@ -1012,11 +1096,13 @@ src/tacticalgraph/
     centrality.py      classical baseline (inverted weights for path metrics)
     match_state.py     M3 labels + leakage-safe per-checkpoint features
     chains.py          M4 possession chains, features and token sequences
+    pass_options.py    M5 pass features: lane occupancy, pressure, candidate sets
   models/
     role_gnn.py            GraphSAGE + the three feature sets
     outcome_baselines.py   the B0/B1/B2 ladder
     outcome_gnn_transformer.py  GraphSAGE per window + causal Transformer
     chain_encoder.py       GRU autoencoder over possession sequences
+    pass_completion.py     M5 logistic completion model + baselines, dependency-free
   eval/
     splits.py          temporal splits; rejects random splits
     clustering.py      representation comparison + stability diagnostics
@@ -1033,7 +1119,7 @@ app/
   pages/1..6_*.py      one page per macro phase
 scripts/               one entry point per phase, plus export_demo_bundle.py
 demo_data/             ~7.4 MB committed bundle -- the demo's input
-tests/                 166 tests
+tests/                 187 tests
 ```
 
 ## References

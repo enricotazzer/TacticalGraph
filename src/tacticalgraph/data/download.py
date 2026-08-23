@@ -179,9 +179,16 @@ def download_statsbomb_season(
         ordered = sorted(matches, key=lambda m: (m["match_date"], m.get("kick_off") or ""))
         match_ids = [m["match_id"] for m in ordered[:limit]]
 
+    # 360 is fetched only where the corpus declares it. StatsBomb publishes freeze frames for 12
+    # of 80 competition-seasons, so requesting them unconditionally would mean a 404 per match on
+    # every corpus but one -- slow, noisy in the log, and indistinguishable from a real failure.
+    kinds = ("events", "lineups")
+    if paths.spec.has_360:
+        kinds += ("three-sixty",)
+
     stats = {"downloaded": 0, "skipped": 0, "failed": 0}
     for index, match_id in enumerate(match_ids, start=1):
-        for kind in ("events", "lineups"):
+        for kind in kinds:
             dest = paths.raw_statsbomb / kind / f"{match_id}.json"
             url = f"{STATSBOMB_BASE_URL}/{kind}/{match_id}.json"
             try:

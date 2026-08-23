@@ -1,0 +1,93 @@
+{
+  "corpus": "world_cup_2022",
+  "n_matches": 64,
+  "n_frame_objects": 1795728,
+  "n_events_with_frame": 118560,
+  "mean_visible_per_frame": 15.15,
+  "alignment": {
+    "n": 118995,
+    "within_1m_share": 99.37,
+    "median_m": 0.0,
+    "p99_m": 0.0,
+    "target_met": true
+  },
+  "coverage": {
+    "n_completed_passes": 56346,
+    "n_with_freeze_frame": 47302,
+    "by_radius": [
+      {
+        "radius_m": 15.0,
+        "n_states": 43409,
+        "mean_candidates": 2.41,
+        "matched_share": 45.27,
+        "n_decisions": 19653
+      },
+      {
+        "radius_m": 20.0,
+        "n_states": 46821,
+        "mean_candidates": 3.5,
+        "matched_share": 53.44,
+        "n_decisions": 25022
+      },
+      {
+        "radius_m": 25.0,
+        "n_states": 47152,
+        "mean_candidates": 4.48,
+        "matched_share": 57.62,
+        "n_decisions": 27168
+      }
+    ],
+    "by_pass_length": [
+      {
+        "bucket": "(0, 5]",
+        "n": 1453,
+        "median_m": 2.59,
+        "within_5m": 87.47
+      },
+      {
+        "bucket": "(5, 10]",
+        "n": 10660,
+        "median_m": 2.82,
+        "within_5m": 83.17
+      },
+      {
+        "bucket": "(10, 15]",
+        "n": 12834,
+        "median_m": 3.48,
+        "within_5m": 72.28
+      },
+      {
+        "bucket": "(15, 20]",
+        "n": 9568,
+        "median_m": 4.54,
+        "within_5m": 55.63
+      },
+      {
+        "bucket": "(20, 30]",
+        "n": 9037,
+        "median_m": 6.84,
+        "within_5m": 34.0
+      },
+      {
+        "bucket": "(30, 50]",
+        "n": 3219,
+        "median_m": 13.17,
+        "within_5m": 13.42
+      },
+      {
+        "bucket": "(50, 200]",
+        "n": 529,
+        "median_m": 26.33,
+        "within_5m": 3.02
+      }
+    ],
+    "target_met": false
+  },
+  "resources": {
+    "name": "360-coverage",
+    "seconds": 17.2,
+    "peak_rss_mb": 821.7,
+    "gpu_peak_mb": 0.0,
+    "device": "mps (Apple Silicon)"
+  }
+}

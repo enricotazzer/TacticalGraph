@@ -97,6 +97,14 @@ def temporal_split(
     kind="matchweek"     -- one complete single-provider season split by matchweek. Used by
                             the Premier League corpus, where there is no second season and
                             therefore no provider confound to control for.
+    kind="tournament_stage" -- World Cup: train/val on the group stage, test on the knockouts.
+                            The headline split for Module 5, and confounded: knockout football
+                            is not group football, so a drop mixes model quality with a change
+                            in how the game is played. Same shape as the season/provider
+                            problem, and controlled the same way.
+    kind="group_stage"   -- all three folds inside the 48 group matches, split by matchday.
+                            The unconfounded control for `tournament_stage`, exactly as
+                            `within_season` is for `cross_season`.
 
     `corpus` is validated against `CorpusSpec.split_kinds`: asking for a cross-season split
     on a single-season corpus would otherwise return silently empty folds, which reads as a
@@ -131,6 +139,50 @@ def temporal_split(
             f"{spec.label}: train=wk1-26, val=wk27-33, test=wk34-38 -- single provider, "
             "single season, no provider confound"
         )
+        split = Split(name=kind, train=train, val=val, test=test, description=description)
+        assert_no_overlap(split)
+        log.info(split.summary())
+        return split
+
+    if kind in ("tournament_stage", "group_stage"):
+        if "competition_stage" not in games.columns:
+            raise KeyError(
+                "no 'competition_stage' column; a tournament split cannot tell a group match "
+                f"from a knockout (have {list(games.columns)})"
+            )
+        stage = games["competition_stage"].astype("string")
+        group = games[stage.str.contains("Group", case=False, na=False)]
+        knockout = games[~stage.str.contains("Group", case=False, na=False)]
+        if group.empty:
+            raise ValueError(
+                "no group-stage matches found; competition_stage values are "
+                f"{sorted(stage.dropna().unique())}"
+            )
+
+        if kind == "group_stage":
+            # Matchday 1 / 2 / 3 of the group stage. Small folds by design: Module 5's unit is a
+            # pass, not a match, so 16 matches is thousands of decisions.
+            train = set(group.loc[group[week] <= 1, "game_id"].astype(int))
+            val = set(group.loc[group[week] == 2, "game_id"].astype(int))
+            test = set(group.loc[group[week] >= 3, "game_id"].astype(int))
+            description = (
+                f"{spec.label}: train=matchday 1, val=matchday 2, test=matchday 3 -- group "
+                "stage only, no group/knockout confound"
+            )
+        else:
+            if knockout.empty:
+                raise ValueError(
+                    "no knockout matches found, so `tournament_stage` has an empty test fold; "
+                    "use kind='group_stage' on a group-only frame"
+                )
+            train = set(group.loc[group[week] <= 2, "game_id"].astype(int))
+            val = set(group.loc[group[week] >= 3, "game_id"].astype(int))
+            test = set(knockout["game_id"].astype(int))
+            description = (
+                f"{spec.label}: train=group matchdays 1-2, val=matchday 3, test=knockouts -- "
+                "CONFOUNDED, knockout football differs from group football"
+            )
+
         split = Split(name=kind, train=train, val=val, test=test, description=description)
         assert_no_overlap(split)
         log.info(split.summary())

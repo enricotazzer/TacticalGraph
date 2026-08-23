@@ -68,8 +68,10 @@ PHASES: tuple[Phase, ...] = (
     Phase(4, "Recurring tactical patterns", True,
           "Chains clustered two ways; the interpretable baseline beats the learned encoder. "
           "Human review pending."),
-    Phase(5, "Tactical simulation (RL pass choice)", False,
-          "Blocked on 360 data, which neither corpus has on any match."),
+    Phase(5, "Pass completion & pass choice (360)", True,
+          "Built on a third corpus, the World Cup 2022, which is the only one here with 360 "
+          "freeze frames. The completion model is the result -- it has a real observed label; "
+          "the pass-choice layer is bounded by an action space 360 can only partly identify."),
     Phase(6, "Coach-facing dashboard", False,
           "This app is its skeleton."),
 )
