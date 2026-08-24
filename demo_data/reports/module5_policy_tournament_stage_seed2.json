@@ -192,8 +192,8 @@
   ],
   "resources": {
     "name": "pass-policy-tournament_stage",
-    "seconds": 1.01,
-    "peak_rss_mb": 562.9,
+    "seconds": 1.04,
+    "peak_rss_mb": 562.1,
     "gpu_peak_mb": 0.0,
     "device": "mps (Apple Silicon)"
   },

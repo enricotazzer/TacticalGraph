@@ -14,6 +14,7 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from _shared import (
+    selected_corpus,
     SEASON_LABEL,
     build_network,
     club_lookup,
@@ -39,7 +40,7 @@ status_banner(2)
 
 # ============================================================== ablation + clustering
 @st.cache_data(show_spinner=False)
-def _module2_reports() -> dict[str, list[dict]]:
+def _module2_reports(corpus: str | None) -> dict[str, list[dict]]:
     """Collect the per-seed Module 2 reports from the bundle."""
     bundle = get_bundle()
     directory = bundle.root / "reports"
@@ -71,7 +72,7 @@ def _module2_reports() -> dict[str, list[dict]]:
     }
 
 
-data = _module2_reports()
+data = _module2_reports(selected_corpus())
 ablation = pd.DataFrame(data["ablation"])
 
 
@@ -390,7 +391,7 @@ st.subheader("The learned role space")
 
 
 @st.cache_data(show_spinner="Projecting embeddings…")
-def _projection(use_umap: bool) -> np.ndarray:
+def _projection(corpus: str | None, use_umap: bool) -> np.ndarray:
     bundle = get_bundle()
     _, dims = bundle.embedding_matrix()
     matrix = StandardScaler().fit_transform(np.nan_to_num(dims.to_numpy(dtype=np.float64)))
@@ -402,7 +403,7 @@ def _projection(use_umap: bool) -> np.ndarray:
 
 
 @st.cache_data(show_spinner=False)
-def _player_centroids() -> tuple[pd.DataFrame, np.ndarray]:
+def _player_centroids(corpus: str | None) -> tuple[pd.DataFrame, np.ndarray]:
     """One embedding per (season, player): the mean over their team-match nodes."""
     bundle = get_bundle()
     identity, dims = bundle.embedding_matrix()
@@ -432,7 +433,7 @@ with tab_scatter:
     use_umap = st.checkbox(
         "Use UMAP instead of PCA (slower, better separation)", value=False
     )
-    reduced = _projection(use_umap)
+    reduced = _projection(selected_corpus(), use_umap)
     identity, _ = get_bundle().embedding_matrix()
     plot_frame = identity.reset_index(drop=True).copy()
     plot_frame = plot_frame.merge(
@@ -459,7 +460,7 @@ with tab_similar:
         "Nearest neighbours in the embedding space — the most direct demonstration of what the "
         "representation learned. Each player is the mean of their team-match embeddings."
     )
-    centroids, matrix = _player_centroids()
+    centroids, matrix = _player_centroids(selected_corpus())
     eligible = centroids[centroids["n_matches"] >= 10].copy()
 
     pick_columns = st.columns([2, 1, 1])

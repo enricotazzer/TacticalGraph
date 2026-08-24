@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from _shared import (
+    selected_corpus,
     SPLIT_LABELS,
     club_label,
     get_bundle,
@@ -50,7 +51,7 @@ CANONICAL_REPORT = re.compile(r"^module3_outcome_(?P<split>[a-z_]+)_seed\d+\.jso
 
 
 @st.cache_data(show_spinner=False)
-def load_reports() -> dict[str, list[dict]]:
+def load_reports(corpus: str | None) -> dict[str, list[dict]]:
     """Module 3 reports across seeds and splits, canonical runs only."""
     directory = get_bundle().root / "reports"
     out: dict[str, list[dict]] = {}
@@ -62,7 +63,7 @@ def load_reports() -> dict[str, list[dict]]:
     return out
 
 
-reports = load_reports()
+reports = load_reports(selected_corpus())
 if not reports:
     st.error("No Module 3 reports in the bundle. Run `python scripts/train_outcome.py`.")
     st.stop()

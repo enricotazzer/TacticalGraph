@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-23T10:04:40+00:00",
-  "git_sha": "cebb11b",
+  "generated_at": "2026-08-23T10:36:25+00:00",
+  "git_sha": "f0b04cb",
   "source": "/Volumes/T7/tacticalgraph/corpora/premier_league",
   "corpus": "premier_league",
   "corpus_label": "Premier League 2015/16",
@@ -86,6 +86,24 @@
       "size_kb": 154.0,
       "source": "networks/windowed_*.parquet (subsampled)",
       "matches": 10
+    },
+    "module5_frame_sample.parquet": {
+      "rows": 2333,
+      "columns": 20,
+      "size_kb": 70.9,
+      "source": "world_cup_2022/module5_frame_sample.parquet"
+    },
+    "module5_decision_sample_group_stage.parquet": {
+      "rows": 532,
+      "columns": 20,
+      "size_kb": 62.5,
+      "source": "world_cup_2022/module5_decision_sample_group_stage.parquet"
+    },
+    "module5_decision_sample_tournament_stage.parquet": {
+      "rows": 547,
+      "columns": 20,
+      "size_kb": 63.7,
+      "source": "world_cup_2022/module5_decision_sample_tournament_stage.parquet"
     }
   },
   "files": {

@@ -8,7 +8,8 @@ quantitatively, and everything is sized to train inside Kaggle's free tier.
 the classical centrality baseline, GNN functional-role embeddings, in-match result prediction
 (baseline ladder vs GNN+Transformer), recurring tactical pattern discovery, and pass completion
 from 360 freeze frames. Module 5 needed a third corpus — the World Cup 2022, the only one here
-with 360 — and is reported with that cost stated. Module 6 exists as the demo app. See
+with 360 — and is reported with that cost stated. Module 6 is the Streamlit app, including a
+decision inspector that renders a single pass from the freeze frame that produced it. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Two corpora, and why
@@ -57,7 +58,7 @@ positive ones:
 streamlit run app/Home.py
 ```
 
-Runs from a **~7.4 MB bundle committed to this repo** (`demo_data/`), so it works on a fresh
+Runs from a **~7.7 MB bundle committed to this repo** (`demo_data/`), so it works on a fresh
 clone with no external drive and no re-ingestion. The bundle is small enough because
 `engineer_node_features()` derives every model input from the network node/edge tables — the
 55 MB action store and 1.4 GB of raw provider JSON are not needed for anything the demo shows.
@@ -66,9 +67,10 @@ clone with no external drive and no re-ingestion. The bundle is small enough bec
 |---|---|---|
 | Data & Harmonisation | M1 | **Live demo.** Harmonisation scorecard; per-match action-rate comparison; pick any match and draw both passing networks; same club side by side across providers. |
 | Player Roles | M2 | **Live demo.** Centrality leaderboard; centrality on the pitch by metric; the 3-seed ablation; clustering vs baseline; embedding map; **find players with a similar functional role**. |
-| Result Prediction | M3 | *Specification.* B0/B1/B2 ladder, plus the real windowed graph sequences and label availability that already exist. |
-| Tactical Patterns | M4 | *Specification.* Design, plus the real possession-chain statistics. |
-| Pass Completion & Choice | M5 | **Live demo.** The 360 ablation with its baselines, the coordinate check that caught a mirrored pitch, and the coverage measurement that bounds the pass-choice layer. Runs on the World Cup corpus, stated on the page. |
+| Result Prediction | M3 | **Live demo.** The B0/B1/B2 ladder against the GNN+Transformer, with per-match probability timelines over the 16 checkpoints. |
+| Tactical Patterns | M4 | **Live demo.** Chain clusters both ways, shot lift per cluster with bootstrap intervals, and the review sheets awaiting a human. |
+| Pass Completion & Choice | M5 | **Live demo.** The 360 ablation with its baselines, the pass-choice policy's two claims, the coordinate check that caught a mirrored pitch, and the coverage measurement that bounds the policy. Runs on the World Cup corpus, stated on the page. |
+| Decision Inspector | M6 | **Live demo.** One pass rendered from its freeze frame: every visible player, each candidate sized by the policy's probability, the model's pick ringed, the pass actually played drawn over it. 150 test-fold decisions ship in the bundle. |
 | Limitations | — | Every caveat that applies to the numbers above. |
 
 Unimplemented modules open with an explicit banner stating that the page is a specification
@@ -84,7 +86,7 @@ of data provider**. Buffon's six nearest neighbours are all goalkeepers.
 To rebuild the bundle after changing the pipeline:
 
 ```bash
-python scripts/export_demo_bundle.py     # writes demo_data/ (~7.4 MB)
+python scripts/export_demo_bundle.py     # writes demo_data/ (~7.7 MB)
 pytest tests/test_demo_bundle.py         # manifest integrity + checkpoint round-trip
 ```
 
@@ -1044,7 +1046,9 @@ for s in group_stage tournament_stage; do for k in 0 1 2; do
   python scripts/train_pass_policy.py     --split $s --seed $k   # exploratory policy
 done; done
 
-python scripts/export_demo_bundle.py         # refresh demo_data/
+python scripts/export_demo_bundle.py --corpus premier_league   # refresh demo_data/
+# optional: a second corpus for the app's switcher (gitignored, ~13 MB)
+python scripts/export_demo_bundle.py --corpus serie_a --secondary
 pytest                                       # 74 tests
 ```
 
@@ -1151,9 +1155,19 @@ pytest                                       # 74 tests
   them.
 - **Module 4's human review has not been performed.** The sheets and figures are generated and
   waiting, so any "proportion judged sensible" is absent rather than estimated.
-- **Module 6 remains partially built.** The app covers Modules 1-5; video-timestamp deep links
-  and a corpus switcher are still missing, and Module 5's reports are bundled alongside the
-  Premier League tables rather than the app being able to switch corpus properly.
+- **Module 6 ships without video deep links, and that is permanent rather than pending.** The
+  original specification called for a timestamp link into match footage; StatsBomb open data
+  carries no video and no broadcast timecode, so the link has nowhere to point. It is stated on
+  the page rather than left looking unfinished.
+- **The corpus switcher offers one corpus on a fresh clone.** It discovers every bundle on disk,
+  but a second full bundle is another 13 MB, so secondary bundles are gitignored and must be
+  exported locally (`export_demo_bundle.py --corpus <slug> --secondary`). Module 5's reports are
+  still carried alongside whichever league corpus is primary, because its own corpus has none of
+  the tables the other pages need.
+- **The decision inspector shows 150 decisions, not the fold.** They are a deterministic,
+  evenly-spread sample of the `group_stage` test fold — enough to browse, not a basis for any
+  number. Every metric on that page is recomputed from those 150 and labelled as such; the
+  module's actual results come from the full fold and live on the Module 5 page.
 
 ---
 

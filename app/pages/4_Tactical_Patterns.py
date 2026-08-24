@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from _shared import (
+    selected_corpus,
     SPLIT_LABELS,
     club_label,
     get_bundle,
@@ -33,7 +34,7 @@ status_banner(4)
 
 
 @st.cache_data(show_spinner=False)
-def load_reports() -> dict[str, dict]:
+def load_reports(corpus: str | None) -> dict[str, dict]:
     directory = get_bundle().root / "reports"
     out = {}
     for file in sorted(glob.glob(str(directory / "module4_patterns_*.json"))):
@@ -42,7 +43,7 @@ def load_reports() -> dict[str, dict]:
     return out
 
 
-reports = load_reports()
+reports = load_reports(selected_corpus())
 if not reports:
     st.error("No Module 4 reports in the bundle. Run `python scripts/train_patterns.py`.")
     st.stop()

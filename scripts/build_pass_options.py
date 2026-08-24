@@ -30,12 +30,13 @@ from tacticalgraph.data.freeze_frames import (  # noqa: E402
     actor_alignment_error,
     load_freeze_frames,
 )
-from tacticalgraph.data.spadl_store import read_actions, read_games  # noqa: E402
+from tacticalgraph.data.spadl_store import read_actions, read_games, read_teams  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
 from tacticalgraph.eval.splits import reject_random_split, temporal_split  # noqa: E402
 from tacticalgraph.features.pass_options import (  # noqa: E402
     pass_candidates,
     pass_completion_features,
+    sample_decision_ids,
 )
 from tacticalgraph.features.xthreat import fit_xthreat_grid, xt_at  # noqa: E402
 
@@ -45,6 +46,58 @@ ALIGNMENT_TOLERANCE_M = 1.0
 MIN_ALIGNED_SHARE = 99.0
 
 
+def _fixture_labels(games: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
+    """`game_id -> "England v Iran"`, resolved here rather than in the app.
+
+    Module 5's corpus is never the corpus the bundle exports, so the app's own team lookup reads a
+    Premier League `teams.parquet` and would silently render every World Cup side as "team 3565".
+    Resolving at export time is the only place both tables are in scope at once.
+    """
+    names = dict(zip(teams["team_id"].astype(int), teams["team_name"].astype(str)))
+    out = games[["game_id", "home_team_id", "away_team_id"]].copy()
+    out["fixture"] = [
+        f"{names.get(int(h), f'team {h}')} v {names.get(int(a), f'team {a}')}"
+        for h, a in zip(out["home_team_id"], out["away_team_id"])
+    ]
+    return out[["game_id", "fixture"]]
+
+
+def _frame_sample(
+    frames: pd.DataFrame,
+    actions: pd.DataFrame,
+    sample: pd.DataFrame,
+    games: pd.DataFrame,
+    teams: pd.DataFrame,
+) -> pd.DataFrame:
+    """Every visible object for the sampled decisions, with the played pass carried alongside.
+
+    Denormalised on purpose: the pass start and end are repeated on each of the ~15 rows of a
+    decision. It costs a few hundred KB and saves the app a join against a second table, which
+    matters more -- the app must stay presentation glue rather than grow a second data model.
+    """
+    objects = frames.merge(sample, on=["game_id", "original_event_id"], how="inner")
+    played = (
+        actions.loc[
+            actions["original_event_id"].isin(set(sample["original_event_id"])),
+            ["original_event_id", "start_x", "start_y", "end_x", "end_y", "player_id",
+             "team_id", "period_id", "time_seconds", "result_name"],
+        ]
+        .drop_duplicates("original_event_id")
+        .rename(columns={
+            "start_x": "pass_start_x", "start_y": "pass_start_y",
+            "end_x": "pass_end_x", "end_y": "pass_end_y",
+        })
+    )
+    objects = objects.merge(played, on="original_event_id", how="left")
+    objects = objects.merge(_fixture_labels(games, teams), on="game_id", how="left")
+    names = dict(zip(teams["team_id"].astype(int), teams["team_name"].astype(str)))
+    objects["team_name"] = [
+        names.get(int(t), f"team {int(t)}") if pd.notna(t) else "unknown"
+        for t in objects["team_id"]
+    ]
+    return objects
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA))
@@ -52,6 +105,12 @@ def main() -> int:
                         help="candidate radius for the policy table (default: %(default)s m)")
     parser.add_argument("--skip-candidates", action="store_true",
                         help="build only the completion table, which is the module's headline")
+    parser.add_argument("--sample-decisions", type=int, default=150,
+                        help="decisions to keep for the app's inspector (default: %(default)s)")
+    parser.add_argument("--sample-split", default=None,
+                        help="split whose test fold the inspector samples; defaults to the "
+                             "corpus's last declared split kind, which by convention is the "
+                             "unconfounded control")
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -115,6 +174,29 @@ def main() -> int:
             candidates.to_parquet(cand_out, index=False)
             log.info("wrote %d candidate rows -> %s (%.1f MB)", len(candidates), cand_out,
                      cand_out.stat().st_size / 1e6)
+
+            # Module 6's decision inspector needs the *whole* frame -- opponents included -- which
+            # neither table above carries: candidates are team-mates only. The full frame table is
+            # 1.8 M objects and the candidate table is 17 MB, so neither can be committed, but a
+            # deterministic ~150-decision slice is a few hundred KB and ships in the bundle.
+            sample_split = args.sample_split or spec.split_kinds[-1]
+            if sample_split not in spec.split_kinds:
+                raise SystemExit(
+                    f"--sample-split {sample_split!r} is not a split kind of {args.corpus!r}; "
+                    f"known: {list(spec.split_kinds)}"
+                )
+            sample = sample_decision_ids(
+                candidates, f"fold_{sample_split}", n=args.sample_decisions
+            )
+            frame_sample = _frame_sample(frames, actions, sample, games, read_teams(paths))
+            frame_sample["sample_split"] = sample_split
+            frame_out = paths.derived / "module5_frame_sample.parquet"
+            frame_sample.to_parquet(frame_out, index=False)
+            log.info(
+                "wrote %d frame objects over %d decisions (%s test fold) -> %s (%.2f MB)",
+                len(frame_sample), len(sample), sample_split, frame_out,
+                frame_out.stat().st_size / 1e6,
+            )
 
     print()
     print("=" * 78)

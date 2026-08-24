@@ -192,8 +192,8 @@
   ],
   "resources": {
     "name": "pass-policy-group_stage",
-    "seconds": 0.57,
-    "peak_rss_mb": 507.5,
+    "seconds": 0.59,
+    "peak_rss_mb": 534.9,
     "gpu_peak_mb": 0.0,
     "device": "mps (Apple Silicon)"
   },

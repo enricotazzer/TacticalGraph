@@ -40,7 +40,10 @@ import pandas as pd  # noqa: E402
 
 from tacticalgraph.eval.off_policy import evaluate_policy  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
-from tacticalgraph.features.pass_options import FEATURE_SETS  # noqa: E402
+from tacticalgraph.features.pass_options import (  # noqa: E402
+    FEATURE_SETS,
+    sample_decision_ids,
+)
 from tacticalgraph.models.pass_completion import fit_completion_model  # noqa: E402
 from tacticalgraph.models.pass_policy import (  # noqa: E402
     EPSILON,
@@ -119,6 +122,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epsilon", type=float, default=EPSILON,
                         help="uniform blend for deterministic policies (default: %(default)s)")
+    parser.add_argument("--sample-decisions", type=int, default=150,
+                        help="decisions to score for the app's inspector, 0 to skip "
+                             "(default: %(default)s); must match build_pass_options.py")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
@@ -127,6 +133,10 @@ def main() -> int:
     )
 
     table, completion_table, out_dir = args.table, args.completion_table, args.out
+    # The inspector sample is a parquet, and `reports/` is JSON-only -- the bundle exporter globs
+    # `*.json` there, so a parquet dropped in would simply never ship. Locally it belongs beside
+    # the other Module 5 tables; with an explicit --out (a Kaggle run) everything goes together.
+    sample_dir = out_dir
     if table is None or completion_table is None:
         # Only touched when a path was not supplied, so a Kaggle run never imports the config.
         from tacticalgraph.config import Paths
@@ -135,8 +145,11 @@ def main() -> int:
         table = table or paths.derived / "module5_pass_candidates.parquet"
         completion_table = completion_table or paths.derived / "module5_pass_features.parquet"
         out_dir = out_dir or paths.reports
+        sample_dir = sample_dir or paths.derived
     out_dir = Path(out_dir or ".")
     out_dir.mkdir(parents=True, exist_ok=True)
+    sample_dir = Path(sample_dir or out_dir)
+    sample_dir.mkdir(parents=True, exist_ok=True)
 
     candidates = pd.read_parquet(table)
     fold_column = f"fold_{args.split}"
@@ -254,6 +267,34 @@ def main() -> int:
     }
     out = out_dir / f"module5_policy_{args.split}_seed{args.seed}.json"
     out.write_text(json.dumps(report, indent=2))
+
+    # --- Module 6's decision inspector: per-candidate scores for a deterministic slice ---
+    # Written only on seed 0. The inspector shows one model's view of a decision, and shipping
+    # three near-identical copies would invite a reader to treat seed spread as uncertainty --
+    # which the completion layer already establishes it is not.
+    if args.sample_decisions > 0 and args.seed == 0:
+        sample = sample_decision_ids(candidates, fold_column, n=args.sample_decisions)
+        # Masked rather than merged: `rewards`, `completion` and every policy's probabilities are
+        # numpy arrays aligned to `test`'s rows, so a merge would reorder the frame out from under
+        # them and attach each candidate's score to a different candidate.
+        mask = pd.MultiIndex.from_frame(test[["game_id", "original_event_id"]]).isin(
+            pd.MultiIndex.from_frame(sample)
+        )
+        columns = ["game_id", "original_event_id", "candidate_index", "start_x", "start_y",
+                   "end_x", "end_y", "chosen", "chosen_known"]
+        inspector = test.loc[mask, columns].copy()
+        inspector["reward"] = rewards[mask]
+        inspector["completion"] = completion[mask]
+        for name, probabilities in policies.items():
+            inspector[f"p_{name}"] = probabilities[mask]
+        inspector["split"] = args.split
+        sample_out = sample_dir / f"module5_decision_sample_{args.split}.parquet"
+        inspector.to_parquet(sample_out, index=False)
+        log.info(
+            "inspector sample: %d candidates over %d decisions -> %s (%.2f MB)",
+            len(inspector), inspector["original_event_id"].nunique(), sample_out,
+            sample_out.stat().st_size / 1e6,
+        )
 
     print()
     print("=" * 86)

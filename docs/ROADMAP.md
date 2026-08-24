@@ -298,14 +298,46 @@ the collapse in prose; it is the module's actual finding about off-policy evalua
 Open, if the module is taken further: a short-pass-only policy (candidates within 15 m, where
 identification is 72-84%), which would trade the coverage bound for a selection one.
 
-## Module 6 — Coach-facing dashboard (partially built)
+## Module 6 — Coach-facing dashboard: IMPLEMENTED
 
-The Streamlit app in `app/` covers Modules 1–4: passing networks with centrality and functional
-role, the result-prediction ladder with per-match probability timelines, and pattern clusters
-with shot lift. Still missing: video-timestamp deep links, the real-versus-agent comparison
-(depends on Module 5), and a corpus switcher — the app currently reads whichever corpus was
-last exported to `demo_data/`, with the competition named in the sidebar so it cannot be
-misread.
+The Streamlit app in `app/` covers all six modules across eight pages: passing networks with
+centrality and functional role, the result-prediction ladder with per-match probability timelines,
+pattern clusters with shot lift, the 360 completion ablation and policy layer, and the decision
+inspector. Pages are numbered to match module numbers, with Limitations at 7.
+
+**The decision inspector** (`app/pages/6_Decision_Inspector.py`) is the coach-facing view and the
+piece that needed Module 5 first. It renders a single pass from the freeze frame that produced it:
+every visible player, every candidate team-mate sized by the policy's probability, the model's most
+likely option ringed, and the pass actually played drawn on top. 150 decisions ship in the bundle,
+sampled from the `group_stage` **test** fold — a model shown its training data is a memory test.
+
+Two halves of that sample are written by scripts that never communicate: `build_pass_options.py`
+knows the freeze frames, `train_pass_policy.py` knows the model. They agree only because both apply
+`features.pass_options.sample_decision_ids`, and `DemoBundle.decision_inspector` asserts the
+agreement rather than trusting it — a silent mismatch would pair one decision's frame with
+another's probabilities and draw a picture wrong in no visible way.
+
+**It does not rank the options and call the top one correct.** The reward is this project's own
+model, so that framing is circular; the page shows what the model saw and predicted next to what
+happened, and leaves the disagreements visible.
+
+**The corpus switcher** is built. `load_bundle(corpus=...)` discovers every bundle on disk — the
+primary at `demo_data/`, secondaries under `demo_data/corpora/<slug>/` — and the sidebar offers
+whichever exist. Pages needed no changes, because they all read through `_shared`. Secondary
+bundles are **gitignored**: a second full bundle is another 13 MB and a demo repo should not carry
+two copies of the pipeline output, so `export_demo_bundle.py --corpus <slug> --secondary` is a
+local step and the shipped repo offers one corpus.
+
+That switcher invited a specific bug and did in fact ship it: `@st.cache_data` keys on arguments,
+so a cached reader that calls `get_bundle()` internally has the corpus nowhere in its key and keeps
+serving the first corpus after a switch. It hit six readers and surfaced only as an `IndexError`
+inside a scatter plot when a Premier League projection met a Serie A mask. Fixed by giving every
+cached reader `corpus` as its first parameter, and pinned by `tests/test_corpus_switch.py`, which
+checks the rule statically rather than waiting for the symptom.
+
+**Video-timestamp deep links are dropped, not deferred.** The original specification called for a
+link into match footage; StatsBomb open data ships no video and no broadcast timecode, so the link
+has nowhere to point. Stated on the page rather than left looking unfinished.
 
 ## Cross-cutting
 

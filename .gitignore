@@ -33,6 +33,12 @@ wandb/
 !demo_data/**/*.pt
 !demo_data/**/*.json
 
+# Secondary corpus bundles, for the app's corpus switcher, are a *local* convenience: a second
+# full bundle is another 13 MB and a demo repo should not carry two copies of the pipeline output.
+# Anyone who wants to compare corpora runs `export_demo_bundle.py --corpus <slug> --secondary`.
+# Placed after the negations above, because in gitignore the last matching rule wins.
+demo_data/corpora/
+
 # macOS / exFAT sidecars
 .DS_Store
 ._*

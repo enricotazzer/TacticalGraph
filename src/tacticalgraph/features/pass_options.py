@@ -251,6 +251,40 @@ def pass_completion_features(actions: pd.DataFrame, frames: pd.DataFrame) -> pd.
     return features
 
 
+def sample_decision_ids(
+    frame: pd.DataFrame,
+    fold_column: str,
+    fold: str = "test",
+    n: int = 150,
+) -> pd.DataFrame:
+    """A deterministic, evenly-spread sample of decisions, for the app's decision inspector.
+
+    Two properties matter and neither is free:
+
+    * **Deterministic without a seed.** The extraction step and the training step each write half
+      of the inspector's data and never talk to each other, so they must land on the same
+      decisions from the same rule. Sorting the fold's decision ids and taking `n` evenly spaced
+      indices does that; an RNG would need a shared seed *and* a shared draw order.
+    * **Spread across matches.** Taking the first `n` ids would return one or two games, and an
+      inspector that only ever shows Qatar v Ecuador is a screenshot, not a tool.
+
+    Returns the `(game_id, original_event_id)` pairs, so callers join rather than re-derive.
+    """
+    keys = ["game_id", "original_event_id"]
+    decisions = (
+        frame.loc[frame[fold_column] == fold, keys]
+        .drop_duplicates()
+        .sort_values(keys)
+        .reset_index(drop=True)
+    )
+    if decisions.empty:
+        return decisions
+    if len(decisions) <= n:
+        return decisions
+    picked = np.linspace(0, len(decisions) - 1, num=n).round().astype(int)
+    return decisions.iloc[np.unique(picked)].reset_index(drop=True)
+
+
 def pass_candidates(
     actions: pd.DataFrame,
     frames: pd.DataFrame,

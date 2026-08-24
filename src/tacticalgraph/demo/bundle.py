@@ -25,6 +25,12 @@ log = logging.getLogger(__name__)
 
 BUNDLE_DIR = REPO_ROOT / "demo_data"
 
+# Secondary corpora live under here, one directory each, so the app can switch between them. The
+# *primary* corpus stays at the top level rather than moving into this tree: every checkout, every
+# test and every existing path expects `demo_data/manifest.json`, and relocating it to buy symmetry
+# would break all of them for no gain a reader can see.
+SECONDARY_DIR = BUNDLE_DIR / "corpora"
+
 # Bundle file name -> path relative to DATA_ROOT, for the fallback path.
 _FALLBACK = {
     "games.parquet": "spadl/games.parquet",
@@ -43,6 +49,16 @@ _FALLBACK = {
     "module4_chains_sample.parquet": "models/module4_chains.parquet",
     "chain_encoder.pt": "models/chain_encoder.pt",
 }
+
+
+# Module 6's decision inspector. Deliberately *not* in `_FALLBACK`: these live on the 360 corpus,
+# which is never the corpus `DATA_ROOT` resolves to, so the fallback path has no way to reach them.
+# A bundle without them degrades to a page that says so rather than to a stack trace.
+FRAME_SAMPLE = "module5_frame_sample.parquet"
+
+
+def decision_sample_name(split: str) -> str:
+    return f"module5_decision_sample_{split}.parquet"
 
 
 class BundleMissingError(FileNotFoundError):
@@ -156,6 +172,31 @@ class DemoBundle:
         identity = [c for c in ("game_id", "team_id", "season", "provider", "player_id") if c in frame]
         return frame[identity], frame[dims]
 
+    def decision_inspector(self) -> tuple[pd.DataFrame, pd.DataFrame] | None:
+        """`(frames, scored_candidates)` for the sampled decisions, or None if not bundled.
+
+        The two halves are written by different scripts that never communicate -- extraction knows
+        the freeze frames, training knows the model -- so they agree only because both apply the
+        same deterministic rule in `features.pass_options.sample_decision_ids`. This asserts that
+        agreement rather than trusting it: a silent mismatch would pair one decision's frame with
+        another's probabilities and draw a picture that is wrong in no visible way.
+        """
+        if not self.has(FRAME_SAMPLE):
+            return None
+        frames = self.table(FRAME_SAMPLE)
+        split = str(frames["sample_split"].iloc[0])
+        name = decision_sample_name(split)
+        if not self.has(name):
+            return None
+        scored = self.table(name)
+        if set(frames["original_event_id"]) != set(scored["original_event_id"]):
+            log.warning(
+                "%s and %s disagree on which decisions they cover; not showing the inspector",
+                FRAME_SAMPLE, name,
+            )
+            return None
+        return frames, scored
+
     def corpus_label(self) -> str:
         """Which competition this bundle was built from.
 
@@ -179,13 +220,62 @@ class DemoBundle:
         return f"{self.corpus_label()} · live DATA_ROOT · {self.root}"
 
 
-def load_bundle(prefer_bundle: bool = True) -> DemoBundle:
+def available_bundles() -> list[dict[str, str]]:
+    """Every corpus bundle on disk: the primary one, plus any exported under `corpora/`.
+
+    Returns `[{"slug", "label", "path", "primary"}]`, primary first. Discovery is by manifest
+    rather than by directory name so a half-copied directory is simply not offered, instead of
+    being offered and then failing when a page reads it.
+    """
+    found: list[dict[str, str]] = []
+    primary = BUNDLE_DIR / "manifest.json"
+    if primary.exists():
+        manifest = json.loads(primary.read_text())
+        found.append({
+            "slug": str(manifest.get("corpus", "unknown")),
+            "label": str(manifest.get("corpus_label", "unknown corpus")),
+            "path": str(BUNDLE_DIR),
+            "primary": "yes",
+        })
+    if SECONDARY_DIR.exists():
+        for directory in sorted(p for p in SECONDARY_DIR.iterdir() if p.is_dir()):
+            candidate = directory / "manifest.json"
+            if not candidate.exists():
+                continue
+            manifest = json.loads(candidate.read_text())
+            slug = str(manifest.get("corpus", directory.name))
+            if any(entry["slug"] == slug for entry in found):
+                continue  # the primary already covers it; do not offer the same corpus twice
+            found.append({
+                "slug": slug,
+                "label": str(manifest.get("corpus_label", slug)),
+                "path": str(directory),
+                "primary": "no",
+            })
+    return found
+
+
+def load_bundle(prefer_bundle: bool = True, corpus: str | None = None) -> DemoBundle:
     """Load the demo bundle, or fall back to the full store.
 
     `prefer_bundle=True` (the default) is what makes the app deterministic and portable: it
     reads the committed 8 MB snapshot even when the external drive happens to be attached, so
     what a reviewer sees does not depend on local state.
     """
+    if corpus is not None:
+        for entry in available_bundles():
+            if entry["slug"] == corpus:
+                root = Path(entry["path"])
+                return DemoBundle(
+                    source="bundle",
+                    root=root,
+                    manifest=json.loads((root / "manifest.json").read_text()),
+                )
+        raise BundleMissingError(
+            f"no bundle for corpus {corpus!r}. Export one with "
+            f"`python scripts/export_demo_bundle.py --corpus {corpus} --secondary`."
+        )
+
     manifest_path = BUNDLE_DIR / "manifest.json"
     if prefer_bundle and manifest_path.exists():
         return DemoBundle(

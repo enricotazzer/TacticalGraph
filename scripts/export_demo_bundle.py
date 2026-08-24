@@ -106,7 +106,12 @@ def _subsample_windowed(paths: Paths, n_matches: int) -> tuple[pd.DataFrame, pd.
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--windowed-matches", type=int, default=20)
-    parser.add_argument("--clean", action="store_true", help="wipe demo_data/ first")
+    parser.add_argument("--clean", action="store_true", help="wipe the destination first")
+    parser.add_argument(
+        "--secondary", action="store_true",
+        help="write to demo_data/corpora/<slug>/ instead of demo_data/, so the app's corpus "
+             "switcher can offer this corpus alongside the primary one",
+    )
     parser.add_argument(
         "--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA),
         help="which competition corpus to use (default: %(default)s)",
@@ -117,6 +122,12 @@ def main() -> int:
         level=logging.INFO, format="%(asctime)s %(levelname)-7s | %(message)s", datefmt="%H:%M:%S"
     )
     paths = Paths.load(args.corpus)
+
+    # Rebound rather than threaded through sixteen call sites. A secondary export is the same
+    # bundle in a different place, so the only thing that varies is the destination root.
+    global BUNDLE_DIR
+    if args.secondary:
+        BUNDLE_DIR = REPO_ROOT / "demo_data" / "corpora" / args.corpus
 
     if args.clean and BUNDLE_DIR.exists():
         shutil.rmtree(BUNDLE_DIR)
@@ -240,6 +251,26 @@ def main() -> int:
             shutil.copy2(report, BUNDLE_DIR / "reports" / report.name)
             manifest["reports"].append(report.name)
             log.info("%-38s (module 5, from %s)", report.name, slug)
+
+        # Module 6's decision inspector needs the frames themselves, not just the metrics. Only
+        # the sampled slices ship: the full candidate table is 17 MB and the raw frames are 1.8 M
+        # objects, neither of which belongs in a committed bundle.
+        for source in sorted(other.derived.glob("module5_frame_sample.parquet")) + sorted(
+            other.derived.glob("module5_decision_sample_*.parquet")
+        ):
+            if source.name.startswith("._"):
+                continue
+            frame = pd.read_parquet(source)
+            dest = BUNDLE_DIR / source.name
+            frame.to_parquet(dest, index=False)
+            manifest["tables"][source.name] = {
+                "rows": int(len(frame)),
+                "columns": int(frame.shape[1]),
+                "size_kb": round(dest.stat().st_size / 1e3, 1),
+                "source": f"{slug}/{source.name}",
+            }
+            log.info("%-38s %7d rows  %8.1f KB (module 6, from %s)",
+                     source.name, len(frame), dest.stat().st_size / 1e3, slug)
 
     # Module 4 human-review sheets (blank verdict column until a person fills them in).
     for sheet in sorted(paths.reports.glob(COPY_CSV_GLOB)):
