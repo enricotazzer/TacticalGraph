@@ -1,0 +1,346 @@
+{
+  "corpus": "premier_league",
+  "tune_until": 19,
+  "report_from": 20,
+  "n_tune_games": 190,
+  "n_held_out_games": 190,
+  "shipped": {
+    "min_hold": 2,
+    "max_contest_run": 2
+  },
+  "chosen": {
+    "min_hold": 5,
+    "max_contest_run": 3
+  },
+  "grid_on_tuning_fold": [
+    {
+      "min_hold": 1,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.7668,
+      "boundary_jaccard": 0.4948,
+      "chains_ours": 326.7,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.75
+    },
+    {
+      "min_hold": 1,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.7792,
+      "boundary_jaccard": 0.5086,
+      "chains_ours": 317.0,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.698
+    },
+    {
+      "min_hold": 1,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.7797,
+      "boundary_jaccard": 0.5097,
+      "chains_ours": 316.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.694
+    },
+    {
+      "min_hold": 1,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.7797,
+      "boundary_jaccard": 0.5097,
+      "chains_ours": 316.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.694
+    },
+    {
+      "min_hold": 1,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.7797,
+      "boundary_jaccard": 0.5097,
+      "chains_ours": 316.2,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.694
+    },
+    {
+      "min_hold": 2,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.8168,
+      "boundary_jaccard": 0.6024,
+      "chains_ours": 245.2,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.313
+    },
+    {
+      "min_hold": 2,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.8246,
+      "boundary_jaccard": 0.6142,
+      "chains_ours": 240.2,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.286
+    },
+    {
+      "min_hold": 2,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.8251,
+      "boundary_jaccard": 0.6152,
+      "chains_ours": 239.8,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.284
+    },
+    {
+      "min_hold": 2,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.8251,
+      "boundary_jaccard": 0.6153,
+      "chains_ours": 239.7,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.284
+    },
+    {
+      "min_hold": 2,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.8251,
+      "boundary_jaccard": 0.6153,
+      "chains_ours": 239.7,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.284
+    },
+    {
+      "min_hold": 3,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.8647,
+      "boundary_jaccard": 0.6534,
+      "chains_ours": 203.5,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.09
+    },
+    {
+      "min_hold": 3,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.8651,
+      "boundary_jaccard": 0.6542,
+      "chains_ours": 203.5,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.09
+    },
+    {
+      "min_hold": 3,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.8654,
+      "boundary_jaccard": 0.6547,
+      "chains_ours": 203.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.089
+    },
+    {
+      "min_hold": 3,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.8654,
+      "boundary_jaccard": 0.6547,
+      "chains_ours": 203.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.089
+    },
+    {
+      "min_hold": 3,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.8654,
+      "boundary_jaccard": 0.6547,
+      "chains_ours": 203.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 1.089
+    },
+    {
+      "min_hold": 4,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.8965,
+      "boundary_jaccard": 0.6859,
+      "chains_ours": 177.0,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.948
+    },
+    {
+      "min_hold": 4,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.8972,
+      "boundary_jaccard": 0.6875,
+      "chains_ours": 177.1,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.949
+    },
+    {
+      "min_hold": 4,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.8973,
+      "boundary_jaccard": 0.6876,
+      "chains_ours": 177.2,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.949
+    },
+    {
+      "min_hold": 4,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.8973,
+      "boundary_jaccard": 0.6876,
+      "chains_ours": 177.1,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.949
+    },
+    {
+      "min_hold": 4,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.8973,
+      "boundary_jaccard": 0.6876,
+      "chains_ours": 177.1,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.949
+    },
+    {
+      "min_hold": 5,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.9039,
+      "boundary_jaccard": 0.6876,
+      "chains_ours": 160.1,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.857
+    },
+    {
+      "min_hold": 5,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.9049,
+      "boundary_jaccard": 0.6891,
+      "chains_ours": 160.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.859
+    },
+    {
+      "min_hold": 5,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.9051,
+      "boundary_jaccard": 0.6893,
+      "chains_ours": 160.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.859
+    },
+    {
+      "min_hold": 5,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.9051,
+      "boundary_jaccard": 0.6892,
+      "chains_ours": 160.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.859
+    },
+    {
+      "min_hold": 5,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.9051,
+      "boundary_jaccard": 0.6892,
+      "chains_ours": 160.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.859
+    },
+    {
+      "min_hold": 6,
+      "max_contest_run": 1,
+      "n_games": 190,
+      "adjusted_rand": 0.887,
+      "boundary_jaccard": 0.6648,
+      "chains_ours": 148.0,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.793
+    },
+    {
+      "min_hold": 6,
+      "max_contest_run": 2,
+      "n_games": 190,
+      "adjusted_rand": 0.8886,
+      "boundary_jaccard": 0.667,
+      "chains_ours": 148.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.794
+    },
+    {
+      "min_hold": 6,
+      "max_contest_run": 3,
+      "n_games": 190,
+      "adjusted_rand": 0.8888,
+      "boundary_jaccard": 0.6672,
+      "chains_ours": 148.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.795
+    },
+    {
+      "min_hold": 6,
+      "max_contest_run": 4,
+      "n_games": 190,
+      "adjusted_rand": 0.8888,
+      "boundary_jaccard": 0.6672,
+      "chains_ours": 148.3,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.795
+    },
+    {
+      "min_hold": 6,
+      "max_contest_run": 6,
+      "n_games": 190,
+      "adjusted_rand": 0.8887,
+      "boundary_jaccard": 0.6671,
+      "chains_ours": 148.4,
+      "chains_statsbomb": 186.7,
+      "chain_ratio": 0.795
+    }
+  ],
+  "held_out_shipped": {
+    "min_hold": 2,
+    "max_contest_run": 2,
+    "n_games": 190,
+    "adjusted_rand": 0.8054,
+    "boundary_jaccard": 0.5868,
+    "chains_ours": 249.4,
+    "chains_statsbomb": 187.2,
+    "chain_ratio": 1.332
+  },
+  "held_out_chosen": {
+    "min_hold": 5,
+    "max_contest_run": 3,
+    "n_games": 190,
+    "adjusted_rand": 0.9006,
+    "boundary_jaccard": 0.683,
+    "chains_ours": 164.8,
+    "chains_statsbomb": 187.2,
+    "chain_ratio": 0.88
+  },
+  "held_out_delta_adjusted_rand": 0.0952,
+  "improved": true,
+  "resources": {
+    "name": "tune-possession",
+    "seconds": 67.31,
+    "peak_rss_mb": 1013.0,
+    "gpu_peak_mb": 0.0,
+    "device": "mps (Apple Silicon)"
+  }
+}

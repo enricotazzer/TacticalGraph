@@ -109,27 +109,27 @@
     },
     "shot_involvement": {
       "GK": 0.0,
-      "DEF": 14.0,
-      "MID": 48.0,
-      "FWD": 38.0
+      "DEF": 20.0,
+      "MID": 56.0,
+      "FWD": 24.0
     },
     "shot_involvement_r": {
-      "GK": 0.0,
-      "DEF": 14.0,
-      "MID": 56.0,
+      "GK": 2.0,
+      "DEF": 16.0,
+      "MID": 52.0,
       "FWD": 30.0
     },
     "shot_conversion": {
-      "GK": 0.0,
-      "DEF": 0.0,
+      "GK": 2.0,
+      "DEF": 2.0,
       "MID": 20.0,
-      "FWD": 80.0
+      "FWD": 76.0
     },
     "shot_conversion_r": {
       "GK": 4.0,
-      "DEF": 28.0,
-      "MID": 26.0,
-      "FWD": 42.0
+      "DEF": 26.0,
+      "MID": 24.0,
+      "FWD": 46.0
     },
     "degree_total_r": {
       "GK": 0.0,
@@ -163,7 +163,7 @@
   },
   "position_r2": {
     "betweenness": 0.3411,
-    "betweenness_xt": 0.359,
+    "betweenness_xt": 0.3588,
     "closeness": 0.2136,
     "closeness_xt": 0.709,
     "clustering": 0.2591,
@@ -177,15 +177,15 @@
     "mean_y": 1.0,
     "pagerank": 0.4164,
     "pagerank_xt": 0.7732,
-    "shot_conversion": 0.581,
-    "shot_involvement": 0.1722,
+    "shot_conversion": 0.4731,
+    "shot_involvement": 0.0556,
     "strength_in": 0.272,
     "strength_in_xt": 0.6677,
     "strength_out": 0.3679,
     "strength_out_xt": 0.244,
     "xt_generated": 0.3675
   },
-  "shot_conversion_vs_degree_total": 0.0475,
-  "shot_involvement_vs_degree_total": 0.7103,
+  "shot_conversion_vs_degree_total": -0.0944,
+  "shot_involvement_vs_degree_total": 0.7169,
   "xt_generated_vs_degree_total": 0.4569
 }

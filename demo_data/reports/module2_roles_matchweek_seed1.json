@@ -13,8 +13,8 @@
       "epochs_run": 24,
       "resources": {
         "name": "gnn-position",
-        "seconds": 5.17,
-        "peak_rss_mb": 1219.9,
+        "seconds": 5.5,
+        "peak_rss_mb": 1265.5,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -28,8 +28,8 @@
       "epochs_run": 28,
       "resources": {
         "name": "gnn-topology",
-        "seconds": 6.18,
-        "peak_rss_mb": 867.5,
+        "seconds": 6.05,
+        "peak_rss_mb": 1291.3,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -43,8 +43,8 @@
       "epochs_run": 42,
       "resources": {
         "name": "gnn-both",
-        "seconds": 8.95,
-        "peak_rss_mb": 907.8,
+        "seconds": 9.19,
+        "peak_rss_mb": 1314.0,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -58,8 +58,8 @@
       "epochs_run": 21,
       "resources": {
         "name": "gnn-direction",
-        "seconds": 4.5,
-        "peak_rss_mb": 918.8,
+        "seconds": 4.48,
+        "peak_rss_mb": 1320.9,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -73,8 +73,8 @@
       "epochs_run": 26,
       "resources": {
         "name": "gnn-topology+direction",
-        "seconds": 5.55,
-        "peak_rss_mb": 922.7,
+        "seconds": 5.68,
+        "peak_rss_mb": 1330.7,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -89,7 +89,7 @@
       "resources": {
         "name": "gnn-all",
         "seconds": 4.63,
-        "peak_rss_mb": 933.6,
+        "peak_rss_mb": 1124.8,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -97,14 +97,14 @@
     {
       "feature_set": "threat",
       "n_features": 4,
-      "train_acc": 0.6587,
-      "val_acc": 0.6456,
-      "test_acc": 0.6153,
-      "epochs_run": 45,
+      "train_acc": 0.6637,
+      "val_acc": 0.6392,
+      "test_acc": 0.6331,
+      "epochs_run": 33,
       "resources": {
         "name": "gnn-threat",
-        "seconds": 9.57,
-        "peak_rss_mb": 936.9,
+        "seconds": 7.16,
+        "peak_rss_mb": 1117.2,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -112,14 +112,14 @@
     {
       "feature_set": "all+threat",
       "n_features": 22,
-      "train_acc": 0.907,
-      "val_acc": 0.886,
-      "test_acc": 0.8791,
-      "epochs_run": 42,
+      "train_acc": 0.905,
+      "val_acc": 0.8854,
+      "test_acc": 0.8677,
+      "epochs_run": 35,
       "resources": {
         "name": "gnn-all+threat",
-        "seconds": 9.15,
-        "peak_rss_mb": 946.7,
+        "seconds": 7.67,
+        "peak_rss_mb": 1133.2,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -127,14 +127,14 @@
     {
       "feature_set": "all+threat+conv",
       "n_features": 23,
-      "train_acc": 0.8991,
+      "train_acc": 0.898,
       "val_acc": 0.8766,
-      "test_acc": 0.8677,
+      "test_acc": 0.8734,
       "epochs_run": 23,
       "resources": {
         "name": "gnn-all+threat+conv",
-        "seconds": 5.04,
-        "peak_rss_mb": 969.2,
+        "seconds": 5.11,
+        "peak_rss_mb": 1139.1,
         "gpu_peak_mb": 0.0,
         "device": "mps (Apple Silicon)"
       }
@@ -295,20 +295,20 @@
     {
       "representation": "gnn-all+threat",
       "k": 4,
-      "ari_coarse4": 0.3671,
-      "nmi_coarse4": 0.4953,
-      "silhouette": 0.3634,
-      "ari_fine24": 0.12,
-      "nmi_fine24": 0.3635
+      "ari_coarse4": 0.4042,
+      "nmi_coarse4": 0.5307,
+      "silhouette": 0.3536,
+      "ari_fine24": 0.1464,
+      "nmi_fine24": 0.3974
     },
     {
       "representation": "gnn-all+threat+conv",
       "k": 4,
-      "ari_coarse4": 0.6721,
-      "nmi_coarse4": 0.6887,
-      "silhouette": 0.3905,
-      "ari_fine24": 0.2104,
-      "nmi_fine24": 0.471
+      "ari_coarse4": 0.4026,
+      "nmi_coarse4": 0.5295,
+      "silhouette": 0.3832,
+      "ari_fine24": 0.1496,
+      "nmi_fine24": 0.4069
     },
     {
       "representation": "gnn-both",
@@ -340,11 +340,11 @@
     {
       "representation": "gnn-threat",
       "k": 4,
-      "ari_coarse4": 0.1851,
-      "nmi_coarse4": 0.2911,
-      "silhouette": 0.3101,
-      "ari_fine24": 0.0761,
-      "nmi_fine24": 0.2323
+      "ari_coarse4": 0.1905,
+      "nmi_coarse4": 0.2982,
+      "silhouette": 0.3045,
+      "ari_fine24": 0.0738,
+      "nmi_fine24": 0.2349
     },
     {
       "representation": "gnn-topology",
@@ -385,20 +385,20 @@
     {
       "representation": "gnn-all+threat",
       "k": 6,
-      "ari_coarse4": 0.4958,
-      "nmi_coarse4": 0.6118,
-      "silhouette": 0.2839,
-      "ari_fine24": 0.3006,
-      "nmi_fine24": 0.5262
+      "ari_coarse4": 0.4575,
+      "nmi_coarse4": 0.59,
+      "silhouette": 0.2587,
+      "ari_fine24": 0.2851,
+      "nmi_fine24": 0.507
     },
     {
       "representation": "gnn-all+threat+conv",
       "k": 6,
-      "ari_coarse4": 0.6056,
-      "nmi_coarse4": 0.6237,
-      "silhouette": 0.3438,
-      "ari_fine24": 0.2666,
-      "nmi_fine24": 0.4882
+      "ari_coarse4": 0.4834,
+      "nmi_coarse4": 0.6059,
+      "silhouette": 0.32,
+      "ari_fine24": 0.2916,
+      "nmi_fine24": 0.5152
     },
     {
       "representation": "gnn-both",
@@ -430,11 +430,11 @@
     {
       "representation": "gnn-threat",
       "k": 6,
-      "ari_coarse4": 0.1781,
-      "nmi_coarse4": 0.2736,
-      "silhouette": 0.2513,
-      "ari_fine24": 0.085,
-      "nmi_fine24": 0.2399
+      "ari_coarse4": 0.1892,
+      "nmi_coarse4": 0.2766,
+      "silhouette": 0.264,
+      "ari_fine24": 0.0942,
+      "nmi_fine24": 0.2362
     },
     {
       "representation": "gnn-topology",
@@ -475,20 +475,20 @@
     {
       "representation": "gnn-all+threat",
       "k": 8,
-      "ari_coarse4": 0.3974,
-      "nmi_coarse4": 0.5605,
-      "silhouette": 0.2636,
-      "ari_fine24": 0.3281,
-      "nmi_fine24": 0.5315
+      "ari_coarse4": 0.4153,
+      "nmi_coarse4": 0.5488,
+      "silhouette": 0.2488,
+      "ari_fine24": 0.3,
+      "nmi_fine24": 0.4922
     },
     {
       "representation": "gnn-all+threat+conv",
       "k": 8,
-      "ari_coarse4": 0.3924,
-      "nmi_coarse4": 0.5517,
-      "silhouette": 0.2751,
-      "ari_fine24": 0.3523,
-      "nmi_fine24": 0.5164
+      "ari_coarse4": 0.3907,
+      "nmi_coarse4": 0.5584,
+      "silhouette": 0.3119,
+      "ari_fine24": 0.3304,
+      "nmi_fine24": 0.5283
     },
     {
       "representation": "gnn-both",
@@ -520,11 +520,11 @@
     {
       "representation": "gnn-threat",
       "k": 8,
-      "ari_coarse4": 0.1485,
-      "nmi_coarse4": 0.2601,
-      "silhouette": 0.2063,
-      "ari_fine24": 0.0904,
-      "nmi_fine24": 0.2341
+      "ari_coarse4": 0.1245,
+      "nmi_coarse4": 0.2382,
+      "silhouette": 0.2094,
+      "ari_fine24": 0.1036,
+      "nmi_fine24": 0.2157
     },
     {
       "representation": "gnn-topology",
@@ -565,20 +565,20 @@
     {
       "representation": "gnn-all+threat",
       "k": 10,
-      "ari_coarse4": 0.3136,
-      "nmi_coarse4": 0.517,
-      "silhouette": 0.2298,
-      "ari_fine24": 0.3563,
-      "nmi_fine24": 0.5084
+      "ari_coarse4": 0.3504,
+      "nmi_coarse4": 0.5289,
+      "silhouette": 0.2251,
+      "ari_fine24": 0.3312,
+      "nmi_fine24": 0.5036
     },
     {
       "representation": "gnn-all+threat+conv",
       "k": 10,
-      "ari_coarse4": 0.3325,
-      "nmi_coarse4": 0.5275,
-      "silhouette": 0.2546,
-      "ari_fine24": 0.3197,
-      "nmi_fine24": 0.4952
+      "ari_coarse4": 0.3612,
+      "nmi_coarse4": 0.5377,
+      "silhouette": 0.2715,
+      "ari_fine24": 0.3118,
+      "nmi_fine24": 0.5202
     },
     {
       "representation": "gnn-both",
@@ -610,11 +610,11 @@
     {
       "representation": "gnn-threat",
       "k": 10,
-      "ari_coarse4": 0.1266,
-      "nmi_coarse4": 0.2395,
-      "silhouette": 0.2097,
-      "ari_fine24": 0.0901,
-      "nmi_fine24": 0.2208
+      "ari_coarse4": 0.124,
+      "nmi_coarse4": 0.2453,
+      "silhouette": 0.1809,
+      "ari_fine24": 0.1184,
+      "nmi_fine24": 0.2332
     },
     {
       "representation": "gnn-topology",
@@ -655,20 +655,20 @@
     {
       "representation": "gnn-all+threat",
       "k": 12,
-      "ari_coarse4": 0.2704,
-      "nmi_coarse4": 0.4956,
-      "silhouette": 0.2251,
-      "ari_fine24": 0.403,
-      "nmi_fine24": 0.5331
+      "ari_coarse4": 0.308,
+      "nmi_coarse4": 0.4994,
+      "silhouette": 0.225,
+      "ari_fine24": 0.3715,
+      "nmi_fine24": 0.5188
     },
     {
       "representation": "gnn-all+threat+conv",
       "k": 12,
-      "ari_coarse4": 0.3107,
-      "nmi_coarse4": 0.5145,
-      "silhouette": 0.2127,
-      "ari_fine24": 0.2735,
-      "nmi_fine24": 0.4833
+      "ari_coarse4": 0.3062,
+      "nmi_coarse4": 0.5116,
+      "silhouette": 0.253,
+      "ari_fine24": 0.332,
+      "nmi_fine24": 0.5068
     },
     {
       "representation": "gnn-both",
@@ -700,11 +700,11 @@
     {
       "representation": "gnn-threat",
       "k": 12,
-      "ari_coarse4": 0.1151,
-      "nmi_coarse4": 0.2312,
-      "silhouette": 0.2065,
-      "ari_fine24": 0.0855,
-      "nmi_fine24": 0.2217
+      "ari_coarse4": 0.1203,
+      "nmi_coarse4": 0.2442,
+      "silhouette": 0.1819,
+      "ari_fine24": 0.1195,
+      "nmi_fine24": 0.2362
     },
     {
       "representation": "gnn-topology",
@@ -778,23 +778,23 @@
     {
       "representation": "gnn-threat",
       "n_players": 400,
-      "same_player_cosine": 0.4222,
-      "diff_player_cosine": 0.0491,
-      "lift": 0.3731
+      "same_player_cosine": 0.4352,
+      "diff_player_cosine": 0.0535,
+      "lift": 0.3817
     },
     {
       "representation": "gnn-all+threat",
       "n_players": 400,
-      "same_player_cosine": 0.695,
-      "diff_player_cosine": 0.0243,
-      "lift": 0.6707
+      "same_player_cosine": 0.6693,
+      "diff_player_cosine": 0.0259,
+      "lift": 0.6434
     },
     {
       "representation": "gnn-all+threat+conv",
       "n_players": 400,
-      "same_player_cosine": 0.748,
-      "diff_player_cosine": 0.0379,
-      "lift": 0.7101
+      "same_player_cosine": 0.7608,
+      "diff_player_cosine": 0.044,
+      "lift": 0.7169
     }
   ],
   "stability_kind": "half_season",
@@ -851,86 +851,86 @@
     {
       "representation": "gnn-threat",
       "n_players": 383,
-      "matched_cosine": 0.7663,
-      "shuffled_cosine": 0.0678,
-      "lift": 0.6985
+      "matched_cosine": 0.7795,
+      "shuffled_cosine": 0.0665,
+      "lift": 0.7129
     },
     {
       "representation": "gnn-all+threat",
       "n_players": 383,
-      "matched_cosine": 0.9017,
-      "shuffled_cosine": 0.0732,
-      "lift": 0.8285
+      "matched_cosine": 0.897,
+      "shuffled_cosine": 0.0605,
+      "lift": 0.8366
     },
     {
       "representation": "gnn-all+threat+conv",
       "n_players": 383,
-      "matched_cosine": 0.9179,
-      "shuffled_cosine": 0.0773,
-      "lift": 0.8407
+      "matched_cosine": 0.92,
+      "shuffled_cosine": 0.086,
+      "lift": 0.834
     }
   ],
   "resources": [
     {
       "name": "gnn-position",
-      "seconds": 5.17,
-      "peak_rss_mb": 1219.9,
+      "seconds": 5.5,
+      "peak_rss_mb": 1265.5,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-topology",
-      "seconds": 6.18,
-      "peak_rss_mb": 867.5,
+      "seconds": 6.05,
+      "peak_rss_mb": 1291.3,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-both",
-      "seconds": 8.95,
-      "peak_rss_mb": 907.8,
+      "seconds": 9.19,
+      "peak_rss_mb": 1314.0,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-direction",
-      "seconds": 4.5,
-      "peak_rss_mb": 918.8,
+      "seconds": 4.48,
+      "peak_rss_mb": 1320.9,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-topology+direction",
-      "seconds": 5.55,
-      "peak_rss_mb": 922.7,
+      "seconds": 5.68,
+      "peak_rss_mb": 1330.7,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-all",
       "seconds": 4.63,
-      "peak_rss_mb": 933.6,
+      "peak_rss_mb": 1124.8,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-threat",
-      "seconds": 9.57,
-      "peak_rss_mb": 936.9,
+      "seconds": 7.16,
+      "peak_rss_mb": 1117.2,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-all+threat",
-      "seconds": 9.15,
-      "peak_rss_mb": 946.7,
+      "seconds": 7.67,
+      "peak_rss_mb": 1133.2,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     },
     {
       "name": "gnn-all+threat+conv",
-      "seconds": 5.04,
-      "peak_rss_mb": 969.2,
+      "seconds": 5.11,
+      "peak_rss_mb": 1139.1,
       "gpu_peak_mb": 0.0,
       "device": "mps (Apple Silicon)"
     }

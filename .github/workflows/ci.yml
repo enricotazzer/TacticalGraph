@@ -1,0 +1,75 @@
+# CI for TacticalGraph.
+#
+# Deliberately runs only what is genuinely reproducible on a fresh clone. Every pipeline stage
+# needs `DATA_ROOT` -- 1.4 GB of provider JSON on an external drive -- so none of them run here.
+# A job that downloaded and rebuilt the corpus would take an hour and still not check anything the
+# tests do not; a green badge that implied otherwise would be worth less than no badge.
+#
+# What *is* checkable without the drive, and is checked: lint, the full test suite, and every app
+# page rendering from the ~7.7 MB `demo_data/` bundle committed to this repo. All three were
+# verified locally with DATA_ROOT pointing at an unmounted volume before this workflow was written.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Split from `test` on purpose: linting needs no environment at all, so a formatting slip fails
+  # in ~15 seconds instead of after a five-minute conda solve.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.15.22"   # matches the local toolchain; ruff's rules move between releases
+          args: check src/ scripts/ app/ tests/
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # `environment.yml` rather than pip: `pyproject.toml` declares no dependencies at all, so
+      # that file is the only description of this project's environment. Building CI from it
+      # validates it as a side effect -- if the socceraction pins (python <3.13, numpy <2,
+      # pandas <3) ever stop solving, this job says so.
+      #
+      # Note the env is large: torch 2.6.0 resolves to the CUDA build on Linux (~2 GB). The cache
+      # below makes that a one-time cost per change to environment.yml.
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          environment-name: tacticalgraph
+          cache-environment: true
+          cache-environment-key: env-${{ runner.os }}-${{ hashFiles('environment.yml') }}
+
+      - name: Test suite
+        shell: bash -el {0}
+        run: python -m pytest -q
+
+      # The bundle is committed, so this proves a fresh clone can run the demo with no external
+      # drive and no re-ingestion -- the property that makes the app shareable at all.
+      # `--allow-st-error` permits a page's own "this data is not in the bundle" branch; it does
+      # not permit an exception.
+      - name: App pages render from the committed bundle
+        shell: bash -el {0}
+        run: python scripts/check_app_pages.py --allow-st-error
+
+      # Guards against the failure mode the drive normally hides: a page that quietly falls back to
+      # DATA_ROOT would pass everywhere except a reviewer's laptop. CI has no drive at all, so this
+      # is really a second assertion that the run above used the bundle.
+      - name: App pages render with DATA_ROOT unmounted
+        shell: bash -el {0}
+        env:
+          DATA_ROOT: /nonexistent/tacticalgraph
+        run: python scripts/check_app_pages.py --allow-st-error

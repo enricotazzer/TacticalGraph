@@ -289,7 +289,15 @@ def main() -> int:
 
     (BUNDLE_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
 
-    total_mb = sum(f.stat().st_size for f in BUNDLE_DIR.rglob("*") if f.is_file()) / 1e6
+    # Secondary bundles live at `demo_data/corpora/<slug>/`, i.e. *inside* the primary one, so a
+    # naive rglob counts them and reports a 21 MB bundle when the shipped one is 8 MB. They are
+    # gitignored and independently exported; only what this run actually wrote belongs in the total.
+    secondary_root = BUNDLE_DIR / "corpora"
+    total_mb = sum(
+        f.stat().st_size
+        for f in BUNDLE_DIR.rglob("*")
+        if f.is_file() and secondary_root not in f.parents
+    ) / 1e6
     log.info("bundle: %d tables, %d reports, %.2f MB total",
              len(manifest["tables"]), len(manifest["reports"]), total_mb)
     print(f"\nwrote {BUNDLE_DIR} ({total_mb:.2f} MB)")

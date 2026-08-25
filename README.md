@@ -163,17 +163,36 @@ on StatsBomb.
 
 ### Possession chains (StatsBomb has them, Wyscout does not)
 
-Scored against StatsBomb's native possession counter over 40 matches:
+Scored against StatsBomb's native possession counter over 60 matches:
 
-| Metric | Value |
-|---|---|
-| Adjusted Rand index | **0.832** |
-| Boundary Jaccard | 0.616 |
-| Chains per match (ours vs StatsBomb) | 246.2 vs 195.8 |
+| Metric | Before | Now |
+|---|---|---|
+| Adjusted Rand index | 0.832 | **0.907** |
+| Boundary Jaccard | 0.616 | **0.696** |
+| Chains per match (ours vs StatsBomb) | 246.2 vs 195.8 | 165.5 vs 194.7 |
 
-The partition agrees strongly (ARI 0.83) but our rule over-segments by ~25%, because it
-treats every set-piece as a hard restart. Documented rather than tuned away: Module 4 will
-revisit it.
+**The rule over-segmented by ~25%, and the cause documented here was wrong.** This section used
+to say chains over-segmented "because it treats every set-piece as a hard restart". The defect was
+real; that explanation was not. Measured on 40 Premier League matches, **StatsBomb starts a new
+possession at 100.0% of set-piece restarts too** — every type, and whether or not the team already
+had the ball. Corners are 97% same-team restarts and StatsBomb splits all of them.
+
+All 3,613 excess chain starts came from the **team-change rule**: 1,786 on
+`tackle`/`clearance`/`interception`, where the flicker guard only ever looked one action wide, and
+1,827 on `dribble`/`pass`, where the opponent genuinely touched the ball and StatsBomb still
+counted one possession.
+
+Fixed by search rather than argument — [`scripts/tune_possession.py`](scripts/tune_possession.py)
+grids `min_hold` and `max_contest_run` on Premier League matchweeks 1–19 and reports once on
+20–38. Held-out adjusted Rand **0.8054 → 0.9006**. Serie A's grid then chose the same
+`(min_hold=5, max_contest_run=3)` independently and scored **0.9079**, so this is a property of
+football rather than of one competition.
+
+Two things worth stating plainly. The count now sits *below* StatsBomb's (0.85× rather than
+1.26×): adjusted Rand was pre-registered as the objective precisely so the chain count could not
+be optimised in its place, and it is the metric that penalises over- and under-segmentation
+together. And `min_hold` does essentially all the work — widening contest absorption, which the
+diagnosis pointed at, is worth **+0.0012**. The diagnosis found the right rule and the wrong lever.
 
 ### How far apart are the two seasons?
 
@@ -340,14 +359,22 @@ in/out strength of edges reweighted by xT instead of pass count. All four are fi
 
 | Corpus / split | `all` − `position` | `all+threat` − `position` | seed σ |
 |---|---|---|---|
-| **Premier League, matchweek (primary)** | +2.65 pp | +2.73 pp | ±0.25–0.34 |
-| Serie A, within-season (control) | +2.53 pp | +2.56 pp | ±0.46–0.65 |
-| Serie A, cross-season (confounded) | +5.74 pp | +5.57 pp | ±1.11–1.56 |
+| **Premier League, matchweek (primary)** | +2.65 pp | +2.22 pp | ±0.26–0.38 |
+| Serie A, within-season (control) | +2.53 pp | +2.17 pp | ±0.20–0.55 |
+| Serie A, cross-season (confounded) | +5.74 pp | +5.21 pp | ±0.34–1.76 |
 
-**They add nothing.** The pre-registered bars were "beat +2.65 pp and +2.53 pp"; they are cleared
-by +0.08 pp and +0.03 pp against seed spreads three to twenty times larger, and the confounded
-split moves the other way. `threat` on its own is the **weakest feature set in the project** at
-0.6215, below both `topology` (0.7538) and `direction` (0.7422).
+**They add nothing, and the retuned possession rule made that clearer rather than murkier.** The
+pre-registered bars were "beat +2.65 pp and +2.53 pp"; they are **missed** by 0.43 pp and 0.36 pp,
+and the confounded split misses by 0.53 pp. Each gap sits inside the seed spread, so the honest
+reading is still a null rather than active harm — but it is now a null pointing the *same way on
+all three splits*, where the earlier figures (+0.08 and +0.03, with the confounded split
+disagreeing) were a wash. `threat` on its own remains the **weakest feature set in the project** at
+0.6320, below both `topology` (0.7538) and `direction` (0.7422).
+
+These numbers moved because `shot_involvement` is computed over possessions and the segmentation
+rule was retuned (chains per match 249 → 165). The conclusion did not move, which is the useful
+part: a finding that survives a 34% change in its own input is not an artefact of how chains were
+cut.
 
 In hindsight this is the result to expect, and it sharpens what Module 2 is actually measuring:
 threat answers *how valuable were this player's actions*, while the 4-class target asks *where do
@@ -356,12 +383,13 @@ it is geometric — a keeper's +30.3 m and a forward's +13.7 m received are fact
 location — and pass **value** is not.
 
 A fifth feature, `shot_conversion`, was added afterwards to test that reading. It removes the
-volume component of `shot_involvement` (ρ vs `degree_total` falls from +0.71 to +0.05) at the cost
-of a much higher positional R² (0.172 → 0.581). If the explanation above is right it should
+volume component of `shot_involvement` (ρ vs `degree_total` falls from +0.72 to −0.09) at the cost
+of a much higher positional R² (0.056 → 0.473). If the explanation above is right it should
 *hurt*, because the model already receives pitch position directly — and it does:
-`all+threat+conv` scores **+2.52 pp** and **+1.74 pp** on the two unconfounded splits against
-`all`'s +2.65 and +2.53, improving only on the confounded one. A prediction made from the
-diagnosis and then checked, rather than a result explained after the fact.
+`all+threat+conv` scores **+2.41 pp** and **+2.11 pp** on the two unconfounded splits against
+`all`'s +2.65 and +2.53, and **+4.09 pp** against +5.74 on the confounded one — worse on all three.
+A prediction made from the diagnosis and then checked, rather than a result explained after the
+fact.
 
 The features are kept, because they are what the leaderboard needs even though the classifier does
 not: see [Limitations](#limitations) for what they did to the volume-proxy problem, which is
@@ -753,65 +781,78 @@ anything outranking it would mean the feature layer is broken.
 ## Module 4 — recurring tactical patterns
 
 Clusters possession chains two ways and measures how often each pattern precedes a shot. On the
-Serie A corpus that is **109,912 chains** (those with ≥3 provider-comparable actions, from
-186,318 reconstructed); the Premier League corpus contributes 52,957. Serie A results are given
-first because they carry the cross-provider stability test; the Premier League repeat follows.
+Serie A corpus that is **93,757 chains** (those with ≥3 provider-comparable actions, from 118,887
+reconstructed); the Premier League corpus contributes 48,048. Serie A results are given first
+because they carry the cross-provider stability test; the Premier League repeat follows.
 
-### Base rate: 12.4%, not 9.7%
+> **These numbers changed when the possession rule was retuned** (see
+> [Possession chains](#possession-chains-statsbomb-has-them-wyscout-does-not)). Chains are now
+> longer and fewer — 118,887 rather than 186,318 on Serie A — so every count, base rate and lift
+> below was recomputed. The conclusion did not change: the interpretable baseline still beats the
+> learned encoder at every k on both corpora, and by a **wider** margin than before.
 
-9.7% of *all* chains contain a shot, but the module clusters only chains with ≥3 comparable
+### Base rate: 16.0%, not 14.9%
+
+14.9% of *all* chains contain a shot, but the module clusters only chains with ≥3 comparable
 actions, and longer possessions are likelier to shoot — so the population being clustered has a
-**12.4%** base rate. Every lift below is measured against 12.4%; using the unfiltered figure
-would inflate them all.
+**16.0%** base rate. Every lift below is measured against that; using the unfiltered figure would
+inflate them all.
 
-The comparable-types filter is not optional: raw chain length differs between providers by
-**1.44×** (mean 7.91 vs 5.51 actions, StatsBomb logging carries as dribbles), which falls to
-**0.90×** (4.38 vs 4.87) once filtered. Without it the clustering would partly be clustering the
-data provider.
+The comparable-types filter is still doing real work, though less than it was: raw chain length
+differs between providers by **1.26×** (mean 11.64 vs 9.28 actions, StatsBomb logging carries as
+dribbles), and filtering moves it to **0.82×** (7.51 vs 9.21). Both are closer than the raw gap,
+but note the filtered ratio is slightly *further* from parity than the 0.90× it was before
+retuning — absorbing brief opponent touches lengthens Wyscout chains a little more than StatsBomb
+ones. Without the filter the clustering would partly be clustering the data provider.
 
 ### Results (k = 8, cross-season test fold)
 
-Hand-crafted representation, P(shot | cluster) with Wilson intervals against the 12.0% test
+Hand-crafted representation, P(shot | cluster) with Wilson intervals against the 16.9% test
 base rate:
 
 | Cluster | Auto-generated name | Share | P(shot) | 95% CI | Lift |
 |---|---|---|---|---|---|
-| 2 | long from middle third, high threat | 3.0% | **0.573** | [0.549, 0.597] | **4.78×** |
-| 4 | open-play direct from middle third | 9.9% | 0.241 | [0.229, 0.252] | 2.01× |
-| 0 | set-piece from final third | 11.5% | 0.228 | [0.218, 0.239] | 1.90× |
-| 5 | long lateral from middle third, high threat | 8.5% | 0.189 | [0.178, 0.200] | 1.58× |
-| 1 | long from middle third | 20.3% | 0.118 | [0.112, 0.124] | 0.98× |
-| 6 | set-piece brief direct from defensive third | 20.1% | 0.038 | [0.035, 0.042] | 0.32× |
-| 3 | lateral from middle third | 13.3% | 0.034 | [0.030, 0.038] | 0.28× |
-| 7 | open-play brief direct from defensive third | 13.4% | **0.004** | [0.003, 0.006] | 0.03× |
+| 4 | set-piece long from middle third, high threat | 3.3% | **0.592** | [0.566, 0.617] | **3.50×** |
+| 6 | set-piece long lateral from middle third, high threat | 11.3% | 0.303 | [0.290, 0.316] | 1.79× |
+| 2 | set-piece brief from final third | 10.4% | 0.296 | [0.283, 0.310] | 1.75× |
+| 7 | open-play direct from defensive third | 8.6% | 0.281 | [0.267, 0.296] | 1.66× |
+| 5 | long from middle third | 21.9% | 0.172 | [0.165, 0.180] | 1.02× |
+| 0 | set-piece lateral from middle third | 15.3% | 0.076 | [0.070, 0.083] | 0.45× |
+| 3 | set-piece direct from defensive third | 21.6% | 0.048 | [0.044, 0.053] | 0.29× |
+| 1 | brief direct from defensive third | 7.7% | **0.008** | [0.005, 0.011] | 0.05× |
 
 **7 of 8 clusters differ from the base rate by more than sampling noise.** Shot rates span
-**0.4% to 57.3%** against the 12.37% base — 4.6× above to 32× below. (On the within-season
-control the extremes are wider still, 0.19% to 81.3%, because the folds are smaller.)
+**0.8% to 59.2%** against the 16.9% base — 3.5× above to 22× below.
 
-| Representation | max lift (test) | shot-rate spread | Silhouette | clusters ≠ base |
-|---|---|---|---|---|
-| **hand-crafted (baseline)** | **4.78×** | 0.569 | 0.112 | 7/8 |
-| GRU autoencoder | 3.38× | 0.394 | 0.148 | 7/8 |
+| Representation | max lift (test) | shot-rate spread | Silhouette | clusters ≠ base | stable on held-out |
+|---|---|---|---|---|---|
+| **hand-crafted (baseline)** | **3.50×** | 0.584 | 0.111 | 7/8 | 3/8 |
+| GRU autoencoder | 1.67× | 0.273 | 0.134 | 8/8 | 6/8 |
+
+**One honest wrinkle on this corpus: the learned encoder is the more *stable* of the two.** Six of
+its eight clusters keep an indistinguishable shot rate across the cross-season boundary against
+three of the baseline's. The baseline finds far sharper patterns; the encoder finds blander ones
+that survive a provider change better. That is a genuine trade, and it is only visible on the
+confounded split — on the Premier League below, both are 8/8.
 
 ### The same experiment on the Premier League corpus
 
-52,957 chains (single season, so roughly half the Serie A count), base rate **13.11%**, k = 8:
+48,048 chains (single season, so roughly half the Serie A count), base rate **15.6%**, k = 8:
 
 | Representation | max lift (test) | shot rates | clusters ≠ base | stable on held-out |
 |---|---|---|---|---|
-| **hand-crafted (baseline)** | **5.71×** | 0.3% – 76.8% | 7/8 | 8/8 |
-| GRU autoencoder | 2.38× | 0.4% – 31.9% | 6/8 | 8/8 |
+| **hand-crafted (baseline)** | **4.75×** | 5.9% – 76.3% | 7/8 | 8/8 |
+| GRU autoencoder | 2.09× | 0.4% – 33.5% | 5/8 | 8/8 |
 
 max lift by k, and the gap is wider than on Serie A at every single k:
 
 | k | 4 | 6 | 8 | 10 | 12 |
 |---|---|---|---|---|---|
-| hand-crafted | 1.96× | 5.59× | **5.71×** | 5.75× | 5.75× |
-| GRU autoencoder | 1.17× | 2.31× | 2.38× | 2.76× | 4.54× |
+| hand-crafted | 1.78× | 4.80× | **4.75×** | 4.79× | 4.81× |
+| GRU autoencoder | 1.32× | 2.13× | 2.09× | 1.88× | 2.96× |
 
 **The interpretable baseline wins at every k on both corpora**, and by a larger margin on the
-unconfounded one (2.4× the learned encoder's lift at k=8, against 1.4× on Serie A). All 8
+unconfounded one (2.3× the learned encoder's lift at k=8, against 2.1× on Serie A). All 8
 clusters keep an indistinguishable shot rate on the held-out fold for both representations —
 expected here, since the split stays inside one season and one provider.
 
@@ -823,16 +864,19 @@ structure; that is left undone rather than quietly changed.
 
 ### What this shows
 
-**The interpretable baseline beats the learned encoder at every k** (4.78× vs 3.38× at k=8;
-5.02× vs 2.43× at k=6). Inspecting the latent clusters shows why: three of eight are 93–95%
-set-piece-initiated, so the autoencoder is largely clustering *how a possession started* — the
-action-type one-hot dominates its reconstruction loss — rather than how it developed. The same
-pattern as Module 2, where simple positional features also beat the learned alternative.
+**The interpretable baseline beats the learned encoder at every k** (3.50× vs 1.67× at k=8;
+3.51× vs 1.47× at k=6). Inspecting the latent clusters shows why: two of eight are 97–100%
+set-piece-initiated and two more are 76–79%, so the autoencoder is largely clustering *how a
+possession started* — the action-type one-hot dominates its reconstruction loss — rather than how
+it developed. The same pattern as Module 2, where simple positional features also beat the learned
+alternative.
 
-**Cross-season stability isolates the provider effect.** Within a single season and provider,
-**8 of 8** clusters keep a statistically indistinguishable shot rate. Across the season/provider
-boundary that drops to **4 of 8** (hand-crafted) and **5 of 8** (GRU). The control split is what
-makes that attribution possible.
+**Cross-season stability isolates the provider effect, and it does not favour the baseline.**
+Within a single season and provider, **8 of 8** clusters keep a statistically indistinguishable
+shot rate for both representations. Across the season/provider boundary that drops to **3 of 8**
+for the hand-crafted baseline and **6 of 8** for the GRU. The baseline finds sharper patterns; the
+encoder finds ones that transfer. Reporting only max lift would hide that entirely, and the control
+split is what makes the attribution possible at all.
 
 ### Human validation: pending, by design
 
@@ -998,8 +1042,9 @@ Everything runs on a laptop; nothing here needs a Kaggle GPU session, which is t
 | M3 state table (12,160 rows × 16 checkpoints) | 10.2 s | 1,987 MB | leakage-safe, per checkpoint |
 | M3 baseline ladder (prior/B0/B1/B2) | 1.5 s | 1,754 MB | incl. val-based capacity selection |
 | M3 GNN+Transformer (3-config sweep) | 165 s | 948 MB | all three capacities trained |
-| M4 chain table (109,912 chains) | 1.0 s | 1,840 MB | from 1.26 M actions |
+| M4 chain table (93,757 chains) | 1.0 s | 1,840 MB | from 1.26 M actions |
 | M4 GRU autoencoder | 43 s | 362 MB | self-supervised, 30 epochs |
+| Possession rule tuning (30 settings x 380 games) | 70.3 s | 800 MB | grid on mw 1-19, held out on 20-38 |
 | M5 360 ingest + coverage check (64 matches) | 17.2 s | 822 MB | 1.8 M frame objects |
 | M5 feature extraction (57k passes + 164k candidates) | 52.3 s | 836 MB | writes a 6.2 MB portable parquet |
 | M5 completion ablation (5 arms + bootstrap) | 0.1 s | 327 MB | logistic; runs on Kaggle CPU |
@@ -1025,6 +1070,7 @@ cp .env.example .env                # point DATA_ROOT at ~5 GB of free space
 python scripts/ingest.py --all               # ~1.4 GB, resumable
 python scripts/build_spadl.py --all          # canonical store + enrichment
 python scripts/validate_harmonization.py     # Phase 1 gate
+python scripts/tune_possession.py            # segmentation rule vs StatsBomb's counter
 python scripts/build_networks.py --all
 python scripts/visual_qa.py                  # inspect figures before continuing
 python scripts/run_centrality.py             # Module 2 baseline
@@ -1081,7 +1127,10 @@ pytest                                       # 74 tests
   within-season control. It is a deliberate, documented trade-off, not an oversight.
 - **Pass recipients are inferred, not observed** — ~96% accurate on Wyscout-like density.
   Roughly 1 edge in 25 in the 2017/18 networks is wrong or missing.
-- **Possession chains over-segment by ~25%** relative to StatsBomb's native counter.
+- **Possession chains now under-segment slightly** — 0.85x StatsBomb's native chain count,
+  having over-segmented at 1.26x before the rule was tuned against that counter on held-out
+  matchweeks. Adjusted Rand is **0.907**. The count is a diagnostic; adjusted Rand was the
+  pre-registered objective because it penalises over- and under-segmentation together.
 - **Minutes played are estimated from first-to-last action**, symmetrically for both
   providers, because Wyscout exposes no per-match position spells. A player with a single
   action is credited 0 minutes and filtered out of the network.
@@ -1122,9 +1171,10 @@ pytest                                       # 74 tests
   arch) shows xT weighting makes a metric **more** positional in 6 of 7 cases: `pagerank` goes
   from R² 0.416 to **0.773**. That is why `pagerank_xt` swings from a 76% midfielder top-50 to a
   **90% forward** one — pass volume peaks in midfield, xThreat peaks in the box, and both are
-  position. `shot_involvement` is a third volume proxy (**ρ +0.71** with `degree_total`); fixing
-  its denominator (`shot_conversion`) drops that to **+0.05** but raises its positional R² to
-  0.581, trading one confound for the other. Role-relative z-scoring evens the mix but is true by
+  position. `shot_involvement` is a third volume proxy (**ρ +0.72** with `degree_total`); fixing
+  its denominator (`shot_conversion`) drops that to **−0.09** but raises its positional R² from
+  0.056 to **0.473**, and its top-50 from 24% to **76% forwards** — trading one confound for the
+  other. Role-relative z-scoring evens the mix but is true by
   construction. **Two things did help**: `strength_out_xt` — the one metric that got *less*
   positional — and residualising against position, which improves 6 of 7 metrics.
   See [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md) for the full tables.

@@ -131,16 +131,38 @@ Findings worth carrying forward:
   existed, not of graphs.
 - **Module 2: pass *value* adds nothing, and that is informative.** The follow-up to direction was
   four threat features — `xt_generated`, `shot_involvement`, and in/out strength on xT-weighted
-  edges. `all+threat` beats `all` by **+0.08 pp** (Premier League) and **+0.03 pp**
-  (within-season), against seed spreads of 0.25–0.65 pp, and is **worse** on cross-season. A null.
-  `threat` alone is the weakest feature set in the project (0.6215, below `topology`'s 0.7538).
+  edges. `all+threat` falls **below** `all` by 0.43 pp (Premier League), 0.36 pp (within-season)
+  and 0.53 pp (cross-season), each inside a seed spread of 0.20–1.76 pp. A null — and after the
+  possession rule was retuned, a null that points the same way on all three splits rather than two.
+  `threat` alone is the weakest feature set in the project (0.6320, below `topology`'s 0.7538).
   The reading: direction helped because it is *geometric* and the 4-class target is a question
   about pitch location; value is orthogonal to that. The features stay because the centrality
   leaderboard needs them, not because the classifier does — see the graph-gaps section below for
   what they did and did not fix there.
-- **Module 4's set-piece rule still over-segments.** Chains restart on every set piece, which
-  splits one phase of play into fragments. A possession that restarts on a throw-in is often
-  the same attack.
+- **Module 4's chains over-segmented, and the cause published here was wrong. Both are now
+  fixed.** This entry used to read "the set-piece rule still over-segments — chains restart on
+  every set piece, which splits one phase of play into fragments". The over-segmentation was real
+  (249.4 chains per match against StatsBomb's 187.2) but the explanation was not: measured on 40
+  Premier League matches, **StatsBomb starts a new possession at 100.0% of set-piece restarts
+  too** — every type, and whether or not the team already had the ball. Corners are 97% same-team
+  restarts and StatsBomb splits all of them. Rule 2 agreed with the reference exactly.
+
+  Every one of the 3,613 excess chain starts came from **rule 3, the team-change rule**. 1,786
+  landed on `tackle`/`clearance`/`interception` — the contest types the flicker guard was meant to
+  absorb but could not, because it only ever looked one action wide — and 1,827 on `dribble` and
+  `pass`, where the opponent really did touch the ball and StatsBomb still counted one possession.
+
+  `scripts/tune_possession.py` fixed it by search rather than argument: a grid over `min_hold` and
+  `max_contest_run`, tuned on Premier League matchweeks 1–19 and reported once on 20–38. Adjusted
+  Rand **0.8054 → 0.9006**, boundary Jaccard **0.5868 → 0.6830**. Serie A's own grid then selected
+  the same `(min_hold=5, max_contest_run=3)` independently and scored **0.9079** held out, so the
+  setting is a property of football rather than of one competition.
+
+  Two things stated rather than buried. The chain count now sits *below* StatsBomb's (0.88× rather
+  than 1.33×) — adjusted Rand was pre-registered as the objective precisely so the count could not
+  be optimised instead, and it is the metric that penalises over- and under-segmentation together.
+  And `min_hold` does essentially all the work: widening contest absorption, which the diagnosis
+  pointed at, is worth **+0.0012**. The diagnosis located the right rule and the wrong lever.
 
 ## Known gaps in the graph representation
 
@@ -222,9 +244,9 @@ not. These are real limitations, not speculation — the measurements behind the
      **`shot_conversion` fixes the denominator and swaps the confound.** Dividing by the
      possessions the player was actually in (rather than the team's shot count, which is constant
      within a team-match and so never normalises their touch frequency) drops ρ vs `degree_total`
-     to **+0.048** on the Premier League and −0.075 on Serie A. What is left is position: its
-     positional R² rises from 0.172 to **0.581**, and its top-50 is 80% forwards. As a GNN feature
-     it is worse than `all` on both unconfounded splits (+2.52 and +1.74 pp against +2.65 and
+     to **−0.094** on the Premier League and −0.116 on Serie A. What is left is position: its
+     positional R² rises from 0.056 to **0.473**, and its top-50 is 76% forwards. As a GNN feature
+     it is worse than `all` on both unconfounded splits (+2.41 and +2.11 pp against +2.65 and
      +2.53), which is what the R² predicts — the model already gets position directly. Kept as
      `all+threat+conv` so the published `all+threat` stays comparable at 22 features.
 2. **Verticality as a team style feature.** Validated but not yet a model input: mean pass

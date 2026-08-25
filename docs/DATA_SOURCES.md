@@ -243,7 +243,7 @@ Both are now built and reproducible from `scripts/run_centrality.py`, which writ
 | `pagerank_xt` | 0% | 0% | 10% | **90%** |
 | `strength_out` (volume) | 0% | **48%** | 50% | 2% |
 | `strength_out_xt` | 0% | 44% | 32% | 24% |
-| `shot_involvement` | 0% | 14% | 48% | 38% |
+| `shot_involvement` | 0% | 20% | 56% | 24% |
 | `xt_generated` | 0% | 22% | 34% | 44% |
 | *population* | 8% | 35% | 31% | 26% |
 
@@ -281,15 +281,16 @@ the GNN as `all+threat` (22 features) against `all` (18), three seeds per split:
 
 | Corpus / split | `all` − `position` | `all+threat` − `position` | seed σ |
 |---|---|---|---|
-| Premier League, matchweek | +2.65 pp | +2.73 pp | ±0.25–0.34 |
-| Serie A, within-season | +2.53 pp | +2.56 pp | ±0.46–0.65 |
-| Serie A, cross-season | +5.74 pp | **+5.57 pp** | ±1.11–1.56 |
+| Premier League, matchweek | +2.65 pp | +2.22 pp | ±0.26–0.38 |
+| Serie A, within-season | +2.53 pp | +2.17 pp | ±0.20–0.55 |
+| Serie A, cross-season | +5.74 pp | **+5.21 pp** | ±0.34–1.76 |
 
-The registered bars (> +2.65 and > +2.53) are cleared by **+0.08 pp and +0.03 pp**, against seed
-standard deviations three to twenty times larger, and the third split moves the other way. This is
+The registered bars (> +2.65 and > +2.53) are **missed** by **0.43 pp and 0.36 pp**, and the third
+split misses by 0.53 pp. Every gap is inside the seed spread, so this is not evidence of harm. This
+is
 a null, and it is the expected one in hindsight: xT generated and shot involvement measure how much
 a player's actions were *worth*, and the 4-class GK/DEF/MID/FWD target is a question about *where
-they play*. `threat` on its own is the weakest feature set in the project (0.6215 on the Premier
+they play*. `threat` on its own is the weakest feature set in the project (0.6320 on the Premier
 League, below `topology`'s 0.7538 and `direction`'s 0.7422). Value and role are close to
 orthogonal here.
 
@@ -333,15 +334,21 @@ never normalises the player's own touch frequency. `shot_conversion`
 
 | | ρ vs `degree_total` | positional R² | top-50 |
 |---|---|---|---|
-| `shot_involvement` | **+0.710** | 0.172 | 48% MID |
-| `shot_conversion` | **+0.048** | **0.581** | **80% FWD** |
+| `shot_involvement` | **+0.717** | 0.056 | 56% MID |
+| `shot_conversion` | **−0.094** | **0.473** | **76% FWD** |
 
-The volume signal is gone (−0.075 on Serie A, i.e. slightly negative). What replaces it is
+The volume signal is gone — and on Serie A it inverts outright (−0.116). What replaces it is
 position. **The two denominators trade one confound for the other and neither is clean** — a
 sharper statement of the same finding than either metric gives alone.
 
-As a GNN feature it does not help either: `all+threat+conv` scores **+2.52 pp** (Premier League)
-and **+1.74 pp** (within-season) against `all`'s +2.65 and +2.53, i.e. worse on both unconfounded
+These figures moved when the possession-segmentation rule was retuned (chains per match 249 → 165;
+see `data/possession.py`), because both metrics are computed over possessions. The *shape* of the
+finding did not move at all: `shot_involvement` remains a volume proxy, `shot_conversion` still
+breaks that correlation and still buys position in exchange. That the conclusion survived a change
+of this size in its input is worth more than any single number in the table.
+
+As a GNN feature it does not help either: `all+threat+conv` scores **+2.41 pp** (Premier League)
+and **+2.11 pp** (within-season) against `all`'s +2.65 and +2.53, i.e. worse on both unconfounded
 splits, and better only on the confounded one (+6.58 vs +5.74). Predicted by its R²: the model
 already receives pitch position directly, so a more-positional feature adds noise, not signal.
 

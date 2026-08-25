@@ -100,9 +100,14 @@ if MULTI_PROVIDER:
             st.metric("Boundary Jaccard", f"{row['boundary_jaccard_mean']:.3f}")
             st.caption(
                 f"Our rule produces {row['chains_ours_mean']:.0f} chains per match against "
-                f"StatsBomb's {row['chains_statsbomb_mean']:.0f} — it **over-segments by ~25%** "
-                "because every set-piece is treated as a hard restart. Documented rather than "
-                "tuned away; Module 4 should revisit it."
+                f"StatsBomb's {row['chains_statsbomb_mean']:.0f}. It used to produce 246 — an "
+                "over-segmentation this project blamed on the set-piece rule, wrongly: StatsBomb "
+                "starts a new possession at **100% of set-piece restarts** too. The gap was "
+                "entirely in the team-change rule, and was closed by tuning it against this same "
+                "counter on held-out matchweeks (`scripts/tune_possession.py`), lifting adjusted "
+                "Rand from 0.805 to 0.901. The count now sits slightly **below** StatsBomb's — "
+                "adjusted Rand was the pre-registered objective because it penalises splitting "
+                "too much and too little alike."
             )
 
         shift = pd.DataFrame(report.get("distribution_shift", []))

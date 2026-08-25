@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-08-23T10:36:25+00:00",
-  "git_sha": "f0b04cb",
+  "generated_at": "2026-08-24T21:37:09+00:00",
+  "git_sha": "e263475",
   "source": "/Volumes/T7/tacticalgraph/corpora/premier_league",
   "corpus": "premier_league",
   "corpus_label": "Premier League 2015/16",
@@ -39,7 +39,7 @@
     "centrality_players.parquet": {
       "rows": 9267,
       "columns": 27,
-      "size_kb": 1266.9,
+      "size_kb": 1266.8,
       "source": "networks/centrality_players.parquet"
     },
     "centrality_player_season.parquet": {
@@ -57,7 +57,7 @@
     "role_embeddings.parquet": {
       "rows": 9267,
       "columns": 38,
-      "size_kb": 1742.0,
+      "size_kb": 1732.9,
       "source": "models/role_embeddings.parquet"
     },
     "module3_test_predictions.parquet": {
@@ -67,11 +67,11 @@
       "source": "models/module3_test_predictions.parquet"
     },
     "module4_chains_sample.parquet": {
-      "rows": 21327,
+      "rows": 20976,
       "columns": 26,
-      "size_kb": 1337.1,
+      "size_kb": 1326.5,
       "source": "models/module4_chains.parquet (stratified sample)",
-      "full_rows": 52957
+      "full_rows": 48048
     },
     "windowed_sample_nodes.parquet": {
       "rows": 3609,
@@ -137,6 +137,7 @@
     "module3_outcome_matchweek_seed2_direction.json",
     "module3_outcome_matchweek_seed2_residual_b1.json",
     "module4_patterns_matchweek.json",
+    "possession_tuning_premier_league.json",
     "module5_360_coverage.json",
     "module5_completion_group_stage_seed0.json",
     "module5_completion_group_stage_seed1.json",
