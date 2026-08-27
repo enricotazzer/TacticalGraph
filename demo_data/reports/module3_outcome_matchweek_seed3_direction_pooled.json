@@ -1,0 +1,1098 @@
+{
+  "split": {
+    "kind": "matchweek",
+    "description": "Premier League 2015/16: train=wk1-26, val=wk27-33, test=wk34-38 -- single provider, single season, no provider confound"
+  },
+  "seed": 3,
+  "goal_derivation_check": {
+    "games_checked": 380,
+    "exact_match": 380,
+    "match_rate": 1.0,
+    "examples": []
+  },
+  "outcome_balance": {
+    "2015-2016": {
+      "away_win": 0.3053,
+      "draw": 0.2816,
+      "home_win": 0.4132
+    }
+  },
+  "ladder_diagnostics": {
+    "b2_capacity": {
+      "selected_max_iter": 25,
+      "trace": [
+        {
+          "max_iter": 25,
+          "val_log_loss": 0.8176
+        },
+        {
+          "max_iter": 50,
+          "val_log_loss": 0.8255
+        },
+        {
+          "max_iter": 100,
+          "val_log_loss": 0.8901
+        },
+        {
+          "max_iter": 200,
+          "val_log_loss": 0.9816
+        }
+      ]
+    }
+  },
+  "comparison": [
+    {
+      "model": "gnn_transformer",
+      "log_loss": 0.7583,
+      "brier": 0.4411,
+      "accuracy": 0.6737,
+      "ece": 0.0488,
+      "log_loss_ci_low": 0.623,
+      "log_loss_ci_high": 0.9049,
+      "n_rows": 800,
+      "n_matches": 50
+    },
+    {
+      "model": "B2",
+      "log_loss": 0.7852,
+      "brier": 0.4562,
+      "accuracy": 0.6637,
+      "ece": 0.0676,
+      "log_loss_ci_low": 0.6461,
+      "log_loss_ci_high": 0.9237,
+      "n_rows": 800,
+      "n_matches": 50
+    },
+    {
+      "model": "B1",
+      "log_loss": 0.7913,
+      "brier": 0.4542,
+      "accuracy": 0.67,
+      "ece": 0.0442,
+      "log_loss_ci_low": 0.637,
+      "log_loss_ci_high": 0.9379,
+      "n_rows": 800,
+      "n_matches": 50
+    },
+    {
+      "model": "B0",
+      "log_loss": 0.7969,
+      "brier": 0.461,
+      "accuracy": 0.6725,
+      "ece": 0.0761,
+      "log_loss_ci_low": 0.6438,
+      "log_loss_ci_high": 0.9432,
+      "n_rows": 800,
+      "n_matches": 50
+    },
+    {
+      "model": "prior",
+      "log_loss": 1.0913,
+      "brier": 0.6608,
+      "accuracy": 0.44,
+      "ece": 0.0515,
+      "log_loss_ci_low": 1.0556,
+      "log_loss_ci_high": 1.1271,
+      "n_rows": 800,
+      "n_matches": 50
+    }
+  ],
+  "paired_vs_b0": [
+    {
+      "model": "prior",
+      "delta_log_loss": 0.2944,
+      "ci_low": 0.1398,
+      "ci_high": 0.4395,
+      "significant": true
+    },
+    {
+      "model": "B1",
+      "delta_log_loss": -0.0056,
+      "ci_low": -0.0621,
+      "ci_high": 0.0581,
+      "significant": false
+    },
+    {
+      "model": "B2",
+      "delta_log_loss": -0.0116,
+      "ci_low": -0.0893,
+      "ci_high": 0.0576,
+      "significant": false
+    },
+    {
+      "model": "gnn_transformer",
+      "delta_log_loss": -0.0386,
+      "ci_low": -0.1013,
+      "ci_high": 0.0421,
+      "significant": false
+    }
+  ],
+  "paired_vs_b1": [
+    {
+      "model": "prior",
+      "delta_log_loss": 0.3,
+      "ci_low": 0.1499,
+      "ci_high": 0.4507,
+      "significant": true
+    },
+    {
+      "model": "B0",
+      "delta_log_loss": 0.0056,
+      "ci_low": -0.0581,
+      "ci_high": 0.0621,
+      "significant": false
+    },
+    {
+      "model": "B2",
+      "delta_log_loss": -0.0061,
+      "ci_low": -0.0912,
+      "ci_high": 0.0786,
+      "significant": false
+    },
+    {
+      "model": "gnn_transformer",
+      "delta_log_loss": -0.0331,
+      "ci_low": -0.069,
+      "ci_high": 0.0068,
+      "significant": false
+    }
+  ],
+  "per_checkpoint": {
+    "prior": [
+      {
+        "checkpoint_minute": 15.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 20.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 25.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 30.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 35.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 40.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 45.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 50.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 55.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 60.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 65.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 70.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 75.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 80.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 85.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      },
+      {
+        "checkpoint_minute": 90.0,
+        "n": 50,
+        "log_loss": 1.0913,
+        "brier": 0.6608,
+        "accuracy": 0.44,
+        "ece": 0.0515
+      }
+    ],
+    "B0": [
+      {
+        "checkpoint_minute": 15.0,
+        "n": 50,
+        "log_loss": 1.0557,
+        "brier": 0.6396,
+        "accuracy": 0.48,
+        "ece": 0.0609
+      },
+      {
+        "checkpoint_minute": 20.0,
+        "n": 50,
+        "log_loss": 1.0294,
+        "brier": 0.6205,
+        "accuracy": 0.48,
+        "ece": 0.0229
+      },
+      {
+        "checkpoint_minute": 25.0,
+        "n": 50,
+        "log_loss": 1.0181,
+        "brier": 0.6079,
+        "accuracy": 0.48,
+        "ece": 0.011
+      },
+      {
+        "checkpoint_minute": 30.0,
+        "n": 50,
+        "log_loss": 1.0609,
+        "brier": 0.627,
+        "accuracy": 0.54,
+        "ece": 0.1136
+      },
+      {
+        "checkpoint_minute": 35.0,
+        "n": 50,
+        "log_loss": 0.9647,
+        "brier": 0.5668,
+        "accuracy": 0.6,
+        "ece": 0.1105
+      },
+      {
+        "checkpoint_minute": 40.0,
+        "n": 50,
+        "log_loss": 0.9743,
+        "brier": 0.5705,
+        "accuracy": 0.58,
+        "ece": 0.1279
+      },
+      {
+        "checkpoint_minute": 45.0,
+        "n": 50,
+        "log_loss": 0.8793,
+        "brier": 0.5063,
+        "accuracy": 0.68,
+        "ece": 0.1157
+      },
+      {
+        "checkpoint_minute": 50.0,
+        "n": 50,
+        "log_loss": 0.8586,
+        "brier": 0.4887,
+        "accuracy": 0.68,
+        "ece": 0.1162
+      },
+      {
+        "checkpoint_minute": 55.0,
+        "n": 50,
+        "log_loss": 0.8635,
+        "brier": 0.5124,
+        "accuracy": 0.62,
+        "ece": 0.0994
+      },
+      {
+        "checkpoint_minute": 60.0,
+        "n": 50,
+        "log_loss": 0.7948,
+        "brier": 0.4678,
+        "accuracy": 0.66,
+        "ece": 0.1271
+      },
+      {
+        "checkpoint_minute": 65.0,
+        "n": 50,
+        "log_loss": 0.7669,
+        "brier": 0.4383,
+        "accuracy": 0.7,
+        "ece": 0.1147
+      },
+      {
+        "checkpoint_minute": 70.0,
+        "n": 50,
+        "log_loss": 0.6499,
+        "brier": 0.3851,
+        "accuracy": 0.74,
+        "ece": 0.1076
+      },
+      {
+        "checkpoint_minute": 75.0,
+        "n": 50,
+        "log_loss": 0.6299,
+        "brier": 0.3346,
+        "accuracy": 0.8,
+        "ece": 0.1631
+      },
+      {
+        "checkpoint_minute": 80.0,
+        "n": 50,
+        "log_loss": 0.5034,
+        "brier": 0.2772,
+        "accuracy": 0.84,
+        "ece": 0.141
+      },
+      {
+        "checkpoint_minute": 85.0,
+        "n": 50,
+        "log_loss": 0.3993,
+        "brier": 0.1757,
+        "accuracy": 0.94,
+        "ece": 0.1368
+      },
+      {
+        "checkpoint_minute": 90.0,
+        "n": 50,
+        "log_loss": 0.3014,
+        "brier": 0.157,
+        "accuracy": 0.94,
+        "ece": 0.1232
+      }
+    ],
+    "B1": [
+      {
+        "checkpoint_minute": 15.0,
+        "n": 50,
+        "log_loss": 1.0637,
+        "brier": 0.6424,
+        "accuracy": 0.46,
+        "ece": 0.0249
+      },
+      {
+        "checkpoint_minute": 20.0,
+        "n": 50,
+        "log_loss": 1.0263,
+        "brier": 0.6157,
+        "accuracy": 0.48,
+        "ece": 0.1253
+      },
+      {
+        "checkpoint_minute": 25.0,
+        "n": 50,
+        "log_loss": 1.0008,
+        "brier": 0.5867,
+        "accuracy": 0.52,
+        "ece": 0.0617
+      },
+      {
+        "checkpoint_minute": 30.0,
+        "n": 50,
+        "log_loss": 1.0539,
+        "brier": 0.6126,
+        "accuracy": 0.5,
+        "ece": 0.1406
+      },
+      {
+        "checkpoint_minute": 35.0,
+        "n": 50,
+        "log_loss": 0.9461,
+        "brier": 0.5485,
+        "accuracy": 0.58,
+        "ece": 0.103
+      },
+      {
+        "checkpoint_minute": 40.0,
+        "n": 50,
+        "log_loss": 0.9666,
+        "brier": 0.5609,
+        "accuracy": 0.56,
+        "ece": 0.1553
+      },
+      {
+        "checkpoint_minute": 45.0,
+        "n": 50,
+        "log_loss": 0.8783,
+        "brier": 0.4953,
+        "accuracy": 0.66,
+        "ece": 0.1024
+      },
+      {
+        "checkpoint_minute": 50.0,
+        "n": 50,
+        "log_loss": 0.8347,
+        "brier": 0.4691,
+        "accuracy": 0.66,
+        "ece": 0.1291
+      },
+      {
+        "checkpoint_minute": 55.0,
+        "n": 50,
+        "log_loss": 0.8487,
+        "brier": 0.5055,
+        "accuracy": 0.64,
+        "ece": 0.1317
+      },
+      {
+        "checkpoint_minute": 60.0,
+        "n": 50,
+        "log_loss": 0.7741,
+        "brier": 0.461,
+        "accuracy": 0.68,
+        "ece": 0.1064
+      },
+      {
+        "checkpoint_minute": 65.0,
+        "n": 50,
+        "log_loss": 0.7283,
+        "brier": 0.4193,
+        "accuracy": 0.7,
+        "ece": 0.0971
+      },
+      {
+        "checkpoint_minute": 70.0,
+        "n": 50,
+        "log_loss": 0.6445,
+        "brier": 0.3717,
+        "accuracy": 0.78,
+        "ece": 0.1182
+      },
+      {
+        "checkpoint_minute": 75.0,
+        "n": 50,
+        "log_loss": 0.6203,
+        "brier": 0.329,
+        "accuracy": 0.82,
+        "ece": 0.177
+      },
+      {
+        "checkpoint_minute": 80.0,
+        "n": 50,
+        "log_loss": 0.5255,
+        "brier": 0.2771,
+        "accuracy": 0.86,
+        "ece": 0.147
+      },
+      {
+        "checkpoint_minute": 85.0,
+        "n": 50,
+        "log_loss": 0.4262,
+        "brier": 0.1823,
+        "accuracy": 0.92,
+        "ece": 0.1108
+      },
+      {
+        "checkpoint_minute": 90.0,
+        "n": 50,
+        "log_loss": 0.323,
+        "brier": 0.1892,
+        "accuracy": 0.9,
+        "ece": 0.1296
+      }
+    ],
+    "B2": [
+      {
+        "checkpoint_minute": 15.0,
+        "n": 50,
+        "log_loss": 1.0458,
+        "brier": 0.6337,
+        "accuracy": 0.5,
+        "ece": 0.1283
+      },
+      {
+        "checkpoint_minute": 20.0,
+        "n": 50,
+        "log_loss": 0.9859,
+        "brier": 0.5932,
+        "accuracy": 0.54,
+        "ece": 0.1373
+      },
+      {
+        "checkpoint_minute": 25.0,
+        "n": 50,
+        "log_loss": 0.9334,
+        "brier": 0.5572,
+        "accuracy": 0.58,
+        "ece": 0.1091
+      },
+      {
+        "checkpoint_minute": 30.0,
+        "n": 50,
+        "log_loss": 0.9499,
+        "brier": 0.5664,
+        "accuracy": 0.54,
+        "ece": 0.0509
+      },
+      {
+        "checkpoint_minute": 35.0,
+        "n": 50,
+        "log_loss": 0.9015,
+        "brier": 0.537,
+        "accuracy": 0.56,
+        "ece": 0.0618
+      },
+      {
+        "checkpoint_minute": 40.0,
+        "n": 50,
+        "log_loss": 0.9081,
+        "brier": 0.5445,
+        "accuracy": 0.56,
+        "ece": 0.1157
+      },
+      {
+        "checkpoint_minute": 45.0,
+        "n": 50,
+        "log_loss": 0.8354,
+        "brier": 0.4908,
+        "accuracy": 0.6,
+        "ece": 0.0722
+      },
+      {
+        "checkpoint_minute": 50.0,
+        "n": 50,
+        "log_loss": 0.8408,
+        "brier": 0.4886,
+        "accuracy": 0.64,
+        "ece": 0.1072
+      },
+      {
+        "checkpoint_minute": 55.0,
+        "n": 50,
+        "log_loss": 0.8822,
+        "brier": 0.523,
+        "accuracy": 0.6,
+        "ece": 0.0958
+      },
+      {
+        "checkpoint_minute": 60.0,
+        "n": 50,
+        "log_loss": 0.8189,
+        "brier": 0.4838,
+        "accuracy": 0.64,
+        "ece": 0.1437
+      },
+      {
+        "checkpoint_minute": 65.0,
+        "n": 50,
+        "log_loss": 0.7672,
+        "brier": 0.4452,
+        "accuracy": 0.7,
+        "ece": 0.0964
+      },
+      {
+        "checkpoint_minute": 70.0,
+        "n": 50,
+        "log_loss": 0.6879,
+        "brier": 0.3894,
+        "accuracy": 0.72,
+        "ece": 0.1412
+      },
+      {
+        "checkpoint_minute": 75.0,
+        "n": 50,
+        "log_loss": 0.6166,
+        "brier": 0.3386,
+        "accuracy": 0.78,
+        "ece": 0.1681
+      },
+      {
+        "checkpoint_minute": 80.0,
+        "n": 50,
+        "log_loss": 0.5684,
+        "brier": 0.3111,
+        "accuracy": 0.82,
+        "ece": 0.1588
+      },
+      {
+        "checkpoint_minute": 85.0,
+        "n": 50,
+        "log_loss": 0.429,
+        "brier": 0.2029,
+        "accuracy": 0.92,
+        "ece": 0.1686
+      },
+      {
+        "checkpoint_minute": 90.0,
+        "n": 50,
+        "log_loss": 0.3926,
+        "brier": 0.1936,
+        "accuracy": 0.92,
+        "ece": 0.1615
+      }
+    ],
+    "gnn_transformer": [
+      {
+        "checkpoint_minute": 15.0,
+        "n": 50,
+        "log_loss": 1.0462,
+        "brier": 0.6368,
+        "accuracy": 0.46,
+        "ece": 0.0915
+      },
+      {
+        "checkpoint_minute": 20.0,
+        "n": 50,
+        "log_loss": 1.0141,
+        "brier": 0.61,
+        "accuracy": 0.5,
+        "ece": 0.0934
+      },
+      {
+        "checkpoint_minute": 25.0,
+        "n": 50,
+        "log_loss": 0.9776,
+        "brier": 0.5764,
+        "accuracy": 0.64,
+        "ece": 0.1936
+      },
+      {
+        "checkpoint_minute": 30.0,
+        "n": 50,
+        "log_loss": 1.0184,
+        "brier": 0.5969,
+        "accuracy": 0.5,
+        "ece": 0.159
+      },
+      {
+        "checkpoint_minute": 35.0,
+        "n": 50,
+        "log_loss": 0.9005,
+        "brier": 0.53,
+        "accuracy": 0.56,
+        "ece": 0.1013
+      },
+      {
+        "checkpoint_minute": 40.0,
+        "n": 50,
+        "log_loss": 0.9144,
+        "brier": 0.5384,
+        "accuracy": 0.52,
+        "ece": 0.1376
+      },
+      {
+        "checkpoint_minute": 45.0,
+        "n": 50,
+        "log_loss": 0.8282,
+        "brier": 0.4784,
+        "accuracy": 0.66,
+        "ece": 0.1025
+      },
+      {
+        "checkpoint_minute": 50.0,
+        "n": 50,
+        "log_loss": 0.801,
+        "brier": 0.4684,
+        "accuracy": 0.62,
+        "ece": 0.1344
+      },
+      {
+        "checkpoint_minute": 55.0,
+        "n": 50,
+        "log_loss": 0.803,
+        "brier": 0.4937,
+        "accuracy": 0.64,
+        "ece": 0.1561
+      },
+      {
+        "checkpoint_minute": 60.0,
+        "n": 50,
+        "log_loss": 0.7365,
+        "brier": 0.4464,
+        "accuracy": 0.68,
+        "ece": 0.1169
+      },
+      {
+        "checkpoint_minute": 65.0,
+        "n": 50,
+        "log_loss": 0.7006,
+        "brier": 0.4099,
+        "accuracy": 0.7,
+        "ece": 0.0737
+      },
+      {
+        "checkpoint_minute": 70.0,
+        "n": 50,
+        "log_loss": 0.6239,
+        "brier": 0.3614,
+        "accuracy": 0.78,
+        "ece": 0.1258
+      },
+      {
+        "checkpoint_minute": 75.0,
+        "n": 50,
+        "log_loss": 0.5796,
+        "brier": 0.31,
+        "accuracy": 0.82,
+        "ece": 0.0939
+      },
+      {
+        "checkpoint_minute": 80.0,
+        "n": 50,
+        "log_loss": 0.4916,
+        "brier": 0.2581,
+        "accuracy": 0.86,
+        "ece": 0.1468
+      },
+      {
+        "checkpoint_minute": 85.0,
+        "n": 50,
+        "log_loss": 0.3975,
+        "brier": 0.1689,
+        "accuracy": 0.94,
+        "ece": 0.1196
+      },
+      {
+        "checkpoint_minute": 90.0,
+        "n": 50,
+        "log_loss": 0.2991,
+        "brier": 0.1741,
+        "accuracy": 0.9,
+        "ece": 0.0815
+      }
+    ]
+  },
+  "reliability_best": [
+    {
+      "bin_low": 0.3,
+      "bin_high": 0.4,
+      "n": 20,
+      "mean_confidence": 0.3827,
+      "observed_accuracy": 0.55
+    },
+    {
+      "bin_low": 0.4,
+      "bin_high": 0.5,
+      "n": 170,
+      "mean_confidence": 0.4512,
+      "observed_accuracy": 0.5176
+    },
+    {
+      "bin_low": 0.5,
+      "bin_high": 0.6,
+      "n": 123,
+      "mean_confidence": 0.542,
+      "observed_accuracy": 0.5041
+    },
+    {
+      "bin_low": 0.6,
+      "bin_high": 0.7,
+      "n": 123,
+      "mean_confidence": 0.6456,
+      "observed_accuracy": 0.5041
+    },
+    {
+      "bin_low": 0.7,
+      "bin_high": 0.8,
+      "n": 121,
+      "mean_confidence": 0.7557,
+      "observed_accuracy": 0.7603
+    },
+    {
+      "bin_low": 0.8,
+      "bin_high": 0.9,
+      "n": 86,
+      "mean_confidence": 0.8364,
+      "observed_accuracy": 0.8256
+    },
+    {
+      "bin_low": 0.9,
+      "bin_high": 1.0,
+      "n": 157,
+      "mean_confidence": 0.9695,
+      "observed_accuracy": 0.9745
+    }
+  ],
+  "b2_importance": [
+    {
+      "feature": "goal_diff",
+      "importance": 0.57665,
+      "std": 0.00523
+    },
+    {
+      "feature": "form_gd_away",
+      "importance": 0.1986,
+      "std": 0.00505
+    },
+    {
+      "feature": "form_ppg_home",
+      "importance": 0.19393,
+      "std": 0.00324
+    },
+    {
+      "feature": "form_gd_home",
+      "importance": 0.14632,
+      "std": 0.00283
+    },
+    {
+      "feature": "form_ppg_away",
+      "importance": 0.13618,
+      "std": 0.00349
+    },
+    {
+      "feature": "pass_completion_away",
+      "importance": 0.04287,
+      "std": 0.00038
+    },
+    {
+      "feature": "mean_x_away",
+      "importance": 0.02445,
+      "std": 0.00055
+    },
+    {
+      "feature": "pass_completion_home",
+      "importance": 0.0194,
+      "std": 0.0004
+    },
+    {
+      "feature": "mean_x_home",
+      "importance": 0.01808,
+      "std": 0.00066
+    },
+    {
+      "feature": "possession_share_home",
+      "importance": 0.01217,
+      "std": 0.0004
+    },
+    {
+      "feature": "xt_diff",
+      "importance": 0.00827,
+      "std": 0.00039
+    },
+    {
+      "feature": "xt_away",
+      "importance": 0.00695,
+      "std": 0.00052
+    },
+    {
+      "feature": "shots_home",
+      "importance": 0.0055,
+      "std": 0.00052
+    },
+    {
+      "feature": "network_density_home",
+      "importance": 0.00494,
+      "std": 0.00028
+    },
+    {
+      "feature": "passes_home",
+      "importance": 0.00298,
+      "std": 0.00032
+    },
+    {
+      "feature": "shots_away",
+      "importance": 0.00279,
+      "std": 0.00025
+    },
+    {
+      "feature": "minutes_remaining",
+      "importance": 0.00255,
+      "std": 0.00033
+    },
+    {
+      "feature": "xt_home",
+      "importance": 0.00243,
+      "std": 0.00019
+    },
+    {
+      "feature": "passes_away",
+      "importance": 0.00236,
+      "std": 0.00023
+    },
+    {
+      "feature": "goal_diff_x_minutes_remaining",
+      "importance": 0.00219,
+      "std": 0.00026
+    },
+    {
+      "feature": "network_centralization_home",
+      "importance": 0.00142,
+      "std": 0.00013
+    },
+    {
+      "feature": "network_centralization_away",
+      "importance": 0.00132,
+      "std": 5e-05
+    },
+    {
+      "feature": "network_density_away",
+      "importance": 0.00017,
+      "std": 2e-05
+    }
+  ],
+  "gnn_history": {
+    "train_loss": [
+      0.7377160507089952,
+      0.7355579874094795,
+      0.7301943933262545,
+      0.7167325580821318,
+      0.7369730332318474,
+      0.7246214712367338,
+      0.7258075019892525,
+      0.6898585435222176,
+      0.7076931981479421,
+      0.6954700070268968,
+      0.6832596133737003,
+      0.6706746448488796,
+      0.6093616170041701,
+      0.5532350084360909,
+      0.6224651161362144,
+      0.544594819054884,
+      0.5096802238155814,
+      0.5113184925387887,
+      0.4605763580869226,
+      0.454908071195378,
+      0.4191282356486601,
+      0.35686488800189076,
+      0.3560710470466053,
+      0.35439766768146963,
+      0.2935042065732619,
+      0.2248607536449152
+    ],
+    "val_loss": [
+      0.8512944987842015,
+      0.8728970221110752,
+      0.8890096238681249,
+      0.8801701835223606,
+      0.9085690753800528,
+      0.8691362849303654,
+      0.914888094152723,
+      0.9331927614552634,
+      0.8960935507501875,
+      0.9616958618164062,
+      0.976875695160457,
+      0.9725372638021197,
+      1.0666772246360778,
+      1.4051970073154993,
+      1.0159318396023342,
+      1.3132226841790335,
+      1.465689618246896,
+      2.179542439324515,
+      1.4660801453249794,
+      1.7075885874884469,
+      1.7260879363332475,
+      1.7721253531319754,
+      1.7125305686678205,
+      2.145452983038766,
+      1.9846052578517368,
+      2.4058925322123934
+    ],
+    "val_loss_at_init": 0.876343822479248,
+    "best_epoch": 0
+  },
+  "gnn_capacity_sweep": [
+    {
+      "graph_out": 32,
+      "d_model": 64,
+      "n_heads": 4,
+      "n_layers": 2,
+      "dropout": 0.2,
+      "lr": 0.003,
+      "weights": "uniform",
+      "batch_size": 16,
+      "residual": "b1",
+      "params": 77843,
+      "val_log_loss": 0.8513,
+      "val_log_loss_at_init": 0.8763,
+      "epochs_run": 26,
+      "best_val_epoch": 0
+    }
+  ],
+  "gnn_selected_capacity": {
+    "graph_out": 32,
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "dropout": 0.2,
+    "lr": 0.003,
+    "weights": "uniform"
+  },
+  "gnn_arm": {
+    "baseline_residual": "b1",
+    "checkpoint_weight_schemes": [
+      "uniform"
+    ],
+    "node_features": "volume+direction",
+    "batch_size": 16
+  },
+  "resources": [
+    {
+      "name": "state-table",
+      "seconds": 5.21,
+      "peak_rss_mb": 1994.8,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    },
+    {
+      "name": "ladder",
+      "seconds": 1.32,
+      "peak_rss_mb": 1999.6,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    },
+    {
+      "name": "gnn-transformer",
+      "seconds": 8.64,
+      "peak_rss_mb": 2029.9,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    }
+  ]
+}

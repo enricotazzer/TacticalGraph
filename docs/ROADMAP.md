@@ -1,9 +1,9 @@
 # Roadmap — what remains
 
-Modules 1–4 are implemented and reported in the [README](../README.md), now on two corpora.
-What follows is what is left, recorded so the constraints already established are not
-re-litigated later. Data availability is documented separately in
-[DATA_SOURCES.md](DATA_SOURCES.md) — read that before proposing a corpus change.
+All six modules are implemented and reported in the [README](../README.md), on three corpora.
+What follows is what is left — open questions and measured limitations, recorded so the
+constraints already established are not re-litigated later. Data availability is documented
+separately in [DATA_SOURCES.md](DATA_SOURCES.md) — read that before proposing a corpus change.
 
 ## Corpus strategy (settled)
 
@@ -55,9 +55,12 @@ Findings worth carrying forward:
   the future.** `engineer_node_features` aggregated edges without `window_index` while Module 3
   called it on the windowed tables, so **7 of 10 node features were full-match values repeated
   across all 16 windows**. Fixing it moved the graph model from "worse than B1 everywhere" to
-  **indistinguishable from B1 on both unconfounded splits with the point estimate in its favour**
-  (Δ −0.0119 on PL matchweek, −0.0042 within-season, 0/3 significant each), and made it the best
-  model on the primary corpus (0.7795 vs B1's 0.7913). Seed spread fell 31–45× (±0.068 → ±0.002).
+  **indistinguishable from B1 on both unconfounded splits** (0/3 significant each at the time;
+  0/10 significant on the Premier League once re-measured). The claim that it also became *the
+  best model on the primary corpus* is **withdrawn**: 0.7795 was three seeds, ten give 0.7989
+  against B1's 0.7913, and the point estimate flips from −0.0119 to +0.0076. Seed spread fell
+  **2.9×** on the Premier League (±0.068 → ±0.024); the "31–45×" once claimed here compared one
+  3-seed spread against another, and three seeds estimate a standard deviation badly.
 
   The effect was the *opposite* of the prediction: leakage is meant to flatter a model. These six
   features were constant along the sequence, so a Transformer got no signal from them — only spent
@@ -201,14 +204,20 @@ not. These are real limitations, not speculation — the measurements behind the
      confounded split — five to ten times the seed spread, where the old volume-only gap sat
      inside it. Direction separates what volume cannot: forwards *receive* +13.7 m passes, keepers
      *send* +30.3 m ones, and both can share a degree with anyone.
-     **They do not transfer to Module 3.** The same four features on the window graphs give
-     0.8213 ± 0.1078 against the volume arm's 0.7795 ± 0.0022 — but per seed it is 0.9457 / 0.7565
-     / 0.7617, i.e. the two *best* individual runs in the project plus one collapse that drags the
-     mean. Module 2 averages these over a whole match (~40 passes per player); Module 3 averages
-     them per 15-minute window (~5-10 passes), where the same statistic is mostly noise. `volume`
-     stays the Module 3 default; `--node-features volume+direction` runs the other arm. Whether
-     the instability is fixable (more regularisation for 16 features, lower LR, or shrinking each
-     window's estimate toward the match mean) is untested and is the obvious next experiment.
+     **"They do not transfer to Module 3" is withdrawn — settled at 10 seeds as a null.** That
+     verdict was three seeds (0.8213 ± 0.1078 against 0.7795 ± 0.0022). At ten seeds per arm, all
+     runs at one commit, the arms are **indistinguishable**: 0.7984 ± 0.0507 against
+     0.7989 ± 0.0236, paired p = 0.49, direction ahead in 6 of 10. `volume` stays the default
+     because the pre-registered rule needs a significant paired difference, not because direction
+     lost. `scripts/compare_node_features.py` applies that rule and writes the report.
+     The mechanism asserted here — sample size per feature — is **not what the evidence supports**.
+     The per-seed sweep selects on ~70 validation matches, and across the 20 runs the validation
+     winner is negatively correlated with test performance (ρ = −0.359); ten seeds chose ten
+     different configurations. Pinning the choice with the new `--capacity` flag and pooling
+     validation across seeds cuts the direction arm's spread **3.4×** (0.0507 → 0.0148) and gives
+     the best arm in the project (0.7790, beating B1 in 8 of 10 seeds). Those runs were designed
+     after Phase 1's test numbers were known, so they are a mechanism and a hypothesis, not a
+     promotion: confirming needs a fresh pre-registered run on a split not used to form it.
      Caveats: `topology+direction` without position is worse than position alone on every split,
      so it complements location rather than replacing it; and three of the four are in metres
      rather than shares, so they carry provider annotation differences that the share-based

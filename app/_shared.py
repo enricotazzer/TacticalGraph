@@ -68,8 +68,8 @@ PHASES: tuple[Phase, ...] = (
           "Classical centrality baseline plus GraphSAGE role embeddings, with ablations."),
     Phase(3, "Match result prediction (GNN + Transformer)", True,
           "Baseline ladder built. The graph model starts as a frozen B1 and learns a correction; "
-          "it ties B1 on both unconfounded splits and wins on the primary corpus, but not "
-          "significantly."),
+          "at ten seeds it is statistically indistinguishable from B1 on the primary corpus "
+          "(0/10 significant) with the point estimate slightly against it."),
     Phase(4, "Recurring tactical patterns", True,
           "Chains clustered two ways; the interpretable baseline beats the learned encoder. "
           "Human review pending."),

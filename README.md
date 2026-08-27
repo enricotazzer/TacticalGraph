@@ -1,10 +1,12 @@
 # TacticalGraph
 
+[![CI](https://github.com/enricotazzer/TacticalGraph/actions/workflows/ci.yml/badge.svg)](https://github.com/enricotazzer/TacticalGraph/actions/workflows/ci.yml)
+
 Football tactical analysis on event data, combining graph neural networks, sequence models and
 reinforcement learning. Every module is benchmarked against an explicit baseline and validated
 quantitatively, and everything is sized to train inside Kaggle's free tier.
 
-**Status: Modules 1–5 complete, on three corpora.** Data ingestion, passing network construction,
+**Status: all six modules complete, on three corpora.** Data ingestion, passing network construction,
 the classical centrality baseline, GNN functional-role embeddings, in-match result prediction
 (baseline ladder vs GNN+Transformer), recurring tactical pattern discovery, and pass completion
 from 360 freeze frames. Module 5 needed a third corpus — the World Cup 2022, the only one here
@@ -12,12 +14,13 @@ with 360 — and is reported with that cost stated. Module 6 is the Streamlit ap
 decision inspector that renders a single pass from the freeze frame that produced it. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-## Two corpora, and why
+## Three corpora, and why
 
 | Corpus | Matches | Provider(s) | Split | Role |
 |---|---|---|---|---|
 | **`premier_league`** | 380 | StatsBomb | matchweek 1-26 / 27-33 / 34-38 | **Primary.** One complete season, one provider — no confound. |
 | `serie_a` | 760 | StatsBomb 2015/16 + Wyscout 2017/18 | cross_season / within_season | Cross-**provider** generalisation study. |
+| `world_cup_2022` | 64 | StatsBomb, with 360 freeze frames | tournament_stage / group_stage | **Module 5 only.** The only corpus here with freeze frames; 64 matches is too few for Module 3, whose unit is a match. |
 
 The project began on Serie A because that is what the brief asked for, and hit a hard limit:
 StatsBomb open data contains exactly one usable Serie A season, so a second season had to come
@@ -47,7 +50,7 @@ positive ones:
 | Module | Finding |
 |---|---|
 | 2 | The GNN embedding beats classical centrality **~10×** on role alignment. Passing *volume* adds only **+1.00 pp** (Premier League) to +1.07 pp (Serie A control) over pitch position — but adding pass **direction** takes that to **+2.65 pp / +2.53 pp**, the first non-trivial contribution from graph structure in this project. Volume is a positional proxy; direction is not. |
-| 3 | The graph model starts *as* a frozen B1 and learns a correction to it. It is **indistinguishable from B1 on both unconfounded splits with the point estimate in its favour** (Δ −0.0119 and −0.0042, 0/3 significant) and is the best model on the primary corpus (0.7795 vs B1's 0.7913) — but significantly worse than B1 on the confounded split. Three earlier conclusions were withdrawn, each falsified by a bug in this repo rather than by data: batch size was 1, capacity looked unsupportable because of it, and **7 of 10 graph node features were full-match values leaking the future**. |
+| 3 | The graph model starts *as* a frozen B1 and learns a correction to it. It is **indistinguishable from B1** on the primary corpus (Δ +0.0076, **0/10 significant** at ten seeds) and on the within-season control, but significantly worse on the confounded split. An earlier claim that it was *the best model outright* is **withdrawn**: it rested on three seeds that understated the seed spread tenfold and came from code that no longer reproduces. Four earlier conclusions have now been withdrawn here — batch size was 1, capacity looked unsupportable because of it, **7 of 10 node features leaked the future**, and the seed count was too small to say what it said. |
 | 4 | Clustering finds possession patterns reaching a **57.3% shot rate against a 12.37% base** (4.6× above; 81.3% on the within-season control) — and the interpretable baseline beats the learned encoder at every k. |
 
 ---
@@ -512,47 +515,58 @@ truncated action stream and asserting it is unchanged, at five different checkpo
 Transformer causality is enforced by an additive `-inf` mask and **verified empirically**:
 perturbing windows 12–15 leaves predictions 0–11 bit-identical.
 
-### Results (test fold, mean over 3 seeds)
-
-All figures are means over 3 seeds. The tabular rungs are deterministic, so only the graph
-model varies between seeds.
+### Results (test fold)
 
 The graph model runs as a **residual on a fitted, frozen B1** (see below), so B1 — not B0 — is
-the reference that tests whether the graph contributes anything.
+the reference that tests whether the graph contributes anything. The tabular rungs are
+deterministic, so only the graph model varies between seeds.
 
-| Model | Features | **PL matchweek** | Serie A cross-season | Serie A within-season |
+**The Premier League column is 10 seeds; the Serie A columns are still 3.** They are not equally
+trustworthy and should not be read as if they were — see the withdrawal note below.
+
+| Model | Features | **PL matchweek** (10 seeds) | Serie A cross-season (3) | Serie A within-season (3) |
 |---|---|---|---|---|
 | prior | class frequencies | 1.0913 | 1.0758 | 1.0268 |
 | B0 | scoreline + minutes left | 0.7969 | 0.7504 | **0.7125** |
-| **B1** | + shots, passes, xThreat | **0.7913** | **0.7075** | 0.7305 |
-| B2 | + rolling form, network (GBM) | 0.8014 | 0.7660 | 0.7181 |
-| **GNN + Transformer** | B1 + windowed graph sequences | **0.7795 ± 0.0022** | 0.7339 ± 0.0167 | 0.7262 ± 0.0033 |
+| B1 | + shots, passes, xThreat | 0.7913 | **0.7075** | 0.7305 |
+| **B2** | + rolling form, network (GBM) | **0.7852** | 0.7660 | 0.7181 |
+| GNN + Transformer | B1 + windowed graph sequences | 0.7989 ± 0.0236 | 0.7339 ± 0.0167 | 0.7262 ± 0.0033 |
 
 Paired bootstrap **resampled by match** (16 correlated rows per match; resampling rows would
 shrink every interval ~4× and manufacture significance):
 
 | Comparison | PL Δ | sig. | Serie A cross Δ | sig. | Serie A within Δ | sig. |
 |---|---|---|---|---|---|---|
-| **GNN vs B1** | **−0.0119** | 0/3 | +0.0264 | **2/3** | **−0.0042** | 0/3 |
-| GNN vs B0 | −0.0174 | 0/3 | −0.0164 | 0/3 | +0.0137 | 0/3 |
-| B1 vs B0 | −0.0056 | 0/3 | **−0.0429** | 3/3 | +0.0180 | 0/3 |
-| B2 vs B0 | +0.0045 | 0/3 | +0.0156 | 0/3 | +0.0056 | 0/3 |
+| **GNN vs B1** | **+0.0076** | 0/10 | +0.0264 | **2/3** | **−0.0042** | 0/3 |
+| GNN vs B0 | +0.0020 | 0/10 | −0.0164 | 0/3 | +0.0137 | 0/3 |
+| B1 vs B0 | −0.0056 | 0/10 | **−0.0429** | 3/3 | +0.0180 | 0/3 |
+| B2 vs B0 | −0.0116 | 0/10 | +0.0156 | 0/3 | +0.0056 | 0/3 |
 
-- **On the primary corpus the graph model is now the best model outright** — 0.7795 against B1's
-  0.7913 — and it has the lowest calibration error of any rung (ECE 0.054). But Δ vs B1 is **0/3
-  significant** with a CI of [−0.069, +0.050], so the correct statement is *indistinguishable from
-  B1 with the point estimate in its favour*, not "better than B1".
-- **Δ vs B1 is negative on both unconfounded splits** (PL −0.0119, within-season −0.0042) and
-  significantly *positive* on the confounded one (+0.0264, 2/3). That is the inverse of B1's own
-  pattern, whose advantage over B0 is significant only on the confounded split. The graph model's
-  contribution shows up precisely where the provider confound is absent, which is the more
-  trustworthy of the two settings.
-- **These numbers replace a materially different set**, and the reason was a bug, not new data —
-  see the leak section below. The previous version of this table reported 0.8191 / 0.7131 / 0.9100
-  and concluded the graph model "cannot improve on B1 on any split". That conclusion is withdrawn.
-- **The seed variance collapsed**: ±0.068 → ±0.0022 on the Premier League and ±0.147 → ±0.0033 on
-  the within-season control. The instability previously reported as "part of the finding" was the
-  leak.
+- **Withdrawn: "the graph model is the best model outright on the primary corpus."** That claim
+  was made at three seeds, on 0.7795 against B1's 0.7913. At **ten** seeds it is 0.7989 and the
+  graph model is *last of the four rungs*. Δ vs B1 moves from −0.0119 to **+0.0076** — the point
+  estimate flips against it. The companion claim that it has the lowest calibration error goes
+  too: B1's ECE is 0.0442 against the graph model's 0.0607.
+- **What survives is the sentence that was already the careful one.** Δ vs B1 is **0/10
+  significant**, so *indistinguishable from B1* was true at three seeds and is still true at ten.
+  Only the direction of the point estimate was an artefact. The habit of reporting significance
+  rather than rank is what kept the headline from being wrong twice over.
+- **Two independent causes, both measured rather than inferred.** (1) Three seeds understated the
+  spread roughly tenfold: ±0.0022 published against **±0.0236** over ten. (2) The published runs
+  came from code that no longer exists — none of the six seed 0–2 runs reproduce at HEAD. That is
+  not nondeterminism: re-running a seed at a fixed commit is **bit-identical**, selected config
+  included. `scripts/compare_node_features.py` regenerates the whole comparison.
+- **B2 is now the best rung on this corpus** (0.7852, from 0.8014). Its code has not changed since
+  before the published run; its *inputs* were regenerated when the possession fix re-ran the
+  pipeline, and B2 reads the games table for rolling form. A deterministic baseline that moves is
+  a reminder that "deterministic" is a property of code plus data, not code alone.
+- **The Serie A columns were not re-run** and are still three seeds of the older code. Given what
+  ten seeds did to the Premier League column, the honest reading is that their point estimates
+  carry the same risk and their significance counts are the part to trust.
+- **An earlier withdrawal, kept for the record**: before the leak fix this table read
+  0.8191 / 0.7131 / 0.9100 and concluded the graph model "cannot improve on B1 on any split".
+  That was a bug, not data. This is the second time a Module 3 headline has been withdrawn; both
+  times the significance test was the thing that did not need revising.
 - **B1 is still the best model on Serie A cross-season** and the only rung whose advantage over B0
   is ever significant. On the within-season control B0 still wins outright (0.7125).
 - B2 is indistinguishable from B0 everywhere.
@@ -580,15 +594,23 @@ so any auto-detection would fail silently in one direction or the other.
 **The effect was the opposite of what I predicted.** Leakage is supposed to flatter a model, so
 removing it should have hurt:
 
-| | before (leaking) | after (windowed) |
-|---|---|---|
-| PL matchweek | 0.8191 ± 0.0680 | **0.7795 ± 0.0022** |
-| Serie A cross-season | 0.7131 ± 0.0050 | 0.7339 ± 0.0167 |
-| Serie A within-season | 0.9100 ± 0.1471 | **0.7262 ± 0.0033** |
-| Δ vs B1, unconfounded splits | +0.028, +0.180 | **−0.012, −0.004** |
+| | before (leaking) | after (windowed), 3 seeds | PL re-measured, 10 seeds |
+|---|---|---|---|
+| PL matchweek | 0.8191 ± 0.0680 | 0.7795 ± 0.0022 | **0.7989 ± 0.0236** |
+| Serie A cross-season | 0.7131 ± 0.0050 | 0.7339 ± 0.0167 | not re-run |
+| Serie A within-season | 0.9100 ± 0.1471 | **0.7262 ± 0.0033** | not re-run |
+| Δ vs B1, unconfounded splits | +0.028, +0.180 | −0.012, −0.004 | **+0.008**, not re-run |
 
-Two of three splits improved, the within-season control by 0.18, and seed variance fell by a
-factor of 31 to 45 on both unconfounded splits. The mechanism is that those six features were
+The middle column is what was measured at the time and is kept so the leak fix stays auditable.
+The right-hand column is the same configuration at ten seeds, and it revises the size of the win
+without changing its direction: removing the leak still improved the Premier League fold
+(0.8191 → 0.7989), but by 0.020 rather than 0.040.
+
+**The variance claim needed the most revision.** This section used to say seed variance fell "by a
+factor of 31 to 45". On the Premier League the real factor is **2.9×** (±0.0680 → ±0.0236); the
+31× came from comparing a 3-seed spread against a 3-seed spread, and three seeds estimate a
+standard deviation badly. Two of three splits still improved and the within-season control still
+improved by 0.18. The mechanism is that those six features were
 *constant along the sequence*: a Transformer given inputs that never vary with time gets no signal
 from them, only capacity spent and a fold-specific offset that did not transfer. They were not
 usable future information — they were noise with a leak's provenance.
@@ -728,40 +750,62 @@ than by new data:
 | 2 | "the corpus cannot support capacity" (sweep prefers the smallest model) | an artefact of batch size 1; capacity is near-neutral once fixed |
 | 3 | "cannot improve on B1 even when handed it for free; high seed variance is part of the finding" | 7 of 10 node features were full-match values |
 
-What is left is deliberately modest. Δ vs B1 is **0/3 significant** on both splits where it is
-negative, with intervals of [−0.069, +0.050] and [−0.022, +0.016]. "Indistinguishable from B1, and
-now stable enough to say so" is the honest reading — not a win. On Serie A cross-season the graph
-model is still significantly *worse* than B1 in 2 of 3 runs.
+What is left is deliberately modest. Δ vs B1 is **0/10 significant** on the Premier League and
+0/3 on the within-season control. "Indistinguishable from B1" is the honest reading — not a win,
+and at ten seeds not even a win on points: the Premier League Δ is +0.0076, i.e. pointing the
+wrong way. On Serie A cross-season the graph model is still significantly *worse* than B1 in 2 of
+3 runs.
 
-What is genuinely new is that the model is no longer *broken*: seed spread is ±0.002–0.003 on the
-unconfounded splits, best-epoch is consistent (3–6 on the Premier League), and ECE is the lowest of
-any rung. A stable model that ties the best baseline is a result you can build on; the three
-previous versions were measurements of bugs.
+What is genuinely new is that the model is no longer *broken* — but that claim also needed
+trimming. Best-epoch is consistent (3–6 on the Premier League), which still holds. The seed spread
+is **±0.024 on the Premier League, not ±0.002**, and B1 has the lowest ECE (0.0442 against the
+graph model's 0.0607), so "the most stable and best-calibrated rung" is withdrawn. A model that
+ties the best baseline without leaking is still worth more than the three previous versions, which
+were measurements of bugs — it is just not the stable winner this paragraph once described.
 
-**Richer node features were tried here too, and they do *not* transfer from Module 2.** Adding the
-same four direction features to the window graphs (`--node-features volume+direction`, 3 seeds on
-the Premier League):
+**Withdrawn: "richer node features do not transfer from Module 2."** That was three seeds. This
+section previously ended by saying the instability "cannot be distinguished from intrinsic" at
+three seeds and that settling it was "the next thing to try, not a settled negative". It has now
+been tried, at **ten seeds per arm, every run at the same commit**, under a decision rule fixed
+before any seed past 2 existed (`scripts/compare_node_features.py`):
 
-| arm | log-loss | ± std | Δ vs B1 | sig | per-seed |
+| arm | log-loss | ± std | Δ vs B1 | sig | beats B1 |
 |---|---|---|---|---|---|
-| `volume` (canonical) | **0.7795** | 0.0022 | −0.0119 | 0/3 | 0.7799 / 0.7771 / 0.7814 |
-| `volume+direction` | 0.8213 | 0.1078 | +0.0300 | 1/3 | **0.9457** / 0.7565 / 0.7617 |
+| `volume` (canonical) | 0.7989 | 0.0236 | +0.0076 | 0/10 | 5/10 |
+| `volume+direction` | 0.7984 | 0.0507 | +0.0071 | 1/10 | 6/10 |
 
-Read the per-seed column, not the mean. Two of the three direction runs are the **best individual
-results anywhere in this project** (0.7565 and 0.7617, better than every volume run and than B1's
-0.7913). The third collapsed to 0.9457, worse than B1 by 0.15, and it alone drags the mean above
-the volume arm while inflating the seed spread 49×.
+**They are indistinguishable.** Paired by seed, the difference is −0.0005 at **p = 0.49**, with the
+direction arm ahead in 6 of 10. The published negative was an artefact of three seeds, and so
+would a published positive have been. The pre-registered rule requires both a lower mean *and* a
+significant paired difference, so `volume` stays the default — not because direction lost, but
+because nothing here separates them.
 
-The likely mechanism is sample size per feature, and it is the difference between the two modules:
-Module 2 computes these features over a **whole match** (~40 passes per player), where a
-weighted mean `dx` is stable; Module 3 computes them per **15-minute window**, where a player
-touches the ball perhaps 5–10 times and the same statistic is mostly noise. Averaging a direction
-over a handful of passes is a different measurement from averaging it over forty.
+The mechanism this section used to assert — sample size per feature, ~5–10 passes per 15-minute
+window against ~40 per match — is **not what the evidence points at**. The sweep selects capacity ×
+learning rate × checkpoint weighting on ~70 validation matches, `train_outcome.py` already warns
+that this "is enough selection pressure for the winner to be noise", and across the 20 runs the
+configuration that wins on validation is *negatively* correlated with test performance
+(ρ = **−0.359**). Ten seeds produced ten different selected configurations.
 
-`volume` therefore stays the default. Whether the instability is fixable — more regularisation for
-16 features instead of 12, a lower learning rate, or shrinking each window's direction estimate
-towards the match mean — is untested, and with three seeds it cannot be distinguished from
-intrinsic. That is the next thing to try, not a settled negative.
+Pinning the choice tests that directly. `--capacity` pins capacity, and averaging validation loss
+across all ten seeds picks one configuration per arm instead of re-picking inside each — 10× the
+validation data behind the decision, and test is never consulted:
+
+| arm | log-loss | ± std | Δ vs B1 | sig | beats B1 |
+|---|---|---|---|---|---|
+| `volume`, pooled selection | 0.7889 | 0.0204 | −0.0024 | 0/10 | 6/10 |
+| `volume+direction`, pooled selection | **0.7790** | **0.0148** | **−0.0123** | 2/10 | **8/10** |
+
+The direction arm's spread falls **3.4×** (0.0507 → 0.0148) and both arms improve. That is the
+signature of selection noise rather than feature noise: the features did not change, only how the
+configuration was chosen.
+
+**This does not promote anything, and the distinction matters.** The pooled runs were designed
+*after* Phase 1's test numbers were known. Letting them move the verdict would be the exact
+post-hoc selection the pre-registration exists to prevent, and 0.7790 vs 0.7889 is p = 0.23 in any
+case. What they establish is a mechanism and a hypothesis. Confirming it needs a fresh
+pre-registered run on a split not used to form it — Serie A's within-season control is the
+obvious candidate, and it is untouched by all of this.
 
 Also still worth trying: **xT-weighted edges and shot-chain involvement**, the two graph-enrichment
 items still open in `docs/ROADMAP.md`; and **a larger unit of analysis**, since the ceiling estimate
@@ -1183,9 +1227,13 @@ pytest                                       # 74 tests
   recovers them.
 - **Reduced scale by design.** Three competition-seasons across two corpora, small models,
   short training schedules. These are proof-of-concept results, not state-of-the-art claims.
-- **Three seeds** per configuration. Enough to show the ablation ordering is stable; not
-  enough for tight confidence intervals on a ~1 pp effect.
-- **Module 3's headline conclusion has been rewritten four times, and every revision was caused
+- **Three seeds per configuration everywhere except Module 3 on the Premier League**, which is
+  now ten. That exception exists because three seeds proved to be *not* enough: they understated
+  Module 3's seed spread tenfold and produced a headline that ten seeds withdrew. Read every
+  remaining 3-seed figure — Modules 2, 4, 5, and both Serie A splits of Module 3 — with that in
+  mind: the ablation *orderings* have held up wherever they have been re-tested, but the point
+  estimates and spreads should not be trusted to two decimal places.
+- **Module 3's headline conclusion has been rewritten five times, and every revision was caused
   by a defect in this repository rather than by new data.** In order: too few training labels
   (refuted by a measured learning curve — B0 plateaus by ~280 matches and total headroom is
   ~0.037 log-loss against a deficit of +0.15 to +0.24); "robust across 9 runs" (refuted by
@@ -1198,6 +1246,10 @@ pytest                                       # 74 tests
   used to be listed here as unbuilt — checkpoint-weighted loss and a residual on a *fitted* B1 —
   are both built; the residual is kept as the right experimental design, the checkpoint weighting
   is kept as a validation-selected option and is **not** an improvement.
+  The fifth revision is the one documented above: "the best model outright on the primary corpus"
+  rested on three seeds of code that no longer reproduces. It is the first revision the
+  methodology *did* catch rather than miss — but only because the question was re-asked, and it
+  was re-asked because the README had recorded that three seeds could not settle it.
 - **The Module 3 running scoreline is 99.7% faithful** (758/760 games). Two Wyscout matches are
   missing a goal from the event stream entirely; no substitute goal was invented.
 - **Module 4's shot-precursor analysis is associational.** A cluster with a 57% shot rate

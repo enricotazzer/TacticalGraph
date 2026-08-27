@@ -1,0 +1,651 @@
+{
+  "corpus": "premier_league",
+  "split": "matchweek",
+  "paired_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "rule": {
+    "primary_metric": "test log_loss",
+    "alpha": 0.05,
+    "instability_ratio": 10.0,
+    "promotion_requires": "lower mean AND paired Wilcoxon p < alpha",
+    "preregistered": "written before any seed past 2 had run"
+  },
+  "arms": {
+    "volume": {
+      "arm": "volume",
+      "n_seeds": 10,
+      "mean": 0.7989,
+      "std": 0.0236,
+      "median": 0.7923,
+      "min": 0.771,
+      "max": 0.8436,
+      "per_seed": {
+        "0": {
+          "log_loss": 0.7827,
+          "accuracy": 0.6525,
+          "best_val": 0.8524,
+          "selected": {
+            "graph_out": 16,
+            "d_model": 32,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.3,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "1": {
+          "log_loss": 0.771,
+          "accuracy": 0.6538,
+          "best_val": 0.8496,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "linear"
+          }
+        },
+        "2": {
+          "log_loss": 0.7812,
+          "accuracy": 0.6613,
+          "best_val": 0.8514,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "b0_signal"
+          }
+        },
+        "3": {
+          "log_loss": 0.7768,
+          "accuracy": 0.6587,
+          "best_val": 0.8509,
+          "selected": {
+            "graph_out": 8,
+            "d_model": 16,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.4,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "4": {
+          "log_loss": 0.7945,
+          "accuracy": 0.6388,
+          "best_val": 0.8615,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "5": {
+          "log_loss": 0.8107,
+          "accuracy": 0.6587,
+          "best_val": 0.8377,
+          "selected": {
+            "graph_out": 16,
+            "d_model": 32,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.3,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "6": {
+          "log_loss": 0.8436,
+          "accuracy": 0.61,
+          "best_val": 0.8256,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.001,
+            "weights": "uniform"
+          }
+        },
+        "7": {
+          "log_loss": 0.811,
+          "accuracy": 0.6512,
+          "best_val": 0.8187,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.001,
+            "weights": "uniform"
+          }
+        },
+        "8": {
+          "log_loss": 0.8273,
+          "accuracy": 0.6375,
+          "best_val": 0.8588,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "9": {
+          "log_loss": 0.7901,
+          "accuracy": 0.6362,
+          "best_val": 0.8273,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "b0_signal"
+          }
+        }
+      }
+    },
+    "volume+direction": {
+      "arm": "volume+direction",
+      "n_seeds": 10,
+      "mean": 0.7984,
+      "std": 0.0507,
+      "median": 0.7759,
+      "min": 0.7568,
+      "max": 0.8981,
+      "per_seed": {
+        "0": {
+          "log_loss": 0.8981,
+          "accuracy": 0.5925,
+          "best_val": 0.8544,
+          "selected": {
+            "graph_out": 8,
+            "d_model": 16,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.4,
+            "lr": 0.001,
+            "weights": "uniform"
+          }
+        },
+        "1": {
+          "log_loss": 0.7568,
+          "accuracy": 0.6575,
+          "best_val": 0.849,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "b0_signal"
+          }
+        },
+        "2": {
+          "log_loss": 0.7863,
+          "accuracy": 0.6362,
+          "best_val": 0.8516,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "3": {
+          "log_loss": 0.7583,
+          "accuracy": 0.6737,
+          "best_val": 0.8513,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "4": {
+          "log_loss": 0.7622,
+          "accuracy": 0.6462,
+          "best_val": 0.8507,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "5": {
+          "log_loss": 0.8136,
+          "accuracy": 0.635,
+          "best_val": 0.8567,
+          "selected": {
+            "graph_out": 16,
+            "d_model": 32,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.3,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "6": {
+          "log_loss": 0.8747,
+          "accuracy": 0.6375,
+          "best_val": 0.8198,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "b0_signal"
+          }
+        },
+        "7": {
+          "log_loss": 0.8051,
+          "accuracy": 0.64,
+          "best_val": 0.8592,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.001,
+            "weights": "uniform"
+          }
+        },
+        "8": {
+          "log_loss": 0.7655,
+          "accuracy": 0.6687,
+          "best_val": 0.8646,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "b0_signal"
+          }
+        },
+        "9": {
+          "log_loss": 0.7638,
+          "accuracy": 0.68,
+          "best_val": 0.8519,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "linear"
+          }
+        }
+      }
+    }
+  },
+  "paired_test": {
+    "n": 10,
+    "mean_delta": -0.0005,
+    "median_delta": -0.0101,
+    "seeds_direction_better": 6,
+    "wilcoxon_stat": 20.0,
+    "p_value": 0.4922
+  },
+  "checks": {
+    "lower_mean": true,
+    "significant": false,
+    "unstable": false
+  },
+  "selection_overfitting": {
+    "n": 20,
+    "correlation": -0.359,
+    "note": "negative => the config that wins on validation tends to lose on test"
+  },
+  "secondary_arms": {
+    "volume (pooled)": {
+      "arm": "volume (pooled)",
+      "n_seeds": 10,
+      "mean": 0.7889,
+      "std": 0.0204,
+      "median": 0.7842,
+      "min": 0.7619,
+      "max": 0.8273,
+      "per_seed": {
+        "0": {
+          "log_loss": 0.7862,
+          "accuracy": 0.6687,
+          "best_val": 0.872,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "1": {
+          "log_loss": 0.7941,
+          "accuracy": 0.6525,
+          "best_val": 0.862,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "2": {
+          "log_loss": 0.7815,
+          "accuracy": 0.68,
+          "best_val": 0.8521,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "3": {
+          "log_loss": 0.7619,
+          "accuracy": 0.6713,
+          "best_val": 0.8559,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "4": {
+          "log_loss": 0.7945,
+          "accuracy": 0.6388,
+          "best_val": 0.8615,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "5": {
+          "log_loss": 0.8157,
+          "accuracy": 0.6288,
+          "best_val": 0.8524,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "6": {
+          "log_loss": 0.7813,
+          "accuracy": 0.6325,
+          "best_val": 0.8536,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "7": {
+          "log_loss": 0.7645,
+          "accuracy": 0.6763,
+          "best_val": 0.8492,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "8": {
+          "log_loss": 0.8273,
+          "accuracy": 0.6375,
+          "best_val": 0.8588,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "9": {
+          "log_loss": 0.7821,
+          "accuracy": 0.6625,
+          "best_val": 0.8632,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        }
+      }
+    },
+    "volume+direction (pooled)": {
+      "arm": "volume+direction (pooled)",
+      "n_seeds": 10,
+      "mean": 0.779,
+      "std": 0.0148,
+      "median": 0.7818,
+      "min": 0.7583,
+      "max": 0.8074,
+      "per_seed": {
+        "0": {
+          "log_loss": 0.7817,
+          "accuracy": 0.6737,
+          "best_val": 0.8691,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "1": {
+          "log_loss": 0.7652,
+          "accuracy": 0.685,
+          "best_val": 0.8491,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "2": {
+          "log_loss": 0.7863,
+          "accuracy": 0.6362,
+          "best_val": 0.8516,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "3": {
+          "log_loss": 0.7583,
+          "accuracy": 0.6737,
+          "best_val": 0.8513,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "4": {
+          "log_loss": 0.7622,
+          "accuracy": 0.6462,
+          "best_val": 0.8507,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "5": {
+          "log_loss": 0.7913,
+          "accuracy": 0.67,
+          "best_val": 0.8763,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "6": {
+          "log_loss": 0.7739,
+          "accuracy": 0.6887,
+          "best_val": 0.8545,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "7": {
+          "log_loss": 0.7821,
+          "accuracy": 0.6613,
+          "best_val": 0.8602,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "8": {
+          "log_loss": 0.7819,
+          "accuracy": 0.6725,
+          "best_val": 0.8662,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        },
+        "9": {
+          "log_loss": 0.8074,
+          "accuracy": 0.6388,
+          "best_val": 0.857,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "uniform"
+          }
+        }
+      }
+    }
+  },
+  "secondary_arms_note": "Configuration pinned once per arm on validation pooled across seeds. Designed after Phase 1's test numbers were known, so reported but never decisive.",
+  "verdict": "promising, under-powered -- volume stays the default"
+}

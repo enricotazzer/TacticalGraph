@@ -57,6 +57,16 @@ log = logging.getLogger("train_outcome")
 # drift fails loudly instead of silently offering a scheme the model does not implement.
 CHECKPOINT_WEIGHT_SCHEMES: tuple[str, ...] = ("uniform", "linear", "b0_signal")
 
+# Named so a single capacity can be pinned from the command line rather than swept. The sweep
+# selects on ~70 validation matches, which is thin enough that the winner can be noise (see the
+# two-stage comment in the GNN block); pinning lets the choice be made once on validation pooled
+# across seeds instead of independently inside every seed.
+CAPACITY_GRID: dict[str, dict[str, float | int]] = {
+    "small": {"graph_out": 8, "d_model": 16, "n_heads": 2, "n_layers": 1, "dropout": 0.4},
+    "medium": {"graph_out": 16, "d_model": 32, "n_heads": 2, "n_layers": 1, "dropout": 0.3},
+    "large": {"graph_out": 32, "d_model": 64, "n_heads": 4, "n_layers": 2, "dropout": 0.2},
+}
+
 
 def prepare_games(paths: Paths) -> pd.DataFrame:
     """Load the match index, backfilling Wyscout scores if they are still missing."""
@@ -141,6 +151,13 @@ def main() -> int:
         help="graph node features. 'volume' is the ten count-based topology features; "
              "'volume+direction' adds pass progression made/received, length and progressive "
              "share, which more than double the graph's contribution in Module 2's ablation.",
+    )
+    parser.add_argument(
+        "--capacity", choices=tuple(CAPACITY_GRID), default=None,
+        help="pin the GNN capacity instead of sweeping it on validation. Combined with a "
+             "single --lr-grid value and a single --checkpoint-weights scheme this reduces the "
+             "sweep to one configuration, so the model selection can be made once across seeds "
+             "rather than re-made inside each. Default (unset) sweeps, as published.",
     )
     parser.add_argument(
         "--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA),
@@ -280,11 +297,10 @@ def main() -> int:
         # artefact of training at batch size 1, and once batching worked the spread between
         # capacities collapsed to ~0.04 log-loss. The range stays because selecting capacity on
         # validation is basic fairness, not because the answer is known in advance.
-        capacity_grid = [
-            {"graph_out": 8, "d_model": 16, "n_heads": 2, "n_layers": 1, "dropout": 0.4},
-            {"graph_out": 16, "d_model": 32, "n_heads": 2, "n_layers": 1, "dropout": 0.3},
-            {"graph_out": 32, "d_model": 64, "n_heads": 4, "n_layers": 2, "dropout": 0.2},
-        ]
+        capacity_grid = (
+            [CAPACITY_GRID[args.capacity]] if args.capacity
+            else list(CAPACITY_GRID.values())
+        )
         # Learning rate is swept jointly with capacity because it is not independent of
         # --batch-size: averaging the gradient over 16 matches instead of 1 shrinks every step,
         # so the rate that suited batch size 1 systematically underfits at batch size 16.
