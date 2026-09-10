@@ -36,6 +36,20 @@ log = logging.getLogger(__name__)
 # reports how much the Module 2 results move as this varies.
 DEFAULT_MIN_MINUTES = 20.0
 
+# The two pass types that fail Module 0's cross-league comparability gate.
+#
+# Measured over the four complete 2015/16 leagues (`docs/MODULE0_LEAGUE_BASELINE.md`),
+# `pass` runs 1.04x between them, `cross` 1.05x and `dribble` 1.03x -- but `freekick_short`
+# runs 1.78x (10.9 to 19.5 per match) and `corner_short` 1.76x. Both sit inside
+# PASS_LIKE_TYPES, so both become edges, and they are the *only* reason Module 0 flags every
+# pass metric on that axis. They are also set-piece restarts rather than open-play structure,
+# which is what a role vocabulary is meant to describe.
+#
+# Excluding them costs 1.77% of pass volume -- the materiality Module 0 already measured.
+# Not applied by default: `premier_league` and `serie_a` results were published without it and
+# must stay reproducible. `scripts/build_networks.py --open-play` opts in.
+GATE_FLAGGED_PASS_TYPES: frozenset[str] = frozenset({"corner_short", "freekick_short"})
+
 WINDOW_MINUTES = 15.0
 STRIDE_MINUTES = 5.0
 MATCH_MINUTES = 90.0
@@ -185,9 +199,18 @@ def build_team_network(
     min_minutes: float = DEFAULT_MIN_MINUTES,
     window_index: int | None = None,
     apply_minute_filter: bool = True,
+    exclude_types: frozenset[str] = frozenset(),
 ) -> TeamNetwork:
-    """Build one team's network from that team's actions in a game (or window)."""
+    """Build one team's network from that team's actions in a game (or window).
+
+    `exclude_types` drops action types before anything is computed, so nodes and edges are
+    built from the same action set. Filtering only the edges would leave a corner taker's mean
+    position dragged to the corner flag while their passes to that spot had vanished -- node
+    and edge features would then describe different games. See GATE_FLAGGED_PASS_TYPES.
+    """
     team_actions = actions[actions["team_id"] == team_id]
+    if exclude_types:
+        team_actions = team_actions[~team_actions["type_name"].isin(exclude_types)]
 
     eligible: pd.Index | None = None
     if apply_minute_filter and min_minutes > 0:
@@ -219,7 +242,9 @@ def build_team_network(
 
 
 def build_match_networks(
-    actions: pd.DataFrame, min_minutes: float = DEFAULT_MIN_MINUTES
+    actions: pd.DataFrame,
+    min_minutes: float = DEFAULT_MIN_MINUTES,
+    exclude_types: frozenset[str] = frozenset(),
 ) -> list[TeamNetwork]:
     """Full-match networks: one per team per game, for every game in `actions`."""
     networks = []
@@ -235,6 +260,7 @@ def build_match_networks(
                     season=str(season),
                     provider=str(provider),
                     min_minutes=min_minutes,
+                    exclude_types=exclude_types,
                 )
             )
     return networks

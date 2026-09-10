@@ -38,6 +38,14 @@ log = logging.getLogger(__name__)
 
 TRAIN_MATCHWEEK_MAX = 30  # of 38
 
+# The matchweek fold boundaries, of 38. Named constants rather than literals inside
+# `temporal_split` because Module 2 pools four leagues and has to reproduce exactly this
+# split without going through the per-corpus validation (serie_a does not declare a
+# "matchweek" kind). Two copies of `<= 26` in different files is precisely the drift this
+# project has been bitten by before.
+MATCHWEEK_TRAIN_MAX = 26
+MATCHWEEK_VAL_MAX = 33
+
 
 class LeakageError(AssertionError):
     """Raised when a split would place the same match on both sides."""
@@ -132,9 +140,13 @@ def temporal_split(
                 f"no games for season {season.key!r} in the supplied frame; "
                 f"have {sorted(games['season'].unique())}"
             )
-        train = set(only.loc[only[week] <= 26, "game_id"].astype(int))
-        val = set(only.loc[only[week].between(27, 33), "game_id"].astype(int))
-        test = set(only.loc[only[week] >= 34, "game_id"].astype(int))
+        train = set(only.loc[only[week] <= MATCHWEEK_TRAIN_MAX, "game_id"].astype(int))
+        val = set(
+            only.loc[
+                only[week].between(MATCHWEEK_TRAIN_MAX + 1, MATCHWEEK_VAL_MAX), "game_id"
+            ].astype(int)
+        )
+        test = set(only.loc[only[week] > MATCHWEEK_VAL_MAX, "game_id"].astype(int))
         description = (
             f"{spec.label}: train=wk1-26, val=wk27-33, test=wk34-38 -- single provider, "
             "single season, no provider confound"

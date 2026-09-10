@@ -29,6 +29,7 @@ from tacticalgraph.data.players import build_player_directory  # noqa: E402
 from tacticalgraph.data.spadl_store import read_actions  # noqa: E402
 from tacticalgraph.graphs.passing_network import (  # noqa: E402
     DEFAULT_MIN_MINUTES,
+    GATE_FLAGGED_PASS_TYPES,
     build_match_networks,
     build_windowed_networks,
     networks_to_frames,
@@ -44,6 +45,13 @@ def main() -> int:
     parser.add_argument("--full-only", action="store_true")
     parser.add_argument("--windowed-only", action="store_true")
     parser.add_argument("--min-minutes", type=float, default=DEFAULT_MIN_MINUTES)
+    parser.add_argument(
+        "--open-play", action="store_true",
+        help="drop the two pass types that fail Module 0's cross-league comparability gate "
+             f"({', '.join(sorted(GATE_FLAGGED_PASS_TYPES))}) and write to *_openplay.parquet. "
+             "Module 2's four-league role pool needs this; the published premier_league and "
+             "serie_a results do not use it and are left untouched.",
+    )
     parser.add_argument(
         "--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA),
         help="which competition corpus to use (default: %(default)s)",
@@ -64,12 +72,30 @@ def main() -> int:
     directory.to_parquet(paths.spadl / "players.parquet", index=False)
     log.info("wrote player directory -> %s", paths.spadl / "players.parquet")
 
+    exclude = GATE_FLAGGED_PASS_TYPES if args.open_play else frozenset()
+    # A separate filename rather than an overwrite: the two variants answer different
+    # questions and a run that silently replaced the published tables would invalidate every
+    # Module 2/3 number already reported against them.
+    suffix = "_openplay" if args.open_play else ""
+    if exclude:
+        log.info("open-play mode: excluding %s from every network", sorted(exclude))
+        if args.all or args.windowed_only:
+            # Said out loud rather than skipped quietly. The windowed tables feed Module 3,
+            # whose published numbers were measured without this exclusion; regenerating them
+            # here would move a result nobody asked to move.
+            log.warning(
+                "--open-play writes full-match networks only; the windowed tables feed "
+                "Module 3 and are left as published"
+            )
+
     if args.all or args.full_only:
         started = time.perf_counter()
-        networks = build_match_networks(actions, min_minutes=args.min_minutes)
+        networks = build_match_networks(
+            actions, min_minutes=args.min_minutes, exclude_types=exclude
+        )
         nodes, edges = networks_to_frames(networks)
-        nodes.to_parquet(paths.networks / "full_nodes.parquet", index=False)
-        edges.to_parquet(paths.networks / "full_edges.parquet", index=False)
+        nodes.to_parquet(paths.networks / f"full_nodes{suffix}.parquet", index=False)
+        edges.to_parquet(paths.networks / f"full_edges{suffix}.parquet", index=False)
         log.info(
             "full networks: %d networks, %d nodes, %d edges in %.1fs "
             "(mean %.1f nodes, %.1f edges per network)",
@@ -81,7 +107,7 @@ def main() -> int:
             len(edges) / len(networks),
         )
 
-    if args.all or args.windowed_only:
+    if (args.all or args.windowed_only) and not args.open_play:
         started = time.perf_counter()
         bounds = window_bounds()
         log.info("windowed: %d windows per match %s", len(bounds), bounds[:3])

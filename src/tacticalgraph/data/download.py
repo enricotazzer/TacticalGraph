@@ -164,6 +164,7 @@ def download_statsbomb_season(
     limit: int | None = None,
     competition_id: int = STATSBOMB_COMPETITION_ID,
     season_id: int = STATSBOMB_SEASON_ID,
+    fetch_360: bool = True,
 ) -> dict[str, int]:
     """Fetch events + lineups for every match of one competition-season.
 
@@ -182,8 +183,11 @@ def download_statsbomb_season(
     # 360 is fetched only where the corpus declares it. StatsBomb publishes freeze frames for 12
     # of 80 competition-seasons, so requesting them unconditionally would mean a 404 per match on
     # every corpus but one -- slow, noisy in the log, and indistinguishable from a real failure.
+    # `fetch_360=False` is for Module 0, which is an event-level analysis across twenty corpora
+    # and has no use for freeze frames. Six of those corpora carry 360; pulling it anyway would
+    # add gigabytes that nothing reads.
     kinds = ("events", "lineups")
-    if paths.spec.has_360:
+    if paths.spec.has_360 and fetch_360:
         kinds += ("three-sixty",)
 
     stats = {"downloaded": 0, "skipped": 0, "failed": 0}

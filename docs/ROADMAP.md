@@ -1,6 +1,11 @@
 # Roadmap — what remains
 
-All six modules are implemented and reported in the [README](../README.md), on three corpora.
+All six modules are implemented and reported in the [README](../README.md), plus **Module 0**, the
+league-wide baseline — 23 audited competition-seasons, 3,220 matches, written up in
+[MODULE0_LEAGUE_BASELINE.md](MODULE0_LEAGUE_BASELINE.md). Module 0 is what a later team-level
+claim is measured against, and its main result is a constraint: only 22 of StatsBomb's 80
+competition-seasons are complete, exactly one complete men's league season exists, and the one
+genuine season panel (the FA WSL) fails the annotation-drift gate on every metric.
 What follows is what is left — open questions and measured limitations, recorded so the
 constraints already established are not re-litigated later. Data availability is documented
 separately in [DATA_SOURCES.md](DATA_SOURCES.md) — read that before proposing a corpus change.
@@ -166,6 +171,114 @@ Findings worth carrying forward:
   be optimised instead, and it is the metric that penalises over- and under-segmentation together.
   And `min_hold` does essentially all the work: widening contest absorption, which the diagnosis
   pointed at, is worth **+0.0012**. The diagnosis located the right rule and the wrong lever.
+
+## Module 2 at team level: IMPLEMENTED, and two deliverables withdrawn
+
+Built on the four complete 2015/16 leagues (1,517 matches, 80 teams, 3,034 team-matches). Full
+argument in [MODULE2_TEAM_ROLES.md](MODULE2_TEAM_ROLES.md). What to carry forward:
+
+- **"Structurally load-bearing" is not supported, and the test was well powered.** 1,372
+  (team, player) pairs have >=10 appearances and >=5 absences, so the claim is checkable against
+  how differently the team actually plays without them. Three scores were declared together --
+  `touches` as a mandatory volume baseline, `disruption` (network efficiency lost on node
+  removal), and `disruption` with volume fitted out. **All three give abs(rho) <= 0.015, p >= 0.69
+  on a confirmation half of 679 pairs.** Nominal role does not predict it either (p = 0.49, 0.70).
+  This is a null with power behind it, not an underpowered shrug.
+
+- **The permutation null failed its own negative control, and repairing it withdrew a result.**
+  This is the most transferable thing in the module. The pre-registered null drew absences at
+  random within venue; low-load frequent absentees, who must sit at z = 0, came out at +0.21 to
+  +0.29 (p = 0.001-0.011). Cause: real absences are **spells** (mean run 3.88 matches, **8.51 for
+  goalkeepers**), and a contiguous block sits further from a team's season mean than a scattered
+  draw of the same size. Under that null the effect ordered by role -- GK 0.503 > FWD 0.415 >
+  DEF 0.318 > MID 0.225 -- which reads as an obviously correct finding and is entirely an artefact
+  of keepers having the longest spells. A block-preserving (rotation) null fixes the control
+  (+0.035, p = 0.67) and the ordering vanishes. Both nulls stay in the report.
+  A residual +0.193 mean z survives, from rotations that carry a spell over the matchweek-38
+  boundary; it biases the null low and the z high, i.e. toward manufacturing significance, and is
+  reported rather than patched.
+
+- **The role vocabulary is 87% the label it was supervised on**, at every k from 4 to 16 -- extra
+  clusters subdivide within GK/DEF/MID/FWD rather than escaping it -- and its AMI against the
+  24-class position (0.469) does not beat what the four-class label scores alone (0.483).
+  Clustering the *same 18 features* unsupervised gives 0.54 purity, so the cause is the training
+  signal, not the data. **A self-supervised encoder is the identified next experiment**, and it is
+  the one change most likely to make this module's centrepiece deliverable real.
+
+- **`coarse_purity` had to be added because three other measures agreed and were all misleading.**
+  AMI against a 24-class label is capped well below 1 for a 4-to-16-cluster vocabulary, so 0.469
+  read as "refines position" when the truth was the opposite; `mean roles per position` (2.958)
+  and `split_reproducibility` (0.87) read the same way for the same cardinality reason. Purity
+  against the *supervised* label has no such cap. Fifth time in this project a plausible number
+  survived until it was chased.
+
+- **`disruption` is 87.5% volume** within a team-match (rho +0.805 against `touches`), the fifth
+  graph metric here to collapse that way. It is why the volume baseline is mandatory rather than
+  optional in any future version of this test.
+
+- **Capacity buys nothing at this graph size, and now there is a curve saying so.** 2,292 ->
+  282,372 parameters (123x) moves test accuracy by **-0.0030**, a spread smaller than the module's
+  own seed spread, and validation prefers the smallest rung. The graphs have ~12 nodes. GPU-hours
+  belong on seeds and configurations, where Module 3 measured a validation-winner/test
+  anti-correlation of rho = -0.359.
+
+- **Two brief deliverables the corpus cannot support**: role change *across teams* (nobody
+  transfers within one season; the only route confounds the team change with a provider change),
+  and "which opponent roles to disrupt" (it needs the load-bearing ranking).
+
+- **Module numbering is deliberately not changed.** The brief numbers patterns M3 and prediction
+  M4; this repo has them reversed. A mapping table lives in the README instead -- renaming ~48
+  report files, app pages and tests the demo bundle keys on is a large diff with no measurement
+  in it.
+
+### The four repairs, and the frontier they located
+
+All four were attempted in an order declared in advance, stopping at the first to produce a
+result. None did, and the pattern across them is worth more than any of them would have been.
+
+- **Fix 1, the within-match substitution test: the instrument passed, the hypothesis did not.**
+  5,302 events against the absence test's 1,372, style measured only over the *stayers*, and a
+  difference-in-differences against the opponent over the same two windows of the same match.
+  Real substitutions move the estimator to 6.545 against a placebo's 5.653, p = 5e-69 -- the
+  first validity check in this module to pass outright. But no arm predicts the size:
+  abs(rho) <= 0.046, and the one p < 0.05 cell has the wrong sign and flips between halves.
+  The pre-registered interaction (bigger effect when the replacement's role differs) has the
+  **right sign in both independent halves** -- +0.097 and +0.108 raw (p = 0.53, 0.39), +0.147 and
+  +0.117 once window mechanics are fitted out (p = 0.23, 0.32) -- and is significant under
+  neither treatment. The adjusted pair flatters the result and was decided after seeing that
+  `n_stayers` and `minute` dominate the effect, so it is reported second and never quoted alone.
+  That interaction is the one thread worth pulling with more data.
+
+  It also exposed why the absence test was asking the wrong population: requiring >=5 absences
+  excludes 265 players with >=10 appearances who average 35.5 appearances and score *highest*
+  on the load measure. Managers do not rest load-bearing players.
+
+- **Fix 2, minimum detectable effect.** Do this for every null, not just this one. The absence
+  test rules out abs(rho) > 0.110 and the substitution test abs(rho) > 0.055 at 80% power --
+  under 0.3% of variance. "We can rule out more than x" is falsifiable; "we found nothing" is
+  not.
+
+- **Fix 3, phase-split networks: failed in the opposite direction to the hypothesis.** Purity
+  *rose* from 0.540 to 0.653 at k=4. Splitting by pitch third is itself spatial, so it encodes
+  location more finely rather than escaping it. Reliability improved a lot (0.368 -> 0.604), so
+  it is a better description of where players act -- just not a way out of position.
+
+- **Fix 4, a contrastive encoder trained on player identity, no position label in the loss:
+  purity 0.868 against the supervised encoder's 0.872.** This overturned the diagnosis. The
+  supervision was never the cause.
+
+**The frontier is the finding.** Across 25 (representation, k) points,
+Spearman(reliability, coarse purity) = **+0.749, p = 1.7e-05**. What is reproducibly true about a
+player, in passing-network terms, is their position; a vocabulary can reproduce across matches
+or be something other than position, but not both. The earlier reading that unsupervised
+clustering "escaped" position at 0.54 purity was wrong in an instructive way -- it escaped by
+being unreliable (0.368), so low purity was bought with noise rather than insight.
+
+This is the third and sharpest time this project has reached the same place. **The limit is the
+relation, not the model.** A graph whose only edge is "passed to" describes ball circulation,
+and ball circulation is where people stand. Escaping it needs a different relation -- off-ball
+movement, defensive positioning -- which is what tracking provides and event data does not.
+See the tracking note in the corpus strategy section.
 
 ## Known gaps in the graph representation
 

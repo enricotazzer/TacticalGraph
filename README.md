@@ -6,7 +6,12 @@ Football tactical analysis on event data, combining graph neural networks, seque
 reinforcement learning. Every module is benchmarked against an explicit baseline and validated
 quantitatively, and everything is sized to train inside Kaggle's free tier.
 
-**Status: all six modules complete, on three corpora.** Data ingestion, passing network construction,
+**Status: seven modules complete, on 23 audited competition-seasons.** Module 0 is the league-wide
+baseline every later module compares a team against — 3,220 matches, each competition-season
+audited as complete before use. Module 2 now extends to the **team** level across the four
+complete 2015/16 leagues (1,517 matches, 80 teams), where two of its three deliverables did not
+survive their own pre-registered tests — see [`docs/MODULE2_TEAM_ROLES.md`](docs/MODULE2_TEAM_ROLES.md).
+Then: data ingestion, passing network construction,
 the classical centrality baseline, GNN functional-role embeddings, in-match result prediction
 (baseline ladder vs GNN+Transformer), recurring tactical pattern discovery, and pass completion
 from 360 freeze frames. Module 5 needed a third corpus — the World Cup 2022, the only one here
@@ -14,13 +19,20 @@ with 360 — and is reported with that cost stated. Module 6 is the Streamlit ap
 decision inspector that renders a single pass from the freeze frame that produced it. See
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-## Three corpora, and why
+## The corpora, and why there are so few usable ones
+
+StatsBomb open data publishes **80 competition-seasons**. `scripts/audit_coverage.py` finds that
+only **22 are complete** (plus one curtailed): most league releases are non-random slices —
+1. Bundesliga 2023/24 is 34 matches of 306, and all fifteen Champions League seasons are a single
+final. Module 0 uses the 23 usable ones, **3,220 matches**; the modelling modules use the three
+below. Full inventory in [`docs/MODULE0_LEAGUE_BASELINE.md`](docs/MODULE0_LEAGUE_BASELINE.md).
 
 | Corpus | Matches | Provider(s) | Split | Role |
 |---|---|---|---|---|
 | **`premier_league`** | 380 | StatsBomb | matchweek 1-26 / 27-33 / 34-38 | **Primary.** One complete season, one provider — no confound. |
 | `serie_a` | 760 | StatsBomb 2015/16 + Wyscout 2017/18 | cross_season / within_season | Cross-**provider** generalisation study. |
 | `world_cup_2022` | 64 | StatsBomb, with 360 freeze frames | tournament_stage / group_stage | **Module 5 only.** The only corpus here with freeze frames; 64 matches is too few for Module 3, whose unit is a match. |
+| *+20 more* | 2,396 | StatsBomb | — | **Module 0 only.** Every other complete competition-season: four men's leagues, eight women's leagues, ten tournaments. |
 
 The project began on Serie A because that is what the brief asked for, and hit a hard limit:
 StatsBomb open data contains exactly one usable Serie A season, so a second season had to come
@@ -44,11 +56,14 @@ tracking exists at league-season scale, and 360 freeze-frames are anonymous and 
 [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md), along with the one dataset worth revisiting
 (PFF FC's World Cup 2022 release: 64 matches, 30 fps, identified players).
 
-Two of the four headline findings are negative, and they are reported as prominently as the
+Three of the five headline findings are negative, and they are reported as prominently as the
 positive ones:
 
 | Module | Finding |
 |---|---|
+| 0 | **There is exactly one complete men's league season in the entire open corpus.** Four leagues share 2015/16; every other men's league release is a sample. So the season-over-season trends the brief asked for are not computable for men's football, and the only genuine season panel is the women's game — where the annotation-drift gate then rejects **all 11 metrics**. What survives is a four-league comparison on the three metrics that pass the gate: Serie A took the most shots from furthest out, La Liga fewer from closest. |
+| 2 (frontier) | **Four repairs were attempted in a declared order and all four failed — which located the real limit.** Every representation tried sits on one trade-off: `topology+direction` (reliability 0.349 / position-purity 0.518), raw features (0.368 / 0.540), phase-split (0.601 / 0.652), supervised (0.804 / 0.872), contrastive on player identity with **no position label in the loss at all** (0.815 / **0.868**). Across 25 (representation, k) points, **Spearman(reliability, purity) = +0.749, p = 1.7×10⁻⁵**. *In passing-network terms, what is reproducibly true about a player is their position* — a vocabulary can reproduce across matches or be something other than position, not both. The limit is the relation, not the model: a graph whose only edge is "passed to" describes ball circulation, and ball circulation is where people stand. |
+| 2 (team) | **Two of three deliverables failed their own tests, and the tests were the point.** The learned role vocabulary is **87% the four-class label it was supervised on** at every k from 4 to 16, and carries no more information about nominal position (AMI 0.469) than that label does by itself (0.483) — clustering the same features unsupervised gives 0.54 purity, so the cause is the supervision. And **nothing predicts how differently a team plays without a player**: three scores declared together, including a mandatory volume baseline, give abs(ρ) ≤ 0.015 (p ≥ 0.69) on a held-out half of 679 team-player pairs. What survives is a stable representation (half-season cosine lift **0.823** over 1,627 players) and a described-not-diagnosed squad fingerprint for 80 teams. |
 | 2 | The GNN embedding beats classical centrality **~10×** on role alignment. Passing *volume* adds only **+1.00 pp** (Premier League) to +1.07 pp (Serie A control) over pitch position — but adding pass **direction** takes that to **+2.65 pp / +2.53 pp**, the first non-trivial contribution from graph structure in this project. Volume is a positional proxy; direction is not. |
 | 3 | The graph model starts *as* a frozen B1 and learns a correction to it. It is **indistinguishable from B1** on the primary corpus (Δ +0.0076, **0/10 significant** at ten seeds) and on the within-season control, but significantly worse on the confounded split. An earlier claim that it was *the best model outright* is **withdrawn**: it rested on three seeds that understated the seed spread tenfold and came from code that no longer reproduces. Four earlier conclusions have now been withdrawn here — batch size was 1, capacity looked unsupportable because of it, **7 of 10 node features leaked the future**, and the seed count was too small to say what it said. |
 | 4 | Clustering finds possession patterns reaching a **57.3% shot rate against a 12.37% base** (4.6× above; 81.3% on the within-season control) — and the interpretable baseline beats the learned encoder at every k. |
@@ -92,6 +107,146 @@ To rebuild the bundle after changing the pipeline:
 python scripts/export_demo_bundle.py     # writes demo_data/ (~7.7 MB)
 pytest tests/test_demo_bundle.py         # manifest integrity + checkpoint round-trip
 ```
+
+---
+
+## Module numbering — the brief and this repository
+
+The commissioning brief numbers tactical patterns as Module 3 and result prediction as Module 4;
+this repository has them the other way round, from before the brief was rewritten. The mapping is
+recorded here rather than acted on: renaming ~48 report files, app pages and tests that the
+shipped demo bundle keys on would be a large diff with no measurement in it.
+
+| Brief | This repo | Where |
+|---|---|---|
+| M0 league-wide analysis | Module 0 | [`docs/MODULE0_LEAGUE_BASELINE.md`](docs/MODULE0_LEAGUE_BASELINE.md) |
+| M1 data pipeline | Module 1 | Harmonisation section below |
+| M2 team tactical roles | Module 2 | [`docs/MODULE2_TEAM_ROLES.md`](docs/MODULE2_TEAM_ROLES.md) |
+| M3 tactical pattern mining | **Module 4** | `train_patterns.py`, app page 4 |
+| M4 result prediction | **Module 3** | `train_outcome.py`, app page 3 |
+| M5 RL / pass choice | Module 5 | `train_pass_policy.py`, app page 5 |
+| M6 manager dashboard | Module 6 | `app/`, decision inspector |
+
+---
+
+## Module 2 (team level) — the fingerprint, and the claim that did not survive
+
+Built on the four complete 2015/16 leagues — **1,517 matches, 3,034 team-matches, 80 teams**, one
+season and one provider, the only unconfounded panel Module 0 found. Full argument:
+[`docs/MODULE2_TEAM_ROLES.md`](docs/MODULE2_TEAM_ROLES.md).
+
+**The load-bearing claim is the one the brief cares most about, and it fails a well-powered
+test.** Players miss matches, so "this player is structurally load-bearing" is checkable: 1,372
+(team, player) pairs have ≥10 appearances *and* ≥5 absences. Three scores were declared together
+before any was scored — because the graph score failed this project's own volume bar on first
+measurement, at ρ = **+0.805** against `touches`:
+
+| arm | confirmation-half ρ | p |
+|---|---|---|
+| `touches` (mandatory volume baseline) | +0.0031 | 0.935 |
+| `disruption` (network efficiency lost on node removal) | −0.0022 | 0.953 |
+| `disruption_excess` (volume fitted out) | −0.0019 | 0.961 |
+
+**Nothing predicts how differently a team plays without a player**, including the simple
+baseline, at n = 679 on a half fixed by `team_id` parity before the answer was visible. Nominal
+role does not predict it either (Kruskal-Wallis p = 0.49 and 0.70).
+
+**The instrument failed its own check first, and fixing it withdrew a result.** The
+pre-registered permutation null drew absences at random within venue; its negative control —
+low-load frequent absentees, who must sit at zero — came out at **+0.21 to +0.29 (p = 0.001 to
+0.011)**. Real absences are *spells*: mean run **3.88 matches**, **8.51 for goalkeepers**. Under
+that broken null the effect ordered beautifully by role (GK 0.503 > FWD 0.415 > DEF 0.318 > MID
+0.225) — an obvious, publishable-looking finding that is entirely an artefact of goalkeepers
+having the longest absence spells. A block-preserving null fixes the control (+0.035, p = 0.67)
+and the ordering vanishes. Both nulls stay in the report.
+
+**The role vocabulary is the label it was supervised on.** Coarse purity is **0.87 at every k
+from 4 to 16** — extra clusters subdivide within GK/DEF/MID/FWD rather than escaping it — and
+AMI against the 24-class position (0.469) never beats what the four-class label scores alone
+(0.483). Clustering the *same 18 features* with no supervision anywhere gives 0.54 purity, so the
+cause is the training signal, not the data. A self-supervised encoder is the named next
+experiment.
+
+**What holds:** the representation is stable (half-season matched cosine **0.9077** against
+**0.0845** shuffled, lift **0.823**, n = 1,627), and the fingerprint describes 80 squads
+comparably — role mix against the population with by-match intervals, and squad concentration.
+It is reported as description, not diagnosis: reading a concentration figure as fragility would
+re-assert exactly what the test refused.
+
+**Capacity, measured rather than assumed** — the compute constraint asked for this trade-off to
+be stated:
+
+| capacity | parameters | val | test |
+|---|---|---|---|
+| small | 2,292 | **0.8889** | 0.8803 |
+| medium | 6,628 | 0.8885 | 0.8801 |
+| large | 75,652 | 0.8877 | **0.8807** |
+| xlarge | 282,372 | 0.8873 | 0.8773 |
+
+**A 123× parameter increase moves test accuracy by −0.0030**, a spread smaller than this module's
+own seed spread, and validation prefers the *smallest* model. These graphs have ~12 nodes; there
+is no capacity for a bigger model to use. The GPU budget should go on seeds and configurations
+instead, where Module 3 measured a validation-winner/test anti-correlation of ρ = −0.359.
+
+**Not delivered, and stated rather than omitted:** how a player's role changes *across teams*
+(within one season nobody transfers; the only route confounds the team change with a provider
+change), and "which opponent roles to disrupt" (it needs the load-bearing ranking, which failed).
+
+---
+
+## Module 0 — the league-wide baseline
+
+The population later modules compare a team against, built from **3,220 matches / 6,440
+team-matches across 23 competition-seasons**. Full writeup:
+[`docs/MODULE0_LEAGUE_BASELINE.md`](docs/MODULE0_LEAGUE_BASELINE.md).
+
+**The corpus audit is the finding.** Of StatsBomb's 80 competition-seasons, 22 are complete, 1 is
+curtailed and **57 are samples** — and the samples are not small seasons, they are slices. The
+consequence decides the module: **exactly one complete men's league season exists** (2015/16,
+shared by four leagues). The brief's trend questions — pressing over time, xG-per-zone evolution,
+set-piece contribution over seasons — are **not computable for men's league football**, and
+building them from 30-match samples would chart StatsBomb's release schedule under football's name.
+
+**Every comparison passes an annotation-drift gate first.** A per-match action rate that moves
+between competitions has two possible causes — football or the annotation — and this repo has been
+bitten by the second before (StatsBomb logs 29.6 `bad_touch` per match to Wyscout's 0.1). The gate
+reuses the same 1.33 band, runs per axis, and cannot separate the causes; it bounds the claim
+instead.
+
+**Cross-league, 2015/16 (1,517 matches).** 5 of 21 action types fail the gate even within one
+season and one provider — `interception` worst at **1.79×**. **3 of 11 metrics survive**, all built
+on `shot`, the most stably annotated type in the corpus:
+
+| Metric | Ligue 1 | La Liga | Premier League | Serie A |
+|---|---|---|---|---|
+| shots per team-match | **11.69** | 12.06 | 13.04 | **13.16** |
+| mean shot distance (m) | 17.35 | **16.74** | **16.66** | 17.81 |
+| share from inside the box | 0.608 | **0.634** | 0.618 | **0.567** |
+
+> Serie A took the **most** shots and took them from **furthest out** and **least often from inside
+> the box**. La Liga took **fewer** but from **closest** and **most often inside the box**.
+
+Separable on all three, by 95% intervals resampled **by match**. The Premier League and Serie A are
+indistinguishable on shot volume, so this is two tiers rather than a ranking of four. **PPDA is not
+reported as a league comparison**: `interception` is a third of its denominator and the worst
+drifter on this axis.
+
+**The women's panel fails its gate completely.** The FA WSL's four seasons are the only genuine
+season panel in public football event data — and **0 of 11 metrics are comparable** across them.
+Seven action types drift, `interception` stepping **1.54× between adjacent seasons** (22.0 → 34.0).
+Materiality shows the damage is uneven — `set_piece_shot_share` is 69.9% compromised, `ppda` 30.9%,
+the shot and pass metrics only 1–4% — and a materiality threshold would rescue the latter. That
+rule is **not** adopted now, having seen which metrics it would save; it is recorded as a candidate
+to pre-register before a future run.
+
+> The only longitudinal league dataset in public football event data cannot support a single trend
+> claim under this project's own comparability standard.
+
+**Comparisons the corpus cannot support**, stated because each would produce a plausible number:
+men versus women (the men's corpora are all 2015/16, the women's 2018–2024, so gender is confounded
+with era — and the WSL's own box-share moves 0.606 → 0.734 across its four seasons, a larger gap
+than the gender one); league versus tournament, for the same reason; and anything over time in
+men's league football.
 
 ---
 

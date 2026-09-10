@@ -1,0 +1,6147 @@
+{
+  "corpora_measured": [
+    "african_cup_of_nations_2023",
+    "copa_america_2024",
+    "fa_womens_super_league_2018_2019",
+    "fa_womens_super_league_2019_2020",
+    "fa_womens_super_league_2020_2021",
+    "fa_womens_super_league_2023_2024",
+    "fifa_world_cup_2018",
+    "frauen_bundesliga_2023_2024",
+    "indian_super_league_2021_2022",
+    "la_liga_2015_2016",
+    "liga_f_2023_2024",
+    "ligue_1_2015_2016",
+    "nwsl_2023",
+    "premier_league",
+    "serie_a",
+    "serie_a_women_2023_2024",
+    "uefa_euro_2020",
+    "uefa_euro_2024",
+    "uefa_womens_euro_2022",
+    "uefa_womens_euro_2025",
+    "womens_world_cup_2019",
+    "womens_world_cup_2023",
+    "world_cup_2022"
+  ],
+  "n_team_matches": 6440,
+  "n_matches": 3220,
+  "metrics": [
+    "ppda",
+    "passes",
+    "pass_length_mean",
+    "progressive_pass_share",
+    "shots",
+    "shot_distance_mean",
+    "box_shot_share",
+    "set_piece_shot_share",
+    "pass_entropy",
+    "positional_spread_x",
+    "positional_spread_y"
+  ],
+  "uncertainty": {
+    "n_boot": 400,
+    "seed": 0,
+    "resampled_by": "match",
+    "why": "the two rows of a match share an opponent, a referee and a game state; resampling rows would narrow every interval"
+  },
+  "axes": {
+    "cross_league_2015_16": {
+      "members": [
+        "premier_league",
+        "serie_a",
+        "la_liga_2015_2016",
+        "ligue_1_2015_2016"
+      ],
+      "drift_gate": {
+        "members": [
+          "premier_league",
+          "serie_a",
+          "la_liga_2015_2016",
+          "ligue_1_2015_2016"
+        ],
+        "comparable_band": 1.33,
+        "flagged_types": [
+          "corner_short",
+          "freekick_short",
+          "interception",
+          "keeper_claim",
+          "keeper_punch"
+        ],
+        "comparable_types": [
+          "bad_touch",
+          "clearance",
+          "corner_crossed",
+          "cross",
+          "dribble",
+          "foul",
+          "freekick_crossed",
+          "goalkick",
+          "keeper_save",
+          "pass",
+          "shot",
+          "shot_freekick",
+          "shot_penalty",
+          "tackle",
+          "take_on",
+          "throw_in"
+        ],
+        "metric_verdicts": {
+          "ppda": {
+            "flagged_by_component": {
+              "opponent_passes": [
+                "corner_short",
+                "freekick_short"
+              ],
+              "defensive_actions": [
+                "interception"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "passes": {
+            "flagged_by_component": {
+              "passes": [
+                "corner_short",
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "pass_length_mean": {
+            "flagged_by_component": {
+              "passes": [
+                "corner_short",
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "progressive_pass_share": {
+            "flagged_by_component": {
+              "passes": [
+                "corner_short",
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "pass_entropy": {
+            "flagged_by_component": {
+              "passes": [
+                "corner_short",
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "shots": {
+            "flagged_by_component": {},
+            "depends_on_all_types": false,
+            "verdict": "comparable"
+          },
+          "shot_distance_mean": {
+            "flagged_by_component": {},
+            "depends_on_all_types": false,
+            "verdict": "comparable"
+          },
+          "box_shot_share": {
+            "flagged_by_component": {},
+            "depends_on_all_types": false,
+            "verdict": "comparable"
+          },
+          "set_piece_shot_share": {
+            "flagged_by_component": {
+              "chain_origins": [
+                "corner_short",
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "positional_spread_x": {
+            "flagged_by_component": {
+              "all_actions": [
+                "corner_short",
+                "freekick_short",
+                "interception",
+                "keeper_claim",
+                "keeper_punch"
+              ]
+            },
+            "depends_on_all_types": true,
+            "verdict": "flagged"
+          },
+          "positional_spread_y": {
+            "flagged_by_component": {
+              "all_actions": [
+                "corner_short",
+                "freekick_short",
+                "interception",
+                "keeper_claim",
+                "keeper_punch"
+              ]
+            },
+            "depends_on_all_types": true,
+            "verdict": "flagged"
+          }
+        },
+        "metric_materiality": {
+          "ppda": 0.326,
+          "passes": 0.0177,
+          "pass_length_mean": 0.0177,
+          "progressive_pass_share": 0.0177,
+          "pass_entropy": 0.0177,
+          "shots": 0.0,
+          "shot_distance_mean": 0.0,
+          "box_shot_share": 0.0,
+          "set_piece_shot_share": 0.4193,
+          "positional_spread_x": 0.0279,
+          "positional_spread_y": 0.0279
+        },
+        "rates": [
+          {
+            "type_name": "interception",
+            "premier_league": 32.08,
+            "serie_a": 26.34,
+            "la_liga_2015_2016": 47.1,
+            "ligue_1_2015_2016": 29.28,
+            "max_over_min": 1.79,
+            "largest_adjacent_jump": 1.79,
+            "comparable": false
+          },
+          {
+            "type_name": "freekick_short",
+            "premier_league": 10.94,
+            "serie_a": 19.53,
+            "la_liga_2015_2016": 15.24,
+            "ligue_1_2015_2016": 13.61,
+            "max_over_min": 1.78,
+            "largest_adjacent_jump": 1.78,
+            "comparable": false
+          },
+          {
+            "type_name": "corner_short",
+            "premier_league": 2.03,
+            "serie_a": 2.55,
+            "la_liga_2015_2016": 2.29,
+            "ligue_1_2015_2016": 1.45,
+            "max_over_min": 1.76,
+            "largest_adjacent_jump": 1.58,
+            "comparable": false
+          },
+          {
+            "type_name": "keeper_claim",
+            "premier_league": 3.38,
+            "serie_a": 3.92,
+            "la_liga_2015_2016": 4.58,
+            "ligue_1_2015_2016": 4.67,
+            "max_over_min": 1.38,
+            "largest_adjacent_jump": 1.17,
+            "comparable": false
+          },
+          {
+            "type_name": "keeper_punch",
+            "premier_league": 1.42,
+            "serie_a": 1.08,
+            "la_liga_2015_2016": 1.45,
+            "ligue_1_2015_2016": 1.34,
+            "max_over_min": 1.34,
+            "largest_adjacent_jump": 1.34,
+            "comparable": false
+          },
+          {
+            "type_name": "shot_penalty",
+            "premier_league": 0.24,
+            "serie_a": 0.32,
+            "la_liga_2015_2016": 0.26,
+            "ligue_1_2015_2016": 0.24,
+            "max_over_min": 1.33,
+            "largest_adjacent_jump": 1.33,
+            "comparable": true
+          },
+          {
+            "type_name": "foul",
+            "premier_league": 25.03,
+            "serie_a": 33.32,
+            "la_liga_2015_2016": 31.94,
+            "ligue_1_2015_2016": 29.73,
+            "max_over_min": 1.33,
+            "largest_adjacent_jump": 1.33,
+            "comparable": true
+          },
+          {
+            "type_name": "clearance",
+            "premier_league": 56.96,
+            "serie_a": 46.78,
+            "la_liga_2015_2016": 42.68,
+            "ligue_1_2015_2016": 46.07,
+            "max_over_min": 1.33,
+            "largest_adjacent_jump": 1.22,
+            "comparable": true
+          },
+          {
+            "type_name": "take_on",
+            "premier_league": 36.11,
+            "serie_a": 30.78,
+            "la_liga_2015_2016": 38.29,
+            "ligue_1_2015_2016": 32.77,
+            "max_over_min": 1.24,
+            "largest_adjacent_jump": 1.24,
+            "comparable": true
+          },
+          {
+            "type_name": "shot_freekick",
+            "premier_league": 1.06,
+            "serie_a": 1.26,
+            "la_liga_2015_2016": 1.08,
+            "ligue_1_2015_2016": 1.22,
+            "max_over_min": 1.19,
+            "largest_adjacent_jump": 1.19,
+            "comparable": true
+          },
+          {
+            "type_name": "freekick_crossed",
+            "premier_league": 12.83,
+            "serie_a": 13.34,
+            "la_liga_2015_2016": 14.99,
+            "ligue_1_2015_2016": 15.32,
+            "max_over_min": 1.19,
+            "largest_adjacent_jump": 1.12,
+            "comparable": true
+          },
+          {
+            "type_name": "bad_touch",
+            "premier_league": 28.48,
+            "serie_a": 29.55,
+            "la_liga_2015_2016": 27.5,
+            "ligue_1_2015_2016": 32.44,
+            "max_over_min": 1.18,
+            "largest_adjacent_jump": 1.18,
+            "comparable": true
+          },
+          {
+            "type_name": "tackle",
+            "premier_league": 40.64,
+            "serie_a": 36.72,
+            "la_liga_2015_2016": 39.61,
+            "ligue_1_2015_2016": 41.77,
+            "max_over_min": 1.14,
+            "largest_adjacent_jump": 1.11,
+            "comparable": true
+          },
+          {
+            "type_name": "corner_crossed",
+            "premier_league": 8.57,
+            "serie_a": 7.53,
+            "la_liga_2015_2016": 7.62,
+            "ligue_1_2015_2016": 7.79,
+            "max_over_min": 1.14,
+            "largest_adjacent_jump": 1.14,
+            "comparable": true
+          },
+          {
+            "type_name": "shot",
+            "premier_league": 24.78,
+            "serie_a": 24.73,
+            "la_liga_2015_2016": 22.79,
+            "ligue_1_2015_2016": 21.92,
+            "max_over_min": 1.13,
+            "largest_adjacent_jump": 1.08,
+            "comparable": true
+          },
+          {
+            "type_name": "throw_in",
+            "premier_league": 45.68,
+            "serie_a": 43.38,
+            "la_liga_2015_2016": 45.76,
+            "ligue_1_2015_2016": 47.77,
+            "max_over_min": 1.1,
+            "largest_adjacent_jump": 1.05,
+            "comparable": true
+          },
+          {
+            "type_name": "goalkick",
+            "premier_league": 16.25,
+            "serie_a": 17.06,
+            "la_liga_2015_2016": 15.72,
+            "ligue_1_2015_2016": 15.68,
+            "max_over_min": 1.09,
+            "largest_adjacent_jump": 1.09,
+            "comparable": true
+          },
+          {
+            "type_name": "cross",
+            "premier_league": 22.78,
+            "serie_a": 23.02,
+            "la_liga_2015_2016": 22.83,
+            "ligue_1_2015_2016": 21.95,
+            "max_over_min": 1.05,
+            "largest_adjacent_jump": 1.04,
+            "comparable": true
+          },
+          {
+            "type_name": "pass",
+            "premier_league": 844.86,
+            "serie_a": 847.65,
+            "la_liga_2015_2016": 828.89,
+            "ligue_1_2015_2016": 860.73,
+            "max_over_min": 1.04,
+            "largest_adjacent_jump": 1.04,
+            "comparable": true
+          },
+          {
+            "type_name": "dribble",
+            "premier_league": 775.98,
+            "serie_a": 790.02,
+            "la_liga_2015_2016": 776.52,
+            "ligue_1_2015_2016": 800.6,
+            "max_over_min": 1.03,
+            "largest_adjacent_jump": 1.03,
+            "comparable": true
+          },
+          {
+            "type_name": "keeper_save",
+            "premier_league": 5.77,
+            "serie_a": 5.72,
+            "la_liga_2015_2016": 5.78,
+            "ligue_1_2015_2016": 5.66,
+            "max_over_min": 1.02,
+            "largest_adjacent_jump": 1.02,
+            "comparable": true
+          }
+        ]
+      },
+      "missing": [],
+      "n_pairwise_comparisons": 66,
+      "n_separable": 36,
+      "pairwise": [
+        {
+          "metric": "ppda",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "ppda",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "ppda",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "ppda",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "ppda",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "passes",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "passes",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shots",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shots",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shots",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shots",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "premier_league",
+          "b": "serie_a",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "premier_league",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "premier_league",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "serie_a",
+          "b": "la_liga_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "serie_a",
+          "b": "ligue_1_2015_2016",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "la_liga_2015_2016",
+          "b": "ligue_1_2015_2016",
+          "separable": false
+        }
+      ],
+      "summary": [
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 12.1637840918,
+          "ci_low": 11.8179951225,
+          "ci_high": 12.5120005322,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 469.1802631579,
+          "ci_low": 464.1202631579,
+          "ci_high": 474.2260526316,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 18.6405640094,
+          "ci_low": 18.5398381556,
+          "ci_high": 18.747452724,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.3397975204,
+          "ci_low": 0.3360459562,
+          "ci_high": 0.3435327199,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 12.0631578947,
+          "ci_low": 11.7880592105,
+          "ci_high": 12.3477302632,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 16.7420133616,
+          "ci_low": 16.5660360193,
+          "ci_high": 16.9142258175,
+          "n_team_matches": 759
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.6337642898,
+          "ci_low": 0.6226103996,
+          "ci_high": 0.6450211599,
+          "n_team_matches": 759
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3946899674,
+          "ci_low": 0.382145972,
+          "ci_high": 0.406777472,
+          "n_team_matches": 759
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9417222789,
+          "ci_low": 0.941085715,
+          "ci_high": 0.942478265,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.559081904,
+          "ci_low": 17.4531878261,
+          "ci_high": 17.6702273685,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "la_liga_2015_2016",
+          "competition": "La Liga 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.3714320443,
+          "ci_low": 14.2639862462,
+          "ci_high": 14.4796496105,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 15.4642363819,
+          "ci_low": 15.0123675983,
+          "ci_high": 15.8549938781,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 484.4946949602,
+          "ci_low": 478.5955901857,
+          "ci_high": 489.3466180371,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 18.327110896,
+          "ci_low": 18.2284481898,
+          "ci_high": 18.4396293607,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.3379992085,
+          "ci_low": 0.3344446422,
+          "ci_high": 0.3418850378,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 11.6896551724,
+          "ci_low": 11.4243037135,
+          "ci_high": 11.9735411141,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 17.3461413898,
+          "ci_low": 17.1568794227,
+          "ci_high": 17.5479404411,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.607921147,
+          "ci_low": 0.597766214,
+          "ci_high": 0.6181167746,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3899931143,
+          "ci_low": 0.3781850592,
+          "ci_high": 0.4025123664,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9404445991,
+          "ci_low": 0.9398321659,
+          "ci_high": 0.9410766172,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.3453349383,
+          "ci_low": 17.2553335739,
+          "ci_high": 17.4535664533,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "ligue_1_2015_2016",
+          "competition": "Ligue 1 2015/2016",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.3318422789,
+          "ci_low": 14.2410187332,
+          "ci_high": 14.4128780491,
+          "n_team_matches": 754
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 15.4604369639,
+          "ci_low": 15.0056107945,
+          "ci_high": 15.968869395,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 475.5565789474,
+          "ci_low": 471.0510526316,
+          "ci_high": 480.1826973684,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 18.7669936408,
+          "ci_low": 18.6560302461,
+          "ci_high": 18.8767163927,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.3334157588,
+          "ci_low": 0.3304113524,
+          "ci_high": 0.3371261713,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 13.0368421053,
+          "ci_low": 12.7446381579,
+          "ci_high": 13.3213815789,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 16.6642334432,
+          "ci_low": 16.5024257358,
+          "ci_high": 16.8351839223,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.618466678,
+          "ci_low": 0.6078194178,
+          "ci_high": 0.6295930993,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3774527439,
+          "ci_low": 0.3666283074,
+          "ci_high": 0.3901174372,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9412766187,
+          "ci_low": 0.9405298084,
+          "ci_high": 0.9419287627,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.7085527206,
+          "ci_low": 17.6074045113,
+          "ci_high": 17.8023638542,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "premier_league",
+          "competition": "Premier League 2015/16",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.0928634827,
+          "ci_low": 13.9911373684,
+          "ci_high": 14.1905303701,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 14.4703007425,
+          "ci_low": 14.0415674386,
+          "ci_high": 14.8831194466,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 480.3605263158,
+          "ci_low": 474.9233223684,
+          "ci_high": 485.5342763158,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 18.2307230432,
+          "ci_low": 18.1467696258,
+          "ci_high": 18.3190965549,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.3334755522,
+          "ci_low": 0.3299241188,
+          "ci_high": 0.337230767,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 13.1552631579,
+          "ci_low": 12.8854934211,
+          "ci_high": 13.4500328947,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 17.8056282454,
+          "ci_low": 17.6060260352,
+          "ci_high": 18.0140971787,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.5672699707,
+          "ci_low": 0.5566856006,
+          "ci_high": 0.57960648,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.4024818394,
+          "ci_low": 0.3909790837,
+          "ci_high": 0.4126622997,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9356749582,
+          "ci_low": 0.934797739,
+          "ci_high": 0.9365883826,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.6438566721,
+          "ci_low": 17.5209368053,
+          "ci_high": 17.7666616446,
+          "n_team_matches": 760
+        },
+        {
+          "corpus": "serie_a",
+          "competition": "Serie A 2015/16 + 2017/18",
+          "season": "2015-2016",
+          "gender": "male",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.6121785499,
+          "ci_low": 14.506108777,
+          "ci_high": 14.7106127054,
+          "n_team_matches": 760
+        }
+      ]
+    },
+    "womens_league_trend": {
+      "members": [
+        "fa_womens_super_league_2018_2019",
+        "fa_womens_super_league_2019_2020",
+        "fa_womens_super_league_2020_2021",
+        "fa_womens_super_league_2023_2024"
+      ],
+      "drift_gate": {
+        "members": [
+          "fa_womens_super_league_2018_2019",
+          "fa_womens_super_league_2019_2020",
+          "fa_womens_super_league_2020_2021",
+          "fa_womens_super_league_2023_2024"
+        ],
+        "comparable_band": 1.33,
+        "flagged_types": [
+          "freekick_crossed",
+          "freekick_short",
+          "interception",
+          "keeper_claim",
+          "keeper_punch",
+          "shot_freekick",
+          "shot_penalty"
+        ],
+        "comparable_types": [
+          "bad_touch",
+          "clearance",
+          "corner_crossed",
+          "corner_short",
+          "cross",
+          "dribble",
+          "foul",
+          "goalkick",
+          "keeper_save",
+          "pass",
+          "shot",
+          "tackle",
+          "take_on",
+          "throw_in"
+        ],
+        "metric_verdicts": {
+          "ppda": {
+            "flagged_by_component": {
+              "opponent_passes": [
+                "freekick_short"
+              ],
+              "defensive_actions": [
+                "interception"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "passes": {
+            "flagged_by_component": {
+              "passes": [
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "pass_length_mean": {
+            "flagged_by_component": {
+              "passes": [
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "progressive_pass_share": {
+            "flagged_by_component": {
+              "passes": [
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "pass_entropy": {
+            "flagged_by_component": {
+              "passes": [
+                "freekick_short"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "shots": {
+            "flagged_by_component": {
+              "shots": [
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "shot_distance_mean": {
+            "flagged_by_component": {
+              "shots": [
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "box_shot_share": {
+            "flagged_by_component": {
+              "shots": [
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "set_piece_shot_share": {
+            "flagged_by_component": {
+              "shots": [
+                "shot_freekick",
+                "shot_penalty"
+              ],
+              "chain_origins": [
+                "freekick_crossed",
+                "freekick_short",
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": false,
+            "verdict": "flagged"
+          },
+          "positional_spread_x": {
+            "flagged_by_component": {
+              "all_actions": [
+                "freekick_crossed",
+                "freekick_short",
+                "interception",
+                "keeper_claim",
+                "keeper_punch",
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": true,
+            "verdict": "flagged"
+          },
+          "positional_spread_y": {
+            "flagged_by_component": {
+              "all_actions": [
+                "freekick_crossed",
+                "freekick_short",
+                "interception",
+                "keeper_claim",
+                "keeper_punch",
+                "shot_freekick",
+                "shot_penalty"
+              ]
+            },
+            "depends_on_all_types": true,
+            "verdict": "flagged"
+          }
+        },
+        "metric_materiality": {
+          "ppda": 0.3095,
+          "passes": 0.011,
+          "pass_length_mean": 0.011,
+          "progressive_pass_share": 0.011,
+          "pass_entropy": 0.011,
+          "shots": 0.0369,
+          "shot_distance_mean": 0.0369,
+          "box_shot_share": 0.0369,
+          "set_piece_shot_share": 0.6987,
+          "positional_spread_x": 0.0274,
+          "positional_spread_y": 0.0274
+        },
+        "rates": [
+          {
+            "type_name": "shot_freekick",
+            "fa_womens_super_league_2018_2019": 0.9,
+            "fa_womens_super_league_2019_2020": 0.8,
+            "fa_womens_super_league_2020_2021": 0.72,
+            "fa_womens_super_league_2023_2024": 0.48,
+            "max_over_min": 1.85,
+            "largest_adjacent_jump": 1.48,
+            "comparable": false
+          },
+          {
+            "type_name": "shot_penalty",
+            "fa_womens_super_league_2018_2019": 0.22,
+            "fa_womens_super_league_2019_2020": 0.25,
+            "fa_womens_super_league_2020_2021": 0.27,
+            "fa_womens_super_league_2023_2024": 0.17,
+            "max_over_min": 1.58,
+            "largest_adjacent_jump": 1.58,
+            "comparable": false
+          },
+          {
+            "type_name": "interception",
+            "fa_womens_super_league_2018_2019": 24.09,
+            "fa_womens_super_league_2019_2020": 22.02,
+            "fa_womens_super_league_2020_2021": 34.02,
+            "fa_womens_super_league_2023_2024": 28.88,
+            "max_over_min": 1.54,
+            "largest_adjacent_jump": 1.54,
+            "comparable": false
+          },
+          {
+            "type_name": "freekick_crossed",
+            "fa_womens_super_league_2018_2019": 12.12,
+            "fa_womens_super_league_2019_2020": 11.09,
+            "fa_womens_super_league_2020_2021": 10.71,
+            "fa_womens_super_league_2023_2024": 8.52,
+            "max_over_min": 1.42,
+            "largest_adjacent_jump": 1.26,
+            "comparable": false
+          },
+          {
+            "type_name": "keeper_punch",
+            "fa_womens_super_league_2018_2019": 0.91,
+            "fa_womens_super_league_2019_2020": 1.29,
+            "fa_womens_super_league_2020_2021": 1.27,
+            "fa_womens_super_league_2023_2024": 1.11,
+            "max_over_min": 1.42,
+            "largest_adjacent_jump": 1.42,
+            "comparable": false
+          },
+          {
+            "type_name": "freekick_short",
+            "fa_womens_super_league_2018_2019": 8.73,
+            "fa_womens_super_league_2019_2020": 10.45,
+            "fa_womens_super_league_2020_2021": 9.63,
+            "fa_womens_super_league_2023_2024": 11.89,
+            "max_over_min": 1.36,
+            "largest_adjacent_jump": 1.23,
+            "comparable": false
+          },
+          {
+            "type_name": "keeper_claim",
+            "fa_womens_super_league_2018_2019": 3.7,
+            "fa_womens_super_league_2019_2020": 3.49,
+            "fa_womens_super_league_2020_2021": 3.85,
+            "fa_womens_super_league_2023_2024": 4.72,
+            "max_over_min": 1.35,
+            "largest_adjacent_jump": 1.22,
+            "comparable": false
+          },
+          {
+            "type_name": "throw_in",
+            "fa_womens_super_league_2018_2019": 60.28,
+            "fa_womens_super_league_2019_2020": 58.17,
+            "fa_womens_super_league_2020_2021": 55.73,
+            "fa_womens_super_league_2023_2024": 47.33,
+            "max_over_min": 1.27,
+            "largest_adjacent_jump": 1.18,
+            "comparable": true
+          },
+          {
+            "type_name": "corner_short",
+            "fa_womens_super_league_2018_2019": 2.05,
+            "fa_womens_super_league_2019_2020": 2.55,
+            "fa_womens_super_league_2020_2021": 2.02,
+            "fa_womens_super_league_2023_2024": 2.09,
+            "max_over_min": 1.27,
+            "largest_adjacent_jump": 1.27,
+            "comparable": true
+          },
+          {
+            "type_name": "keeper_save",
+            "fa_womens_super_league_2018_2019": 6.9,
+            "fa_womens_super_league_2019_2020": 6.06,
+            "fa_womens_super_league_2020_2021": 5.53,
+            "fa_womens_super_league_2023_2024": 6.7,
+            "max_over_min": 1.25,
+            "largest_adjacent_jump": 1.21,
+            "comparable": true
+          },
+          {
+            "type_name": "goalkick",
+            "fa_womens_super_league_2018_2019": 17.51,
+            "fa_womens_super_league_2019_2020": 18.06,
+            "fa_womens_super_league_2020_2021": 17.31,
+            "fa_womens_super_league_2023_2024": 14.6,
+            "max_over_min": 1.24,
+            "largest_adjacent_jump": 1.19,
+            "comparable": true
+          },
+          {
+            "type_name": "clearance",
+            "fa_womens_super_league_2018_2019": 49.72,
+            "fa_womens_super_league_2019_2020": 56.68,
+            "fa_womens_super_league_2020_2021": 52.83,
+            "fa_womens_super_league_2023_2024": 45.76,
+            "max_over_min": 1.24,
+            "largest_adjacent_jump": 1.15,
+            "comparable": true
+          },
+          {
+            "type_name": "take_on",
+            "fa_womens_super_league_2018_2019": 35.81,
+            "fa_womens_super_league_2019_2020": 36.69,
+            "fa_womens_super_league_2020_2021": 36.22,
+            "fa_womens_super_league_2023_2024": 30.95,
+            "max_over_min": 1.19,
+            "largest_adjacent_jump": 1.17,
+            "comparable": true
+          },
+          {
+            "type_name": "pass",
+            "fa_womens_super_league_2018_2019": 778.37,
+            "fa_womens_super_league_2019_2020": 772.22,
+            "fa_womens_super_league_2020_2021": 798.8,
+            "fa_womens_super_league_2023_2024": 895.47,
+            "max_over_min": 1.16,
+            "largest_adjacent_jump": 1.12,
+            "comparable": true
+          },
+          {
+            "type_name": "dribble",
+            "fa_womens_super_league_2018_2019": 779.17,
+            "fa_womens_super_league_2019_2020": 768.1,
+            "fa_womens_super_league_2020_2021": 758.6,
+            "fa_womens_super_league_2023_2024": 863.27,
+            "max_over_min": 1.14,
+            "largest_adjacent_jump": 1.14,
+            "comparable": true
+          },
+          {
+            "type_name": "cross",
+            "fa_womens_super_league_2018_2019": 19.0,
+            "fa_womens_super_league_2019_2020": 20.09,
+            "fa_womens_super_league_2020_2021": 20.29,
+            "fa_womens_super_league_2023_2024": 21.12,
+            "max_over_min": 1.11,
+            "largest_adjacent_jump": 1.06,
+            "comparable": true
+          },
+          {
+            "type_name": "corner_crossed",
+            "fa_womens_super_league_2018_2019": 6.9,
+            "fa_womens_super_league_2019_2020": 6.91,
+            "fa_womens_super_league_2020_2021": 7.31,
+            "fa_womens_super_league_2023_2024": 7.67,
+            "max_over_min": 1.11,
+            "largest_adjacent_jump": 1.06,
+            "comparable": true
+          },
+          {
+            "type_name": "shot",
+            "fa_womens_super_league_2018_2019": 25.2,
+            "fa_womens_super_league_2019_2020": 24.49,
+            "fa_womens_super_league_2020_2021": 23.8,
+            "fa_womens_super_league_2023_2024": 26.08,
+            "max_over_min": 1.1,
+            "largest_adjacent_jump": 1.1,
+            "comparable": true
+          },
+          {
+            "type_name": "foul",
+            "fa_womens_super_league_2018_2019": 19.65,
+            "fa_womens_super_league_2019_2020": 20.99,
+            "fa_womens_super_league_2020_2021": 20.0,
+            "fa_womens_super_league_2023_2024": 19.43,
+            "max_over_min": 1.08,
+            "largest_adjacent_jump": 1.07,
+            "comparable": true
+          },
+          {
+            "type_name": "tackle",
+            "fa_womens_super_league_2018_2019": 39.82,
+            "fa_womens_super_league_2019_2020": 41.52,
+            "fa_womens_super_league_2020_2021": 41.08,
+            "fa_womens_super_league_2023_2024": 40.75,
+            "max_over_min": 1.04,
+            "largest_adjacent_jump": 1.04,
+            "comparable": true
+          },
+          {
+            "type_name": "bad_touch",
+            "fa_womens_super_league_2018_2019": 33.67,
+            "fa_womens_super_league_2019_2020": 33.03,
+            "fa_womens_super_league_2020_2021": 32.66,
+            "fa_womens_super_league_2023_2024": 33.61,
+            "max_over_min": 1.03,
+            "largest_adjacent_jump": 1.03,
+            "comparable": true
+          }
+        ]
+      },
+      "missing": [],
+      "n_pairwise_comparisons": 66,
+      "n_separable": 31,
+      "pairwise": [
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "ppda",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "passes",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "pass_length_mean",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "progressive_pass_share",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "shots",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "shot_distance_mean",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "box_shot_share",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "set_piece_shot_share",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "pass_entropy",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_x",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2019_2020",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2018_2019",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": true
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2020_2021",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2019_2020",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        },
+        {
+          "metric": "positional_spread_y",
+          "a": "fa_womens_super_league_2020_2021",
+          "b": "fa_womens_super_league_2023_2024",
+          "separable": false
+        }
+      ],
+      "summary": [
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 17.914392907,
+          "ci_low": 16.6647711913,
+          "ci_high": 19.2453970946,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 446.4205607477,
+          "ci_low": 436.5591121495,
+          "ci_high": 457.5239485981,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 19.0683547508,
+          "ci_low": 18.9050654778,
+          "ci_high": 19.2725655242,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.3845798662,
+          "ci_low": 0.377530262,
+          "ci_high": 0.3918941362,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 13.1588785047,
+          "ci_low": 12.5836448598,
+          "ci_high": 13.799182243,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 17.3928898062,
+          "ci_low": 17.0124028293,
+          "ci_high": 17.7813979593,
+          "n_team_matches": 213
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.6056245731,
+          "ci_low": 0.5786890171,
+          "ci_high": 0.6326563538,
+          "n_team_matches": 213
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3556189095,
+          "ci_low": 0.3326548817,
+          "ci_high": 0.376970928,
+          "n_team_matches": 213
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9417253341,
+          "ci_low": 0.9394812202,
+          "ci_high": 0.9436312095,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 18.296080607,
+          "ci_low": 18.09059518,
+          "ci_high": 18.519758616,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2018_2019",
+          "competition": "FA Women's Super League 2018/2019",
+          "season": "2018-2019",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.0431839896,
+          "ci_low": 13.8231801821,
+          "ci_high": 14.2645895104,
+          "n_team_matches": 214
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "ppda",
+          "mean": 16.7785570788,
+          "ci_low": 15.5197586969,
+          "ci_high": 18.345601916,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "passes",
+          "mean": 444.224137931,
+          "ci_low": 431.1826149425,
+          "ci_high": 458.5267241379,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "pass_length_mean",
+          "mean": 18.4990396367,
+          "ci_low": 18.3135452398,
+          "ci_high": 18.7009643978,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "progressive_pass_share",
+          "mean": 0.353739143,
+          "ci_low": 0.3458804305,
+          "ci_high": 0.361743518,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "shots",
+          "mean": 12.775862069,
+          "ci_low": 12.0742816092,
+          "ci_high": 13.4557471264,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "shot_distance_mean",
+          "mean": 17.3232534183,
+          "ci_low": 16.8351982362,
+          "ci_high": 17.8103677671,
+          "n_team_matches": 173
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "box_shot_share",
+          "mean": 0.6136675652,
+          "ci_low": 0.5888978812,
+          "ci_high": 0.6398946035,
+          "n_team_matches": 173
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3296461264,
+          "ci_low": 0.3062795388,
+          "ci_high": 0.3532863008,
+          "n_team_matches": 173
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "pass_entropy",
+          "mean": 0.9352556695,
+          "ci_low": 0.9327427684,
+          "ci_high": 0.9374329216,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "positional_spread_x",
+          "mean": 18.0485168049,
+          "ci_low": 17.8382880776,
+          "ci_high": 18.2741616758,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2019_2020",
+          "competition": "FA Women's Super League 2019/2020",
+          "season": "2019-2020",
+          "gender": "female",
+          "format": "league",
+          "coverage": "curtailed",
+          "metric": "positional_spread_y",
+          "mean": 14.4206098672,
+          "ci_low": 14.1626269914,
+          "ci_high": 14.6926325954,
+          "n_team_matches": 174
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 16.0676212112,
+          "ci_low": 14.492045132,
+          "ci_high": 17.6425659051,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 455.5419847328,
+          "ci_low": 446.259351145,
+          "ci_high": 464.7791984733,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 18.4800643976,
+          "ci_low": 18.3407632503,
+          "ci_high": 18.6102625057,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.35422012,
+          "ci_low": 0.3478265838,
+          "ci_high": 0.3612732125,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 12.3969465649,
+          "ci_low": 11.9312022901,
+          "ci_high": 12.8933206107,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 16.094192774,
+          "ci_low": 15.8039340733,
+          "ci_high": 16.434966917,
+          "n_team_matches": 261
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.6494501921,
+          "ci_low": 0.6237174353,
+          "ci_high": 0.6706189,
+          "n_team_matches": 261
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3613675143,
+          "ci_low": 0.3372016024,
+          "ci_high": 0.3872580189,
+          "n_team_matches": 261
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9334703894,
+          "ci_low": 0.9311030057,
+          "ci_high": 0.9357506513,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.4228365652,
+          "ci_low": 17.2297981083,
+          "ci_high": 17.6473679674,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2020_2021",
+          "competition": "FA Women's Super League 2020/2021",
+          "season": "2020-2021",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.7391352709,
+          "ci_low": 14.5495132207,
+          "ci_high": 14.9497053271,
+          "n_team_matches": 262
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "ppda",
+          "mean": 16.4939271673,
+          "ci_low": 15.7133647575,
+          "ci_high": 17.3684226539,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "passes",
+          "mean": 500.0833333333,
+          "ci_low": 493.5868371212,
+          "ci_high": 506.875094697,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_length_mean",
+          "mean": 17.1021921407,
+          "ci_low": 16.9465300388,
+          "ci_high": 17.2307248629,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "progressive_pass_share",
+          "mean": 0.310546209,
+          "ci_low": 0.305297857,
+          "ci_high": 0.3153870736,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shots",
+          "mean": 13.3674242424,
+          "ci_low": 12.859469697,
+          "ci_high": 13.8143939394,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "shot_distance_mean",
+          "mean": 14.7012771306,
+          "ci_low": 14.4214213994,
+          "ci_high": 14.9832868324,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "box_shot_share",
+          "mean": 0.7336525705,
+          "ci_low": 0.7132673577,
+          "ci_high": 0.7506248652,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "set_piece_shot_share",
+          "mean": 0.3535785734,
+          "ci_low": 0.334101218,
+          "ci_high": 0.3725642228,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "pass_entropy",
+          "mean": 0.9298460421,
+          "ci_low": 0.9279270897,
+          "ci_high": 0.931472184,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_x",
+          "mean": 17.0740631129,
+          "ci_low": 16.9164659966,
+          "ci_high": 17.2392922916,
+          "n_team_matches": 264
+        },
+        {
+          "corpus": "fa_womens_super_league_2023_2024",
+          "competition": "FA Women's Super League 2023/2024",
+          "season": "2023-2024",
+          "gender": "female",
+          "format": "league",
+          "coverage": "complete",
+          "metric": "positional_spread_y",
+          "mean": 14.7191891057,
+          "ci_low": 14.5628573265,
+          "ci_high": 14.9001260914,
+          "n_team_matches": 264
+        }
+      ]
+    }
+  },
+  "tournament_pairs": [
+    {
+      "before": "fifa_world_cup_2018",
+      "after": "world_cup_2022",
+      "present": true,
+      "separable": {
+        "ppda": false,
+        "passes": true,
+        "pass_length_mean": false,
+        "progressive_pass_share": false,
+        "shots": false,
+        "shot_distance_mean": true,
+        "box_shot_share": false,
+        "set_piece_shot_share": false,
+        "pass_entropy": true,
+        "positional_spread_x": true,
+        "positional_spread_y": false
+      }
+    },
+    {
+      "before": "uefa_euro_2020",
+      "after": "uefa_euro_2024",
+      "present": true,
+      "separable": {
+        "ppda": true,
+        "passes": false,
+        "pass_length_mean": true,
+        "progressive_pass_share": true,
+        "shots": false,
+        "shot_distance_mean": false,
+        "box_shot_share": false,
+        "set_piece_shot_share": false,
+        "pass_entropy": false,
+        "positional_spread_x": false,
+        "positional_spread_y": false
+      }
+    },
+    {
+      "before": "womens_world_cup_2019",
+      "after": "womens_world_cup_2023",
+      "present": true,
+      "separable": {
+        "ppda": false,
+        "passes": false,
+        "pass_length_mean": true,
+        "progressive_pass_share": false,
+        "shots": false,
+        "shot_distance_mean": true,
+        "box_shot_share": false,
+        "set_piece_shot_share": false,
+        "pass_entropy": false,
+        "positional_spread_x": false,
+        "positional_spread_y": false
+      }
+    },
+    {
+      "before": "uefa_womens_euro_2022",
+      "after": "uefa_womens_euro_2025",
+      "present": true,
+      "separable": {
+        "ppda": false,
+        "passes": false,
+        "pass_length_mean": false,
+        "progressive_pass_share": false,
+        "shots": false,
+        "shot_distance_mean": false,
+        "box_shot_share": false,
+        "set_piece_shot_share": false,
+        "pass_entropy": false,
+        "positional_spread_x": false,
+        "positional_spread_y": false
+      }
+    }
+  ],
+  "summary": [
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 15.3478461681,
+      "ci_low": 14.3860574011,
+      "ci_high": 16.539622006,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 417.1346153846,
+      "ci_low": 401.5555288462,
+      "ci_high": 433.5576923077,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.6062376363,
+      "ci_low": 18.3642835244,
+      "ci_high": 18.8576899056,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3153188777,
+      "ci_low": 0.3076834608,
+      "ci_high": 0.3228445763,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 11.9615384615,
+      "ci_low": 10.9805288462,
+      "ci_high": 13.0963942308,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.7621501308,
+      "ci_low": 16.1749873547,
+      "ci_high": 17.3785637354,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.641157278,
+      "ci_low": 0.6132269218,
+      "ci_high": 0.6743994732,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.4388007655,
+      "ci_low": 0.4024836123,
+      "ci_high": 0.4752754531,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9321618079,
+      "ci_low": 0.929018727,
+      "ci_high": 0.9354260778,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.7141607602,
+      "ci_low": 17.3893139489,
+      "ci_high": 18.0505180958,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "african_cup_of_nations_2023",
+      "competition": "African Cup of Nations 2023",
+      "season": "2023",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 15.173787433,
+      "ci_low": 14.9243616705,
+      "ci_high": 15.3880763887,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 14.3795133209,
+      "ci_low": 12.8581252671,
+      "ci_high": 15.9463500365,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 427.21875,
+      "ci_low": 409.576171875,
+      "ci_high": 445.24453125,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 19.0854375962,
+      "ci_low": 18.7018242216,
+      "ci_high": 19.3846529439,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3157168229,
+      "ci_low": 0.3040667802,
+      "ci_high": 0.326963198,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.34375,
+      "ci_low": 11.28125,
+      "ci_high": 13.54765625,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.1968655025,
+      "ci_low": 16.5527030516,
+      "ci_high": 17.8642719253,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6207993263,
+      "ci_low": 0.5785599071,
+      "ci_high": 0.6620139075,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.455902523,
+      "ci_low": 0.398446554,
+      "ci_high": 0.5174185796,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9344835664,
+      "ci_low": 0.9317523747,
+      "ci_high": 0.9372755887,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.4542332332,
+      "ci_low": 17.0741126901,
+      "ci_high": 17.8794174399,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "copa_america_2024",
+      "competition": "Copa America 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.8530488509,
+      "ci_low": 14.5754883795,
+      "ci_high": 15.1366633089,
+      "n_team_matches": 64
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 17.914392907,
+      "ci_low": 16.6647711913,
+      "ci_high": 19.2453970946,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 446.4205607477,
+      "ci_low": 436.5591121495,
+      "ci_high": 457.5239485981,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 19.0683547508,
+      "ci_low": 18.9050654778,
+      "ci_high": 19.2725655242,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3845798662,
+      "ci_low": 0.377530262,
+      "ci_high": 0.3918941362,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.1588785047,
+      "ci_low": 12.5836448598,
+      "ci_high": 13.799182243,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.3928898062,
+      "ci_low": 17.0124028293,
+      "ci_high": 17.7813979593,
+      "n_team_matches": 213
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6056245731,
+      "ci_low": 0.5786890171,
+      "ci_high": 0.6326563538,
+      "n_team_matches": 213
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3556189095,
+      "ci_low": 0.3326548817,
+      "ci_high": 0.376970928,
+      "n_team_matches": 213
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9417253341,
+      "ci_low": 0.9394812202,
+      "ci_high": 0.9436312095,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 18.296080607,
+      "ci_low": 18.09059518,
+      "ci_high": 18.519758616,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2018_2019",
+      "competition": "FA Women's Super League 2018/2019",
+      "season": "2018-2019",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.0431839896,
+      "ci_low": 13.8231801821,
+      "ci_high": 14.2645895104,
+      "n_team_matches": 214
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "ppda",
+      "mean": 16.7785570788,
+      "ci_low": 15.5197586969,
+      "ci_high": 18.345601916,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "passes",
+      "mean": 444.224137931,
+      "ci_low": 431.1826149425,
+      "ci_high": 458.5267241379,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "pass_length_mean",
+      "mean": 18.4990396367,
+      "ci_low": 18.3135452398,
+      "ci_high": 18.7009643978,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "progressive_pass_share",
+      "mean": 0.353739143,
+      "ci_low": 0.3458804305,
+      "ci_high": 0.361743518,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "shots",
+      "mean": 12.775862069,
+      "ci_low": 12.0742816092,
+      "ci_high": 13.4557471264,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "shot_distance_mean",
+      "mean": 17.3232534183,
+      "ci_low": 16.8351982362,
+      "ci_high": 17.8103677671,
+      "n_team_matches": 173
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "box_shot_share",
+      "mean": 0.6136675652,
+      "ci_low": 0.5888978812,
+      "ci_high": 0.6398946035,
+      "n_team_matches": 173
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3296461264,
+      "ci_low": 0.3062795388,
+      "ci_high": 0.3532863008,
+      "n_team_matches": 173
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "pass_entropy",
+      "mean": 0.9352556695,
+      "ci_low": 0.9327427684,
+      "ci_high": 0.9374329216,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "positional_spread_x",
+      "mean": 18.0485168049,
+      "ci_low": 17.8382880776,
+      "ci_high": 18.2741616758,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2019_2020",
+      "competition": "FA Women's Super League 2019/2020",
+      "season": "2019-2020",
+      "gender": "female",
+      "format": "league",
+      "coverage": "curtailed",
+      "metric": "positional_spread_y",
+      "mean": 14.4206098672,
+      "ci_low": 14.1626269914,
+      "ci_high": 14.6926325954,
+      "n_team_matches": 174
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 16.0676212112,
+      "ci_low": 14.492045132,
+      "ci_high": 17.6425659051,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 455.5419847328,
+      "ci_low": 446.259351145,
+      "ci_high": 464.7791984733,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.4800643976,
+      "ci_low": 18.3407632503,
+      "ci_high": 18.6102625057,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.35422012,
+      "ci_low": 0.3478265838,
+      "ci_high": 0.3612732125,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.3969465649,
+      "ci_low": 11.9312022901,
+      "ci_high": 12.8933206107,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.094192774,
+      "ci_low": 15.8039340733,
+      "ci_high": 16.434966917,
+      "n_team_matches": 261
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6494501921,
+      "ci_low": 0.6237174353,
+      "ci_high": 0.6706189,
+      "n_team_matches": 261
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3613675143,
+      "ci_low": 0.3372016024,
+      "ci_high": 0.3872580189,
+      "n_team_matches": 261
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9334703894,
+      "ci_low": 0.9311030057,
+      "ci_high": 0.9357506513,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.4228365652,
+      "ci_low": 17.2297981083,
+      "ci_high": 17.6473679674,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2020_2021",
+      "competition": "FA Women's Super League 2020/2021",
+      "season": "2020-2021",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.7391352709,
+      "ci_low": 14.5495132207,
+      "ci_high": 14.9497053271,
+      "n_team_matches": 262
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 16.4939271673,
+      "ci_low": 15.7133647575,
+      "ci_high": 17.3684226539,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 500.0833333333,
+      "ci_low": 493.5868371212,
+      "ci_high": 506.875094697,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.1021921407,
+      "ci_low": 16.9465300388,
+      "ci_high": 17.2307248629,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.310546209,
+      "ci_low": 0.305297857,
+      "ci_high": 0.3153870736,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.3674242424,
+      "ci_low": 12.859469697,
+      "ci_high": 13.8143939394,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 14.7012771306,
+      "ci_low": 14.4214213994,
+      "ci_high": 14.9832868324,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.7336525705,
+      "ci_low": 0.7132673577,
+      "ci_high": 0.7506248652,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3535785734,
+      "ci_low": 0.334101218,
+      "ci_high": 0.3725642228,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9298460421,
+      "ci_low": 0.9279270897,
+      "ci_high": 0.931472184,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.0740631129,
+      "ci_low": 16.9164659966,
+      "ci_high": 17.2392922916,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fa_womens_super_league_2023_2024",
+      "competition": "FA Women's Super League 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.7191891057,
+      "ci_low": 14.5628573265,
+      "ci_high": 14.9001260914,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 17.389732886,
+      "ci_low": 16.0237977523,
+      "ci_high": 18.6528441735,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 482.109375,
+      "ci_low": 468.5197265625,
+      "ci_high": 497.8443359375,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.3575783366,
+      "ci_low": 18.0996420099,
+      "ci_high": 18.595058421,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3025833133,
+      "ci_low": 0.2944929446,
+      "ci_high": 0.3093044535,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.328125,
+      "ci_low": 12.4443359375,
+      "ci_high": 14.1486328125,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.0959892684,
+      "ci_low": 16.6942836696,
+      "ci_high": 17.5000804719,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.619480171,
+      "ci_low": 0.5996480408,
+      "ci_high": 0.6413695767,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.4104854408,
+      "ci_low": 0.3766345437,
+      "ci_high": 0.4410285989,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9325286599,
+      "ci_low": 0.9302383333,
+      "ci_high": 0.9347226405,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.7632624359,
+      "ci_low": 17.5219287083,
+      "ci_high": 17.9887903923,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "fifa_world_cup_2018",
+      "competition": "FIFA World Cup 2018",
+      "season": "2018",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.9192071202,
+      "ci_low": 14.6784047301,
+      "ci_high": 15.1648923139,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 14.6061474578,
+      "ci_low": 13.9592202472,
+      "ci_high": 15.2856042842,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 450.6401515152,
+      "ci_low": 443.1097537879,
+      "ci_high": 457.771969697,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.9091677948,
+      "ci_low": 17.7690344215,
+      "ci_high": 18.040793496,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3529216529,
+      "ci_low": 0.3481681243,
+      "ci_high": 0.3576736077,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.5,
+      "ci_low": 11.9507575758,
+      "ci_high": 13.0113636364,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.7104575883,
+      "ci_low": 16.3596592674,
+      "ci_high": 17.1026812843,
+      "n_team_matches": 263
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6412558559,
+      "ci_low": 0.6217205879,
+      "ci_high": 0.6639779534,
+      "n_team_matches": 263
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3699890859,
+      "ci_low": 0.3470433558,
+      "ci_high": 0.3925896253,
+      "n_team_matches": 263
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.927645451,
+      "ci_low": 0.9258605809,
+      "ci_high": 0.929341811,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.2177591818,
+      "ci_low": 17.0165777413,
+      "ci_high": 17.4104268213,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "frauen_bundesliga_2023_2024",
+      "competition": "Frauen Bundesliga 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.7288074619,
+      "ci_low": 14.5436455085,
+      "ci_high": 14.9037004693,
+      "n_team_matches": 264
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 11.4717915019,
+      "ci_low": 10.9514555269,
+      "ci_high": 12.0791297168,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 404.052173913,
+      "ci_low": 395.3740217391,
+      "ci_high": 413.2829347826,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 20.1545606497,
+      "ci_low": 19.9643649681,
+      "ci_high": 20.340704729,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3748605702,
+      "ci_low": 0.3675732373,
+      "ci_high": 0.3814662349,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.4565217391,
+      "ci_low": 12.9692391304,
+      "ci_high": 14.0394565217,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.537895095,
+      "ci_low": 17.2290287921,
+      "ci_high": 17.8821895275,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6001756054,
+      "ci_low": 0.5785489067,
+      "ci_high": 0.6204432182,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.4103527591,
+      "ci_low": 0.3925037105,
+      "ci_high": 0.4330683038,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9434454667,
+      "ci_low": 0.9419689254,
+      "ci_high": 0.944862641,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 18.0013800323,
+      "ci_low": 17.7973903461,
+      "ci_high": 18.1952227939,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "indian_super_league_2021_2022",
+      "competition": "Indian Super League 2021/2022",
+      "season": "2021-2022",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.6393040212,
+      "ci_low": 14.4780896158,
+      "ci_high": 14.8070846033,
+      "n_team_matches": 230
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 12.1637840918,
+      "ci_low": 11.8179951225,
+      "ci_high": 12.5120005322,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 469.1802631579,
+      "ci_low": 464.1202631579,
+      "ci_high": 474.2260526316,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.6405640094,
+      "ci_low": 18.5398381556,
+      "ci_high": 18.747452724,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3397975204,
+      "ci_low": 0.3360459562,
+      "ci_high": 0.3435327199,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.0631578947,
+      "ci_low": 11.7880592105,
+      "ci_high": 12.3477302632,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.7420133616,
+      "ci_low": 16.5660360193,
+      "ci_high": 16.9142258175,
+      "n_team_matches": 759
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6337642898,
+      "ci_low": 0.6226103996,
+      "ci_high": 0.6450211599,
+      "n_team_matches": 759
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3946899674,
+      "ci_low": 0.382145972,
+      "ci_high": 0.406777472,
+      "n_team_matches": 759
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9417222789,
+      "ci_low": 0.941085715,
+      "ci_high": 0.942478265,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.559081904,
+      "ci_low": 17.4531878261,
+      "ci_high": 17.6702273685,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "la_liga_2015_2016",
+      "competition": "La Liga 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.3714320443,
+      "ci_low": 14.2639862462,
+      "ci_high": 14.4796496105,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 16.213455288,
+      "ci_low": 15.2029167875,
+      "ci_high": 17.2669581885,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 456.7041666667,
+      "ci_low": 449.86265625,
+      "ci_high": 463.7999479167,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.7548797566,
+      "ci_low": 17.5647680811,
+      "ci_high": 17.9542310242,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3380706493,
+      "ci_low": 0.331184963,
+      "ci_high": 0.3449379511,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.8458333333,
+      "ci_low": 12.4328645833,
+      "ci_high": 13.2792708333,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.1949116244,
+      "ci_low": 16.894165283,
+      "ci_high": 17.4820737237,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.620423445,
+      "ci_low": 0.6055695413,
+      "ci_high": 0.6362304027,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3426873344,
+      "ci_low": 0.3273688045,
+      "ci_high": 0.3551298164,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9355132912,
+      "ci_low": 0.9341495787,
+      "ci_high": 0.9368904571,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.1959352274,
+      "ci_low": 17.0552139657,
+      "ci_high": 17.3357150554,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "liga_f_2023_2024",
+      "competition": "Liga F 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.729196523,
+      "ci_low": 14.5863757995,
+      "ci_high": 14.839137573,
+      "n_team_matches": 480
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 15.4642363819,
+      "ci_low": 15.0123675983,
+      "ci_high": 15.8549938781,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 484.4946949602,
+      "ci_low": 478.5955901857,
+      "ci_high": 489.3466180371,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.327110896,
+      "ci_low": 18.2284481898,
+      "ci_high": 18.4396293607,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3379992085,
+      "ci_low": 0.3344446422,
+      "ci_high": 0.3418850378,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 11.6896551724,
+      "ci_low": 11.4243037135,
+      "ci_high": 11.9735411141,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.3461413898,
+      "ci_low": 17.1568794227,
+      "ci_high": 17.5479404411,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.607921147,
+      "ci_low": 0.597766214,
+      "ci_high": 0.6181167746,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3899931143,
+      "ci_low": 0.3781850592,
+      "ci_high": 0.4025123664,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9404445991,
+      "ci_low": 0.9398321659,
+      "ci_high": 0.9410766172,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.3453349383,
+      "ci_low": 17.2553335739,
+      "ci_high": 17.4535664533,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "ligue_1_2015_2016",
+      "competition": "Ligue 1 2015/2016",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.3318422789,
+      "ci_low": 14.2410187332,
+      "ci_high": 14.4128780491,
+      "n_team_matches": 754
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 14.5226002163,
+      "ci_low": 14.0253724383,
+      "ci_high": 15.1561304275,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 442.4671532847,
+      "ci_low": 435.3412408759,
+      "ci_high": 449.1817518248,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.6203684433,
+      "ci_low": 17.4903261104,
+      "ci_high": 17.7568825843,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3325631077,
+      "ci_low": 0.3277744794,
+      "ci_high": 0.3380352759,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.8832116788,
+      "ci_low": 12.3391423358,
+      "ci_high": 13.4600364964,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 15.4961253091,
+      "ci_low": 15.2580537904,
+      "ci_high": 15.7125065926,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.7062813115,
+      "ci_low": 0.6897043917,
+      "ci_high": 0.7221534876,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3554487537,
+      "ci_low": 0.3376717994,
+      "ci_high": 0.3758067779,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9313580649,
+      "ci_low": 0.92933232,
+      "ci_high": 0.9333548647,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.601651672,
+      "ci_low": 17.4194961958,
+      "ci_high": 17.8231740295,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "nwsl_2023",
+      "competition": "NWSL 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.6379789085,
+      "ci_low": 14.4528164419,
+      "ci_high": 14.8164729734,
+      "n_team_matches": 274
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 15.4604369639,
+      "ci_low": 15.0056107945,
+      "ci_high": 15.968869395,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 475.5565789474,
+      "ci_low": 471.0510526316,
+      "ci_high": 480.1826973684,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.7669936408,
+      "ci_low": 18.6560302461,
+      "ci_high": 18.8767163927,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3334157588,
+      "ci_low": 0.3304113524,
+      "ci_high": 0.3371261713,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.0368421053,
+      "ci_low": 12.7446381579,
+      "ci_high": 13.3213815789,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.6642334432,
+      "ci_low": 16.5024257358,
+      "ci_high": 16.8351839223,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.618466678,
+      "ci_low": 0.6078194178,
+      "ci_high": 0.6295930993,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3774527439,
+      "ci_low": 0.3666283074,
+      "ci_high": 0.3901174372,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9412766187,
+      "ci_low": 0.9405298084,
+      "ci_high": 0.9419287627,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.7085527206,
+      "ci_low": 17.6074045113,
+      "ci_high": 17.8023638542,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "premier_league",
+      "competition": "Premier League 2015/16",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.0928634827,
+      "ci_low": 13.9911373684,
+      "ci_high": 14.1905303701,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 14.4703007425,
+      "ci_low": 14.0415674386,
+      "ci_high": 14.8831194466,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 480.3605263158,
+      "ci_low": 474.9233223684,
+      "ci_high": 485.5342763158,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.2307230432,
+      "ci_low": 18.1467696258,
+      "ci_high": 18.3190965549,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3334755522,
+      "ci_low": 0.3299241188,
+      "ci_high": 0.337230767,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.1552631579,
+      "ci_low": 12.8854934211,
+      "ci_high": 13.4500328947,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.8056282454,
+      "ci_low": 17.6060260352,
+      "ci_high": 18.0140971787,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.5672699707,
+      "ci_low": 0.5566856006,
+      "ci_high": 0.57960648,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.4024818394,
+      "ci_low": 0.3909790837,
+      "ci_high": 0.4126622997,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9356749582,
+      "ci_low": 0.934797739,
+      "ci_high": 0.9365883826,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.6438566721,
+      "ci_low": 17.5209368053,
+      "ci_high": 17.7666616446,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a",
+      "competition": "Serie A 2015/16 + 2017/18",
+      "season": "2015-2016",
+      "gender": "male",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.6121785499,
+      "ci_low": 14.506108777,
+      "ci_high": 14.7106127054,
+      "n_team_matches": 760
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 15.0789098342,
+      "ci_low": 14.3466143462,
+      "ci_high": 15.9304803076,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 432.5115384615,
+      "ci_low": 425.3454807692,
+      "ci_high": 439.4466346154,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.5383609612,
+      "ci_low": 17.4084613153,
+      "ci_high": 17.6660574977,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3540229658,
+      "ci_low": 0.3496760542,
+      "ci_high": 0.3592476292,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 14.3615384615,
+      "ci_low": 13.8379807692,
+      "ci_high": 14.8616346154,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.2186445041,
+      "ci_low": 15.905296932,
+      "ci_high": 16.5278234497,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6427296135,
+      "ci_low": 0.6229993438,
+      "ci_high": 0.6595596638,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3734423426,
+      "ci_low": 0.3522803957,
+      "ci_high": 0.3943837486,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9362085672,
+      "ci_low": 0.9346618396,
+      "ci_high": 0.9376081323,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.5289430171,
+      "ci_low": 17.3423587305,
+      "ci_high": 17.7401922632,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "serie_a_women_2023_2024",
+      "competition": "Serie A Women 2023/2024",
+      "season": "2023-2024",
+      "gender": "female",
+      "format": "league",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.099036955,
+      "ci_low": 13.8926307823,
+      "ci_high": 14.2895809469,
+      "n_team_matches": 260
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 16.2643536368,
+      "ci_low": 15.0859313398,
+      "ci_high": 17.3230106722,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 529.3725490196,
+      "ci_low": 507.8098039216,
+      "ci_high": 551.7519607843,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.0361603532,
+      "ci_low": 17.7570638792,
+      "ci_high": 18.3020716986,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.2854968474,
+      "ci_low": 0.2767065005,
+      "ci_high": 0.2956706223,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.637254902,
+      "ci_low": 11.8134803922,
+      "ci_high": 13.7754901961,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 15.7962775315,
+      "ci_low": 15.2929909678,
+      "ci_high": 16.2478602674,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6621078343,
+      "ci_low": 0.6306830938,
+      "ci_high": 0.6945687339,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3980490538,
+      "ci_low": 0.360814081,
+      "ci_high": 0.4368993731,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9292979599,
+      "ci_low": 0.9267546402,
+      "ci_high": 0.932143768,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.1005437106,
+      "ci_low": 16.7848812893,
+      "ci_high": 17.3720968801,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2020",
+      "competition": "UEFA Euro 2020",
+      "season": "2020",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 15.0441623123,
+      "ci_low": 14.7254243694,
+      "ci_high": 15.3475277644,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 19.5264081094,
+      "ci_low": 18.1106623222,
+      "ci_high": 20.9966692429,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 521.2549019608,
+      "ci_low": 503.3965686275,
+      "ci_high": 539.3426470588,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.3278778295,
+      "ci_low": 17.1025160507,
+      "ci_high": 17.6082361564,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.2665671843,
+      "ci_low": 0.2596755786,
+      "ci_high": 0.2749332397,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.137254902,
+      "ci_low": 12.2350490196,
+      "ci_high": 14.2159313725,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.6675956777,
+      "ci_low": 16.0986729911,
+      "ci_high": 17.2699769936,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6331581451,
+      "ci_low": 0.6029583725,
+      "ci_high": 0.6640391799,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3842590167,
+      "ci_low": 0.3477185348,
+      "ci_high": 0.4205516333,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9278577488,
+      "ci_low": 0.9247828054,
+      "ci_high": 0.9307667219,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 16.8803511365,
+      "ci_low": 16.5699197934,
+      "ci_high": 17.2151768216,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_euro_2024",
+      "competition": "UEFA Euro 2024",
+      "season": "2024",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 15.031139131,
+      "ci_low": 14.7753425271,
+      "ci_high": 15.3079825335,
+      "n_team_matches": 102
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 13.7551396561,
+      "ci_low": 12.2741164796,
+      "ci_high": 15.5069791233,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 465.0322580645,
+      "ci_low": 447.8612903226,
+      "ci_high": 487.6483870968,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.5000258832,
+      "ci_low": 17.2156875015,
+      "ci_high": 17.7255705163,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3311829401,
+      "ci_low": 0.3208442981,
+      "ci_high": 0.3403223363,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 14.2096774194,
+      "ci_low": 13.3225806452,
+      "ci_high": 15.1616935484,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 15.6054671439,
+      "ci_low": 14.8954337349,
+      "ci_high": 16.3857629654,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6881409704,
+      "ci_low": 0.6412898308,
+      "ci_high": 0.7361444926,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3653824805,
+      "ci_low": 0.3262778848,
+      "ci_high": 0.4117627666,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9315829953,
+      "ci_low": 0.9284902816,
+      "ci_high": 0.934734372,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.1114350901,
+      "ci_low": 16.6795844345,
+      "ci_high": 17.5534238823,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2022",
+      "competition": "UEFA Women's Euro 2022",
+      "season": "2022",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.3709682405,
+      "ci_low": 14.0166378241,
+      "ci_high": 14.6891135734,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 17.152999749,
+      "ci_low": 15.3861848883,
+      "ci_high": 19.2118725228,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 462.1774193548,
+      "ci_low": 439.2245967742,
+      "ci_high": 488.375,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.5276948263,
+      "ci_low": 17.170196597,
+      "ci_high": 17.8683312761,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3261973582,
+      "ci_low": 0.3148382946,
+      "ci_high": 0.3381934817,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 14.7258064516,
+      "ci_low": 13.5802419355,
+      "ci_high": 15.8552419355,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 15.4288204395,
+      "ci_low": 14.6954405154,
+      "ci_high": 16.1427929144,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6925727073,
+      "ci_low": 0.6576320806,
+      "ci_high": 0.7267715102,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3597332521,
+      "ci_low": 0.3174701225,
+      "ci_high": 0.4037051482,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9309964025,
+      "ci_low": 0.9270887086,
+      "ci_high": 0.9351824581,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.0654522272,
+      "ci_low": 16.7303403965,
+      "ci_high": 17.4350591998,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "uefa_womens_euro_2025",
+      "competition": "UEFA Women's Euro 2025",
+      "season": "2025",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.5581990978,
+      "ci_low": 14.1684852347,
+      "ci_high": 14.8711799055,
+      "n_team_matches": 62
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 17.0133278752,
+      "ci_low": 15.377072488,
+      "ci_high": 18.9396630002,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 446.9615384615,
+      "ci_low": 433.0151442308,
+      "ci_high": 462.8911057692,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.462968462,
+      "ci_low": 18.214922241,
+      "ci_high": 18.7031739299,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3638111262,
+      "ci_low": 0.3531414912,
+      "ci_high": 0.3735536838,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 12.6346153846,
+      "ci_low": 11.7112980769,
+      "ci_high": 13.6365384615,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 17.069656831,
+      "ci_low": 16.5464549336,
+      "ci_high": 17.716548532,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6279864091,
+      "ci_low": 0.5948702469,
+      "ci_high": 0.6589140322,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.367970102,
+      "ci_low": 0.3253537109,
+      "ci_high": 0.408255892,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9362838397,
+      "ci_low": 0.9331592777,
+      "ci_high": 0.9394616734,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.8318821315,
+      "ci_low": 17.5178926419,
+      "ci_high": 18.1722507938,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2019",
+      "competition": "Women's World Cup 2019",
+      "season": "2019",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.6695902384,
+      "ci_low": 14.3308814746,
+      "ci_high": 15.0288569871,
+      "n_team_matches": 104
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 15.3461137832,
+      "ci_low": 14.124772369,
+      "ci_high": 16.4814590165,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 458.359375,
+      "ci_low": 443.6244140625,
+      "ci_high": 473.4875,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 17.8638675327,
+      "ci_low": 17.6317991032,
+      "ci_high": 18.0695668311,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.3503732327,
+      "ci_low": 0.3418586242,
+      "ci_high": 0.3593328841,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 13.109375,
+      "ci_low": 12.0388671875,
+      "ci_high": 14.21875,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.0191322022,
+      "ci_low": 15.5552473093,
+      "ci_high": 16.4774240366,
+      "n_team_matches": 126
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6674880221,
+      "ci_low": 0.6317444352,
+      "ci_high": 0.6976244524,
+      "n_team_matches": 126
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3747061004,
+      "ci_low": 0.339406291,
+      "ci_high": 0.4137939209,
+      "n_team_matches": 126
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9318181234,
+      "ci_low": 0.9279700129,
+      "ci_high": 0.9351195224,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.3899302639,
+      "ci_low": 17.0678883596,
+      "ci_high": 17.6938205924,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "womens_world_cup_2023",
+      "competition": "Women's World Cup 2023",
+      "season": "2023",
+      "gender": "female",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 14.8021908839,
+      "ci_low": 14.4566507923,
+      "ci_high": 15.1204846803,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "ppda",
+      "mean": 18.175429188,
+      "ci_low": 17.0319938004,
+      "ci_high": 19.4144871768,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "passes",
+      "mean": 527.3984375,
+      "ci_low": 512.1142578125,
+      "ci_high": 544.8693359375,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_length_mean",
+      "mean": 18.1058070196,
+      "ci_low": 17.8875158464,
+      "ci_high": 18.3538850328,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "progressive_pass_share",
+      "mean": 0.2920779168,
+      "ci_low": 0.2838720262,
+      "ci_high": 0.29944746,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shots",
+      "mean": 11.671875,
+      "ci_low": 10.812109375,
+      "ci_high": 12.4533203125,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "shot_distance_mean",
+      "mean": 16.0801924444,
+      "ci_low": 15.6328864434,
+      "ci_high": 16.4791105845,
+      "n_team_matches": 127
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "box_shot_share",
+      "mean": 0.6468972111,
+      "ci_low": 0.6181970622,
+      "ci_high": 0.6743646981,
+      "n_team_matches": 127
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "set_piece_shot_share",
+      "mean": 0.3914602678,
+      "ci_low": 0.363457845,
+      "ci_high": 0.4229958661,
+      "n_team_matches": 127
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "pass_entropy",
+      "mean": 0.9267575139,
+      "ci_low": 0.923595158,
+      "ci_high": 0.9290818283,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_x",
+      "mean": 17.1219308686,
+      "ci_low": 16.8640188996,
+      "ci_high": 17.349721534,
+      "n_team_matches": 128
+    },
+    {
+      "corpus": "world_cup_2022",
+      "competition": "FIFA World Cup 2022",
+      "season": "2022",
+      "gender": "male",
+      "format": "tournament",
+      "coverage": "complete",
+      "metric": "positional_spread_y",
+      "mean": 15.2030977271,
+      "ci_low": 14.9256523498,
+      "ci_high": 15.4590327209,
+      "n_team_matches": 128
+    }
+  ],
+  "resources": [
+    {
+      "name": "module0-per-team-match",
+      "seconds": 5.0,
+      "peak_rss_mb": 1640.8,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    },
+    {
+      "name": "module0-bootstrap",
+      "seconds": 2.95,
+      "peak_rss_mb": 1353.7,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    }
+  ]
+}

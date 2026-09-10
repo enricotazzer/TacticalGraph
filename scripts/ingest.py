@@ -28,6 +28,11 @@ from tacticalgraph.data.download import (  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all", action="store_true", help="every source this corpus needs")
+    parser.add_argument(
+        "--no-360", dest="fetch_360", action="store_false",
+        help="skip freeze frames even where the corpus has them. Module 0 is event-level, so "
+             "its twenty corpora do not need the gigabytes of 360 that six of them carry.",
+    )
     parser.add_argument("--statsbomb", action="store_true", help="StatsBomb seasons")
     parser.add_argument("--wyscout", action="store_true", help="Wyscout season")
     parser.add_argument(
@@ -68,6 +73,7 @@ def main() -> int:
                     limit=args.limit,
                     competition_id=competition_id,
                     season_id=season_id,
+                    fetch_360=args.fetch_360,
                 )
             except Exception:  # noqa: BLE001
                 logging.exception(

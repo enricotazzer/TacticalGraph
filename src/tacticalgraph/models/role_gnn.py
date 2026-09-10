@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -468,12 +469,19 @@ def train_model(
     patience: int = 12,
     device: str = "cpu",
     seed: int = 0,
+    resume_path=None,
 ) -> tuple[GraphSAGERoleModel, dict[str, list[float]]]:
     """Train with early stopping on validation accuracy.
 
     Full-batch per graph rather than NeighborLoader: these graphs have ~13 nodes each, so
     neighbour sampling would add overhead and approximation for no memory benefit. The
     sampling machinery earns its place in Module 3, where graph sequences get large.
+
+    `resume_path` makes the run survive a killed session, which a 12-hour Kaggle limit makes a
+    practical requirement rather than a nicety. The file carries the optimiser state and the
+    best-so-far weights as well as the epoch, because resuming from weights alone restarts Adam
+    with empty moment estimates and produces a different trajectory from the uninterrupted run
+    -- a "resumed" model that is quietly not the model that would have been trained.
     """
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -488,8 +496,27 @@ def train_model(
 
     history: dict[str, list[float]] = {"train_loss": [], "val_acc": []}
     best_state, best_acc, stale = None, -1.0, 0
+    start_epoch = 0
 
-    for epoch in range(epochs):
+    if resume_path is not None and Path(resume_path).exists():
+        state = torch.load(resume_path, map_location=device, weights_only=False)
+        if state.get("seed") != seed or state.get("in_channels") != in_channels:
+            raise ValueError(
+                f"{resume_path} was written by a different run (seed {state.get('seed')}, "
+                f"{state.get('in_channels')} features; this run is seed {seed}, {in_channels}). "
+                "Resuming across configurations would silently blend two experiments."
+            )
+        model.load_state_dict(state["state_dict"])
+        optimiser.load_state_dict(state["optimiser"])
+        history = state["history"]
+        best_state = state["best_state"]
+        best_acc = state["best_acc"]
+        stale = state["stale"]
+        start_epoch = state["epoch"] + 1
+        log.info("resumed from %s at epoch %d (best val acc %.4f)",
+                 resume_path, start_epoch, best_acc)
+
+    for epoch in range(start_epoch, epochs):
         model.train()
         total_loss, total_nodes = 0.0, 0
         for graph in train_batch:
@@ -514,9 +541,26 @@ def train_model(
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
         else:
             stale += 1
-            if stale >= patience:
-                log.info("early stop at epoch %d (best val acc %.4f)", epoch, best_acc)
-                break
+
+        if resume_path is not None:
+            torch.save(
+                {
+                    "state_dict": model.state_dict(),
+                    "optimiser": optimiser.state_dict(),
+                    "history": history,
+                    "best_state": best_state,
+                    "best_acc": best_acc,
+                    "stale": stale,
+                    "epoch": epoch,
+                    "seed": seed,
+                    "in_channels": in_channels,
+                },
+                resume_path,
+            )
+
+        if stale >= patience:
+            log.info("early stop at epoch %d (best val acc %.4f)", epoch, best_acc)
+            break
 
     if best_state is not None:
         model.load_state_dict(best_state)

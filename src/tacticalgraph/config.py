@@ -254,6 +254,16 @@ class CorpusSpec:
     uses_wyscout: bool = False
     has_360: bool = False
     notes: str = ""
+    # Module 0 groups competitions rather than naming them: a comparison is only meaningful
+    # within a gender and within a format, and only over seasons the coverage audit accepted.
+    # Keeping these on the spec is what stops the analysis layer hardcoding lists of slugs.
+    gender: str = "male"
+    competition_format: str = "league"  # "league" | "tournament"
+    coverage: str = "complete"  # "complete" | "curtailed"; audited, never assumed
+    # Counted per match from `match_status_360`, not read from competitions.json's
+    # `match_available_360`. The competition-level flag is set for AFCON 2023, which has frames
+    # for exactly 1 of its 52 matches -- trusting it put a 52 in this repo's own 360 inventory.
+    n_360_matches: int = 0
 
     @property
     def n_matches_expected(self) -> int:
@@ -268,6 +278,8 @@ SERIE_A_CORPUS = CorpusSpec(
     statsbomb_ids=((12, 27),),
     uses_wyscout=True,
     has_360=False,
+    gender="male",
+    competition_format="league",
     notes=(
         "Two providers by necessity: StatsBomb open data has exactly one usable Serie A "
         "season. Retained as a cross-provider generalisation study."
@@ -282,6 +294,8 @@ PREMIER_LEAGUE_CORPUS = CorpusSpec(
     statsbomb_ids=((2, 27),),
     uses_wyscout=False,
     has_360=False,
+    gender="male",
+    competition_format="league",
     notes=(
         "Complete 380-match single-provider season. No provider confound; split by "
         "matchweek. No 360 data on any match."
@@ -296,6 +310,8 @@ WORLD_CUP_CORPUS = CorpusSpec(
     statsbomb_ids=((43, 106),),
     uses_wyscout=False,
     has_360=True,
+    gender="male",
+    competition_format="tournament",
     notes=(
         "The only corpus with 360 freeze frames (64 of 64 matches), which is what Module 5 "
         "needs and no event stream supplies. Hosts Module 5 only: 64 matches is too few for "
@@ -303,10 +319,82 @@ WORLD_CUP_CORPUS = CorpusSpec(
     ),
 )
 
+# --------------------------------------------------------------------------------------
+# Module 0: the league-wide baseline corpus
+# --------------------------------------------------------------------------------------
+# Every entry below was classified `complete` -- or, for WSL 2019/20, `curtailed` -- by
+# `scripts/audit_coverage.py`, against a rule fixed before the audit ran. The 57 competition-
+# seasons it classified `sample` are deliberately absent. StatsBomb's league releases are mostly
+# non-random subsets (1. Bundesliga 2023/24 is 34 matches of 306; all fifteen Champions League
+# seasons are a single final), and pooling those with a 380-match season would report the
+# provider's release schedule as a finding about football.
+#
+# Note what survives the audit, because it decides what Module 0 can claim: **exactly one
+# complete men's league season**, 2015/16, shared by four leagues. The season-over-season axis
+# exists only in the women's game -- the FA WSL's four seasons are the single longitudinal league
+# panel in the entire open corpus.
+#
+# Fields: slug, competition_id, season_id, label, season key, matches, split kinds, gender,
+# format, coverage, matches with 360.
+_MODULE0_SEASONS: tuple[
+    tuple[str, int, int, str, str, int, tuple[str, ...], str, str, str, int], ...
+] = (
+    # -- Women's leagues: the only multi-season league panel available.
+    ("fa_womens_super_league_2018_2019", 37, 4, "FA Women's Super League 2018/2019", "2018-2019", 107, ("matchweek",), "female", "league", "complete", 0),
+    ("fa_womens_super_league_2019_2020", 37, 42, "FA Women's Super League 2019/2020", "2019-2020", 87, ("matchweek",), "female", "league", "curtailed", 0),
+    ("fa_womens_super_league_2020_2021", 37, 90, "FA Women's Super League 2020/2021", "2020-2021", 131, ("matchweek",), "female", "league", "complete", 0),
+    ("fa_womens_super_league_2023_2024", 37, 281, "FA Women's Super League 2023/2024", "2023-2024", 132, ("matchweek",), "female", "league", "complete", 0),
+    ("frauen_bundesliga_2023_2024", 135, 281, "Frauen Bundesliga 2023/2024", "2023-2024", 132, ("matchweek",), "female", "league", "complete", 0),
+    ("liga_f_2023_2024", 182, 281, "Liga F 2023/2024", "2023-2024", 240, ("matchweek",), "female", "league", "complete", 0),
+    ("nwsl_2023", 49, 107, "NWSL 2023", "2023", 137, ("matchweek",), "female", "league", "complete", 0),
+    ("serie_a_women_2023_2024", 131, 281, "Serie A Women 2023/2024", "2023-2024", 130, ("matchweek",), "female", "league", "complete", 0),
+    # -- Men's leagues. Four of these five share one season; that is the whole constraint.
+    ("la_liga_2015_2016", 11, 27, "La Liga 2015/2016", "2015-2016", 380, ("matchweek",), "male", "league", "complete", 0),
+    ("ligue_1_2015_2016", 7, 27, "Ligue 1 2015/2016", "2015-2016", 377, ("matchweek",), "male", "league", "complete", 0),
+    ("indian_super_league_2021_2022", 1238, 108, "Indian Super League 2021/2022", "2021-2022", 115, ("matchweek",), "male", "league", "complete", 0),
+    # -- Tournaments. Two time points per competition: a comparison, never a trend.
+    ("fifa_world_cup_2018", 43, 3, "FIFA World Cup 2018", "2018", 64, ("tournament_stage", "group_stage"), "male", "tournament", "complete", 0),
+    ("uefa_euro_2020", 55, 43, "UEFA Euro 2020", "2020", 51, ("tournament_stage", "group_stage"), "male", "tournament", "complete", 51),
+    ("uefa_euro_2024", 55, 282, "UEFA Euro 2024", "2024", 51, ("tournament_stage", "group_stage"), "male", "tournament", "complete", 51),
+    ("african_cup_of_nations_2023", 1267, 107, "African Cup of Nations 2023", "2023", 52, ("tournament_stage", "group_stage"), "male", "tournament", "complete", 1),
+    ("copa_america_2024", 223, 282, "Copa America 2024", "2024", 32, ("tournament_stage", "group_stage"), "male", "tournament", "complete", 0),
+    ("womens_world_cup_2019", 72, 30, "Women's World Cup 2019", "2019", 52, ("tournament_stage", "group_stage"), "female", "tournament", "complete", 0),
+    ("womens_world_cup_2023", 72, 107, "Women's World Cup 2023", "2023", 64, ("tournament_stage", "group_stage"), "female", "tournament", "complete", 64),
+    ("uefa_womens_euro_2022", 53, 106, "UEFA Women's Euro 2022", "2022", 31, ("tournament_stage", "group_stage"), "female", "tournament", "complete", 31),
+    ("uefa_womens_euro_2025", 53, 315, "UEFA Women's Euro 2025", "2025", 31, ("tournament_stage", "group_stage"), "female", "tournament", "complete", 31),
+)
+
+
+def _module0_corpus(entry: tuple) -> CorpusSpec:
+    """Build one Module 0 corpus. Generated rather than hand-written because there are twenty
+    of them and a transcription slip would bind a corpus to the wrong season id in silence."""
+    slug, comp_id, season_id, label, key, n_matches, kinds, gender, fmt, coverage, n_360 = entry
+    return CorpusSpec(
+        slug=slug,
+        label=label,
+        seasons=(SeasonSpec(key=key, provider="statsbomb", label=label, n_matches_expected=n_matches),),
+        split_kinds=kinds,
+        statsbomb_ids=((comp_id, season_id),),
+        uses_wyscout=False,
+        has_360=n_360 > 0,  # measured per match by the audit, not read from the index flag
+        n_360_matches=n_360,
+        gender=gender,
+        competition_format=fmt,
+        coverage=coverage,
+        notes="Module 0 baseline corpus; see reports/coverage_audit.json for its verdict.",
+    )
+
+
+MODULE0_CORPORA: dict[str, CorpusSpec] = {
+    entry[0]: _module0_corpus(entry) for entry in _MODULE0_SEASONS
+}
+
+
 CORPORA: dict[str, CorpusSpec] = {
     SERIE_A_CORPUS.slug: SERIE_A_CORPUS,
     PREMIER_LEAGUE_CORPUS.slug: PREMIER_LEAGUE_CORPUS,
     WORLD_CUP_CORPUS.slug: WORLD_CUP_CORPUS,
+    **MODULE0_CORPORA,
 }
 
 # Union of split kinds across all corpora, for `--split` argparse choices. The *valid* set

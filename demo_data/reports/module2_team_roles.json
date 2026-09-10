@@ -1,0 +1,492 @@
+{
+  "pool": {
+    "corpora": [
+      "premier_league",
+      "serie_a",
+      "la_liga_2015_2016",
+      "ligue_1_2015_2016"
+    ],
+    "season": "2015-2016",
+    "provider": "statsbomb",
+    "n_games": 1517,
+    "n_teams": 80,
+    "n_team_matches": 3034,
+    "n_player_matches": 37311,
+    "excluded_pass_types": [
+      "corner_short",
+      "freekick_short"
+    ]
+  },
+  "split": {
+    "kind": "pooled matchweek",
+    "train": 1038,
+    "val": 280,
+    "test": 199
+  },
+  "feature_set": "all",
+  "capacity": {
+    "grid": {
+      "small": {
+        "hidden_channels": 32,
+        "embedding_dim": 16
+      },
+      "medium": {
+        "hidden_channels": 64,
+        "embedding_dim": 32
+      },
+      "large": {
+        "hidden_channels": 256,
+        "embedding_dim": 128
+      },
+      "xlarge": {
+        "hidden_channels": 512,
+        "embedding_dim": 256
+      }
+    },
+    "runs": [
+      {
+        "capacity": "large",
+        "parameters": 75652,
+        "hidden_channels": 256,
+        "embedding_dim": 128,
+        "train_acc": 0.8875,
+        "val_acc": 0.8877,
+        "test_acc": 0.8807,
+        "epochs_run": 18,
+        "seconds": 25.1,
+        "gpu_hours": 0.00697,
+        "resources": {
+          "name": "module2-large",
+          "seconds": 25.11,
+          "peak_rss_mb": 786.1,
+          "gpu_peak_mb": 0.0,
+          "device": "mps (Apple Silicon)"
+        }
+      },
+      {
+        "capacity": "medium",
+        "parameters": 6628,
+        "hidden_channels": 64,
+        "embedding_dim": 32,
+        "train_acc": 0.8879,
+        "val_acc": 0.8885,
+        "test_acc": 0.8801,
+        "epochs_run": 19,
+        "seconds": 16.5,
+        "gpu_hours": 0.00457,
+        "resources": {
+          "name": "module2-medium",
+          "seconds": 16.45,
+          "peak_rss_mb": 698.8,
+          "gpu_peak_mb": 0.0,
+          "device": "mps (Apple Silicon)"
+        }
+      },
+      {
+        "capacity": "small",
+        "parameters": 2292,
+        "hidden_channels": 32,
+        "embedding_dim": 16,
+        "train_acc": 0.8864,
+        "val_acc": 0.8889,
+        "test_acc": 0.8803,
+        "epochs_run": 36,
+        "seconds": 29.7,
+        "gpu_hours": 0.00825,
+        "resources": {
+          "name": "module2-small",
+          "seconds": 29.7,
+          "peak_rss_mb": 606.8,
+          "gpu_peak_mb": 0.0,
+          "device": "mps (Apple Silicon)"
+        }
+      },
+      {
+        "capacity": "xlarge",
+        "parameters": 282372,
+        "hidden_channels": 512,
+        "embedding_dim": 256,
+        "train_acc": 0.8858,
+        "val_acc": 0.8873,
+        "test_acc": 0.8773,
+        "epochs_run": 27,
+        "seconds": 60.3,
+        "gpu_hours": 0.01674,
+        "resources": {
+          "name": "module2-xlarge",
+          "seconds": 60.26,
+          "peak_rss_mb": 317.8,
+          "gpu_peak_mb": 0.0,
+          "device": "mps (Apple Silicon)"
+        }
+      }
+    ],
+    "selected_on_validation": "small",
+    "device": "mps (Apple Silicon)"
+  },
+  "vocabulary": {
+    "k_selected": 4,
+    "selection_rule": "chance-corrected role agreement on validation",
+    "k_selection": [
+      {
+        "k": 4,
+        "observed": 0.8615,
+        "expected": 0.294,
+        "adjusted": 0.8038,
+        "n_players": 1200
+      },
+      {
+        "k": 6,
+        "observed": 0.7581,
+        "expected": 0.1882,
+        "adjusted": 0.702,
+        "n_players": 1200
+      },
+      {
+        "k": 8,
+        "observed": 0.6768,
+        "expected": 0.159,
+        "adjusted": 0.6157,
+        "n_players": 1200
+      },
+      {
+        "k": 10,
+        "observed": 0.5482,
+        "expected": 0.1228,
+        "adjusted": 0.4849,
+        "n_players": 1200
+      },
+      {
+        "k": 12,
+        "observed": 0.5336,
+        "expected": 0.1048,
+        "adjusted": 0.479,
+        "n_players": 1200
+      },
+      {
+        "k": 14,
+        "observed": 0.4928,
+        "expected": 0.0959,
+        "adjusted": 0.439,
+        "n_players": 1200
+      },
+      {
+        "k": 16,
+        "observed": 0.4585,
+        "expected": 0.0871,
+        "adjusted": 0.4068,
+        "n_players": 1200
+      }
+    ],
+    "k_tradeoff": [
+      {
+        "k": 4,
+        "reliability": 0.8038,
+        "coarse_purity": 0.8716,
+        "ami_vs_coarse": 0.6892,
+        "ami_vs_position": 0.4688,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 2.958,
+        "split_reproducibility": 0.8696
+      },
+      {
+        "k": 6,
+        "reliability": 0.702,
+        "coarse_purity": 0.8675,
+        "ami_vs_coarse": 0.6071,
+        "ami_vs_position": 0.5269,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 4.333,
+        "split_reproducibility": 1.0
+      },
+      {
+        "k": 8,
+        "reliability": 0.6157,
+        "coarse_purity": 0.8609,
+        "ami_vs_coarse": 0.5753,
+        "ami_vs_position": 0.5165,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 5.167,
+        "split_reproducibility": 0.9565
+      },
+      {
+        "k": 10,
+        "reliability": 0.4849,
+        "coarse_purity": 0.8816,
+        "ami_vs_coarse": 0.5512,
+        "ami_vs_position": 0.501,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 6.375,
+        "split_reproducibility": 0.7391
+      },
+      {
+        "k": 12,
+        "reliability": 0.479,
+        "coarse_purity": 0.8822,
+        "ami_vs_coarse": 0.5268,
+        "ami_vs_position": 0.5272,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 7.417,
+        "split_reproducibility": 0.8696
+      },
+      {
+        "k": 14,
+        "reliability": 0.439,
+        "coarse_purity": 0.8818,
+        "ami_vs_coarse": 0.5099,
+        "ami_vs_position": 0.5264,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 7.833,
+        "split_reproducibility": 0.8261
+      },
+      {
+        "k": 16,
+        "reliability": 0.4068,
+        "coarse_purity": 0.8773,
+        "ami_vs_coarse": 0.4968,
+        "ami_vs_position": 0.5175,
+        "n": 37311,
+        "n_positions": 24,
+        "mean_roles_per_position": 9.083,
+        "split_reproducibility": 0.6957
+      }
+    ],
+    "profiles": [
+      {
+        "role": 2,
+        "mean_x": 9.213453475777023,
+        "mean_y": 33.621112019401416,
+        "touches": 0.06126431048519636,
+        "degree_out_norm": 0.6291682610681957,
+        "strength_out_norm": 0.05191036326728125,
+        "strength_in_norm": 0.030837766480668445,
+        "progression_made": 27.251562165628517,
+        "progression_received": -18.48059900522907,
+        "pass_length_made": 33.79194215762575,
+        "progressive_share": 0.9729262272291767,
+        "pass_completion_rate": 0.615419611118724,
+        "n_player_matches": 3058,
+        "share": 0.08195974377529415,
+        "name": "deep central progressor"
+      },
+      {
+        "role": 3,
+        "mean_x": 42.55001763098847,
+        "mean_y": 34.293819853888834,
+        "touches": 0.09306616804876099,
+        "degree_out_norm": 0.7540536064555474,
+        "strength_out_norm": 0.09918497222547396,
+        "strength_in_norm": 0.08187035949214033,
+        "progression_made": 4.353251424532654,
+        "progression_received": -1.180278783138922,
+        "pass_length_made": 17.293596792710265,
+        "progressive_share": 0.5313476301658725,
+        "pass_completion_rate": 0.7777986517306349,
+        "n_player_matches": 12365,
+        "share": 0.33140360751521,
+        "name": "middle central progressor"
+      },
+      {
+        "role": 1,
+        "mean_x": 54.892328443503345,
+        "mean_y": 34.23511797419298,
+        "touches": 0.09090768509688368,
+        "degree_out_norm": 0.7596309869508119,
+        "strength_out_norm": 0.09446767143163701,
+        "strength_in_norm": 0.09687020862713959,
+        "progression_made": 1.9979870549231964,
+        "progression_received": 3.9908828714465576,
+        "pass_length_made": 15.74337276057638,
+        "progressive_share": 0.37599985857703255,
+        "pass_completion_rate": 0.7858053461190392,
+        "n_player_matches": 13029,
+        "share": 0.349199967837903,
+        "name": "middle central outlet"
+      },
+      {
+        "role": 0,
+        "mean_x": 67.59227518695162,
+        "mean_y": 33.63558659072776,
+        "touches": 0.05773273975460461,
+        "degree_out_norm": 0.5562654557067019,
+        "strength_out_norm": 0.04718553295833275,
+        "strength_in_norm": 0.07509303158130703,
+        "progression_made": -1.0376832773923017,
+        "progression_received": 14.51583952611794,
+        "pass_length_made": 12.97050527459795,
+        "progressive_share": 0.18944260491259035,
+        "pass_completion_rate": 0.6951113877392908,
+        "n_player_matches": 8859,
+        "share": 0.23743668087159284,
+        "name": "advanced central outlet"
+      }
+    ]
+  },
+  "validations": {
+    "position_refinement": {
+      "coarse_purity": 0.8716,
+      "ami_vs_coarse": 0.6892,
+      "ami_vs_position": 0.4688,
+      "n": 37311,
+      "n_positions": 24,
+      "mean_roles_per_position": 2.958,
+      "split_reproducibility": 0.8696
+    },
+    "cross_match_stability": {
+      "representation": "pooled role k=4",
+      "n_players": 1627,
+      "matched_cosine": 0.9077,
+      "shuffled_cosine": 0.0845,
+      "lift": 0.8232
+    },
+    "absence_test": {
+      "arms": [
+        "touches",
+        "disruption",
+        "disruption_excess"
+      ],
+      "null_schemes": [
+        "block",
+        "venue"
+      ],
+      "n_permutations": 1000,
+      "n_pairs": 1372,
+      "correlation_block_null": [
+        {
+          "arm": "touches",
+          "half": "development",
+          "n": 693,
+          "spearman": 0.0053,
+          "p_value": 0.8887560141388033
+        },
+        {
+          "arm": "touches",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": 0.0031,
+          "p_value": 0.9348880010983744
+        },
+        {
+          "arm": "disruption",
+          "half": "development",
+          "n": 693,
+          "spearman": 0.0153,
+          "p_value": 0.6870180265439956
+        },
+        {
+          "arm": "disruption",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": -0.0022,
+          "p_value": 0.9534397742226115
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "development",
+          "n": 693,
+          "spearman": 0.0046,
+          "p_value": 0.9033392119370035
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": -0.0019,
+          "p_value": 0.9608120930427787
+        }
+      ],
+      "correlation_venue_null": [
+        {
+          "arm": "touches",
+          "half": "development",
+          "n": 693,
+          "spearman": -0.0026,
+          "p_value": 0.9451227983871365
+        },
+        {
+          "arm": "touches",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": -0.0021,
+          "p_value": 0.9566229651448456
+        },
+        {
+          "arm": "disruption",
+          "half": "development",
+          "n": 693,
+          "spearman": 0.0031,
+          "p_value": 0.9346496774444801
+        },
+        {
+          "arm": "disruption",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": -0.0124,
+          "p_value": 0.7474332323125881
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "development",
+          "n": 693,
+          "spearman": 0.0007,
+          "p_value": 0.9852873931770548
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "confirmation",
+          "n": 679,
+          "spearman": 0.0174,
+          "p_value": 0.6517609430842889
+        }
+      ],
+      "negative_control": [
+        {
+          "arm": "touches",
+          "n": 175,
+          "mean_effect_z": 0.0349,
+          "t": 0.4266,
+          "p_value": 0.670201059923252
+        },
+        {
+          "arm": "disruption",
+          "n": 175,
+          "mean_effect_z": 0.0426,
+          "t": 0.5529,
+          "p_value": 0.5810687755389474
+        },
+        {
+          "arm": "disruption_excess",
+          "n": 175,
+          "mean_effect_z": 0.1617,
+          "t": 1.8366,
+          "p_value": 0.06797586490429508
+        }
+      ],
+      "mean_absence_run_length": 3.877,
+      "mean_opponent_strength_gap": -0.011,
+      "resources": {
+        "name": "module2-absence",
+        "seconds": 48.9,
+        "peak_rss_mb": 607.7,
+        "gpu_peak_mb": 0.0,
+        "device": "mps (Apple Silicon)"
+      }
+    },
+    "disruption_is_volume": {
+      "mean_within_team_match_r2": 0.8752,
+      "spearman_vs_touches": 0.8054,
+      "spearman_excess_vs_touches": -0.0061
+    }
+  },
+  "fingerprint": {
+    "n_teams": 80,
+    "n_above_population": 51,
+    "n_below_population": 59
+  }
+}

@@ -186,3 +186,39 @@ def test_reports_carry_the_published_metrics(bundle: DemoBundle):
     assert any(k.startswith("module2_roles_") for k in reports), "no Module 2 report in bundle"
     assert any(k.startswith("module3_outcome_") for k in reports), "no Module 3 report"
     assert any(k.startswith("module4_patterns_") for k in reports), "no Module 4 report"
+
+
+def test_exporter_refuses_to_write_one_corpus_over_another(tmp_path, monkeypatch):
+    """A mis-typed --corpus used to contaminate the bundle instead of failing.
+
+    Tables are overwritten by name; reports are copied by glob and never deleted. Exporting
+    `premier_league` over an existing `serie_a` bundle therefore left Serie A's cross-season
+    reports sitting beside Premier League tables, and printed a success line. It happened twice
+    -- once during Module 0 and once during Module 2 -- and was caught both times by
+    `test_reports_carry_the_published_metrics` rather than by the exporter.
+    """
+    import json as _json
+    import subprocess
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    repo = _Path(__file__).resolve().parents[1]
+    bundle = tmp_path / "demo_data"
+    (bundle / "reports").mkdir(parents=True)
+    (bundle / "manifest.json").write_text(_json.dumps({"corpus": "serie_a"}))
+
+    result = subprocess.run(
+        [_sys.executable, "-c",
+         "import sys, json, pathlib;"
+         "sys.path.insert(0, %r);" % str(repo / "scripts") +
+         "import export_demo_bundle as e;"
+         "e.BUNDLE_DIR = pathlib.Path(%r);" % str(bundle) +
+         "sys.argv = ['x', '--corpus', 'premier_league'];"
+         "sys.exit(e.main())"],
+        capture_output=True, text=True, cwd=repo,
+    )
+    assert result.returncode == 1, (
+        "exporting one corpus over another must fail, not silently blend them:\n"
+        f"{result.stdout}\n{result.stderr}"
+    )
+    assert "--clean" in result.stderr + result.stdout

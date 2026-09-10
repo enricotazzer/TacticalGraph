@@ -27,24 +27,36 @@ harmonisation work stands on its own, and it now answers a different question.
 
 ## 360 freeze-frame data
 
-`match_available_360` is set on **12 of 80** competition-seasons in StatsBomb open data.
-Verified match counts:
+`match_available_360` is set on **12 of 80** competition-seasons. Counted **per match** from
+`match_status_360` by [`scripts/audit_coverage.py`](../scripts/audit_coverage.py), rather than
+trusted from that competition-level flag:
 
-| Competition | 360 matches | Complete? |
-|---|---|---|
-| FIFA World Cup 2022 | 64 | yes |
-| AFCON 2023 | 52 | yes |
-| UEFA Euro 2024 | 51 | yes |
-| La Liga 2020/21 | 35 | no (of 380) |
-| 1. Bundesliga 2023/24 | 34 | no (of 306) |
-| Ligue 1 2022/23 | 32 | no (of 380) |
-| Ligue 1 2021/22 | 26 | no (of 380) |
-| MLS 2023 | 6 | no |
-| Women's Euro 2022 / 2025 | 31 each | yes |
+| Competition | 360 matches | of released | Season complete? |
+|---|---|---|---|
+| FIFA World Cup 2022 | 64 | 64/64 | yes |
+| **Women's World Cup 2023** | **64** | 64/64 | yes |
+| **UEFA Euro 2020** | **51** | 51/51 | yes |
+| UEFA Euro 2024 | 51 | 51/51 | yes |
+| La Liga 2020/21 | 35 | 35/35 | no (35 of 380 released) |
+| 1. Bundesliga 2023/24 | 34 | 34/34 | no (34 of 306) |
+| Ligue 1 2022/23 | 32 | 32/32 | no (32 of 380) |
+| Women's Euro 2022 | 31 | 31/31 | yes |
+| Women's Euro 2025 | 31 | 31/31 | yes |
+| Ligue 1 2021/22 | 26 | 26/26 | no (26 of 380) |
+| MLS 2023 | 6 | 6/6 | no |
+| **AFCON 2023** | **1** | **1/52** | yes (52 matches, 1 with 360) |
 
-**362 matches total** (133 male league, 167 male tournament, 62 women's). No league has 360
-for a full season — the league entries are samples. Premier League has **0 of 380** in both
-its open-data seasons (2015/16 and 2003/04).
+**426 matches total** (133 male league, 167 male tournament, 126 women's). No league has 360 for
+a full season — the league entries are samples. Premier League has **0 of 380** in both its
+open-data seasons (2015/16 and 2003/04).
+
+**This table previously read 362, and was wrong three times over.** It said AFCON 2023 had 52
+matches of 360 when it has **1**; and it omitted Euro 2020 (51) and the Women's World Cup 2023
+(64) entirely. The cause was reading `match_available_360` — a competition-level boolean — as if
+it described every match in the release. AFCON is the one competition-season where that flag
+overstates availability, and it is the one this table got wrong. The male-tournament subtotal was
+right by coincidence: dropping AFCON from 52 to 1 and adding Euro 2020's 51 leaves 167 unchanged.
+Womens coverage doubled, 62 → 126.
 
 ### What 360 is, measured
 

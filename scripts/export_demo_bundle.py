@@ -52,6 +52,22 @@ COPY_TABLES: tuple[tuple[str, str], ...] = (
     ("models/role_embeddings.parquet", "role_embeddings.parquet"),
     # Module 3 output. Small enough to ship whole (6,080 test rows).
     ("models/module3_test_predictions.parquet", "module3_test_predictions.parquet"),
+    # Module 0's measurement table: one row per team-match across all 23 audited corpora, with
+    # corpus, season and provider baked in as columns. Portable in the same sense as Module 5's
+    # pass table -- everything needed to reproduce the league baseline, with no DATA_ROOT and no
+    # corpus machinery, which is what makes it usable as a Kaggle Dataset.
+    ("models/module0_per_team_match.parquet", "module0_per_team_match.parquet"),
+    # Module 2's team fingerprint: 80 teams x 4 roles with by-match intervals, and the squad
+    # concentration beside it. The absence-effect table ships too, because the module's headline
+    # is a null and a reader should be able to check the null rather than take it on trust.
+    ("models/module2_team_mix.parquet", "module2_team_mix.parquet"),
+    ("models/module2_role_concentration.parquet", "module2_role_concentration.parquet"),
+    ("models/module2_absence_effects.parquet", "module2_absence_effects.parquet"),
+    # The four repairs. The substitution effects ship because the module's central claim is a
+    # null and a reader should be able to check it; the frontier ships because it is the finding
+    # the four failures traced out.
+    ("models/module2_substitution_effects.parquet", "module2_substitution_effects.parquet"),
+    ("models/module2_frontier.parquet", "module2_frontier.parquet"),
 )
 
 # The full chain table is 109,912 rows / 6.2 MB. The app reads every *headline* number from the
@@ -121,13 +137,33 @@ def main() -> int:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)-7s | %(message)s", datefmt="%H:%M:%S"
     )
-    paths = Paths.load(args.corpus)
-
     # Rebound rather than threaded through sixteen call sites. A secondary export is the same
     # bundle in a different place, so the only thing that varies is the destination root.
     global BUNDLE_DIR
     if args.secondary:
         BUNDLE_DIR = REPO_ROOT / "demo_data" / "corpora" / args.corpus
+
+    # Writing one corpus's bundle over another's leaves the previous corpus's reports behind,
+    # because only the *tables* are overwritten by name -- reports are copied by glob and never
+    # deleted. The result is a bundle whose Premier League tables sit beside Serie A's
+    # cross-season reports, which reads as a successful export. This has happened twice; the
+    # exporter now refuses rather than relying on the operator remembering --clean.
+    #
+    # Checked before anything reads DATA_ROOT: it is a fact about the bundle directory, and
+    # a guard that only fires when the external drive happens to be plugged in is not a guard.
+    existing = BUNDLE_DIR / "manifest.json"
+    if not args.clean and existing.exists():
+        previous = json.loads(existing.read_text()).get("corpus")
+        if previous and previous != args.corpus:
+            log.error(
+                "%s currently holds the %r bundle and you asked for %r. Re-run with --clean; "
+                "writing over it would keep %r's reports beside %r's tables.",
+                BUNDLE_DIR, previous, args.corpus, previous, args.corpus,
+            )
+            return 1
+
+
+    paths = Paths.load(args.corpus)
 
     if args.clean and BUNDLE_DIR.exists():
         shutil.rmtree(BUNDLE_DIR)

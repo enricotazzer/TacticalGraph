@@ -1,0 +1,318 @@
+{
+  "order": [
+    "substitution_test",
+    "minimum_detectable_effect",
+    "phase_split",
+    "contrastive"
+  ],
+  "outcomes": {
+    "substitution_test": {
+      "attempt": 1,
+      "n_events": 5299,
+      "placebo": {
+        "real_mean": 6.545,
+        "placebo_mean": 5.653,
+        "p_value": 4.95000493312368e-69,
+        "verdict": "the estimator detects substitutions"
+      },
+      "correlation": [
+        {
+          "arm": "touches",
+          "half": "development",
+          "n": 2622,
+          "spearman": -0.0296,
+          "p_value": 0.1296188837547678
+        },
+        {
+          "arm": "touches",
+          "half": "confirmation",
+          "n": 2677,
+          "spearman": -0.0071,
+          "p_value": 0.7121091857395307
+        },
+        {
+          "arm": "disruption",
+          "half": "development",
+          "n": 2622,
+          "spearman": -0.024,
+          "p_value": 0.21929559058638934
+        },
+        {
+          "arm": "disruption",
+          "half": "confirmation",
+          "n": 2677,
+          "spearman": -0.0077,
+          "p_value": 0.690467926412933
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "development",
+          "n": 2622,
+          "spearman": 0.0145,
+          "p_value": 0.4576655833406387
+        },
+        {
+          "arm": "disruption_excess",
+          "half": "confirmation",
+          "n": 2677,
+          "spearman": -0.0459,
+          "p_value": 0.01763644719207906
+        }
+      ],
+      "interaction": [
+        {
+          "half": "development",
+          "predicted_sign": "positive",
+          "n_changed": 1000,
+          "n_like_for_like": 1609,
+          "difference": 0.097,
+          "p_value": 0.5257087838439758,
+          "n_changed_adjusted": 1000,
+          "n_like_for_like_adjusted": 1609,
+          "difference_adjusted": 0.147,
+          "p_value_adjusted": 0.23122238197468614
+        },
+        {
+          "half": "confirmation",
+          "predicted_sign": "positive",
+          "n_changed": 1086,
+          "n_like_for_like": 1571,
+          "difference": 0.1079,
+          "p_value": 0.39216553522767306,
+          "n_changed_adjusted": 1086,
+          "n_like_for_like_adjusted": 1571,
+          "difference_adjusted": 0.117,
+          "p_value_adjusted": 0.31841243968100863
+        }
+      ],
+      "verdict": "null",
+      "resources": {
+        "name": "module2-substitution",
+        "seconds": 150.39,
+        "peak_rss_mb": 1556.5,
+        "gpu_peak_mb": 0.0,
+        "device": "mps (Apple Silicon)"
+      }
+    },
+    "minimum_detectable_effect": {
+      "attempt": 2,
+      "bounds": {
+        "absence_confirmation": {
+          "n": 679,
+          "mde_rho": 0.1097,
+          "variance_explained": 1.203,
+          "fisher_z_check": 0.1074
+        },
+        "substitution_confirmation": {
+          "n": 2677,
+          "mde_rho": 0.0551,
+          "variance_explained": 0.304,
+          "fisher_z_check": 0.0541
+        },
+        "substitution_pooled": {
+          "n": 5299,
+          "mde_rho": 0.0409,
+          "variance_explained": 0.167,
+          "fisher_z_check": 0.0385
+        }
+      },
+      "verdict": "not a repair; the bound the nulls already support"
+    },
+    "phase_split": {
+      "attempt": 3,
+      "coarse_purity_k4": 0.6524,
+      "reliability_k4": 0.6012,
+      "baseline_purity_k4": 0.5401,
+      "baseline_reliability_k4": 0.3682,
+      "verdict": "failed: purity did not fall materially below the baseline"
+    },
+    "contrastive": {
+      "attempt": 4,
+      "coarse_purity_k4": 0.8682,
+      "reliability_k4": 0.8147,
+      "baseline_purity_k4": 0.5401,
+      "baseline_reliability_k4": 0.3682,
+      "verdict": "failed: purity did not fall materially below the baseline"
+    }
+  },
+  "frontier": {
+    "points": [
+      {
+        "representation": "topology+direction only",
+        "k": 4,
+        "reliability": 0.3486,
+        "coarse_purity": 0.5185
+      },
+      {
+        "representation": "topology+direction only",
+        "k": 6,
+        "reliability": 0.3353,
+        "coarse_purity": 0.6013
+      },
+      {
+        "representation": "topology+direction only",
+        "k": 8,
+        "reliability": 0.2741,
+        "coarse_purity": 0.6027
+      },
+      {
+        "representation": "topology+direction only",
+        "k": 10,
+        "reliability": 0.2358,
+        "coarse_purity": 0.6423
+      },
+      {
+        "representation": "topology+direction only",
+        "k": 12,
+        "reliability": 0.2232,
+        "coarse_purity": 0.6438
+      },
+      {
+        "representation": "raw features, unsupervised",
+        "k": 4,
+        "reliability": 0.3682,
+        "coarse_purity": 0.5401
+      },
+      {
+        "representation": "raw features, unsupervised",
+        "k": 6,
+        "reliability": 0.4019,
+        "coarse_purity": 0.6456
+      },
+      {
+        "representation": "raw features, unsupervised",
+        "k": 8,
+        "reliability": 0.4502,
+        "coarse_purity": 0.7247
+      },
+      {
+        "representation": "raw features, unsupervised",
+        "k": 10,
+        "reliability": 0.396,
+        "coarse_purity": 0.744
+      },
+      {
+        "representation": "raw features, unsupervised",
+        "k": 12,
+        "reliability": 0.3456,
+        "coarse_purity": 0.7409
+      },
+      {
+        "representation": "phase-split, unsupervised",
+        "k": 4,
+        "reliability": 0.6012,
+        "coarse_purity": 0.6524
+      },
+      {
+        "representation": "phase-split, unsupervised",
+        "k": 6,
+        "reliability": 0.4674,
+        "coarse_purity": 0.6344
+      },
+      {
+        "representation": "phase-split, unsupervised",
+        "k": 8,
+        "reliability": 0.3645,
+        "coarse_purity": 0.6416
+      },
+      {
+        "representation": "phase-split, unsupervised",
+        "k": 10,
+        "reliability": 0.3742,
+        "coarse_purity": 0.7135
+      },
+      {
+        "representation": "phase-split, unsupervised",
+        "k": 12,
+        "reliability": 0.3588,
+        "coarse_purity": 0.7592
+      },
+      {
+        "representation": "supervised GNN (coarse role)",
+        "k": 4,
+        "reliability": 0.8038,
+        "coarse_purity": 0.8716
+      },
+      {
+        "representation": "supervised GNN (coarse role)",
+        "k": 6,
+        "reliability": 0.702,
+        "coarse_purity": 0.8675
+      },
+      {
+        "representation": "supervised GNN (coarse role)",
+        "k": 8,
+        "reliability": 0.6157,
+        "coarse_purity": 0.8609
+      },
+      {
+        "representation": "supervised GNN (coarse role)",
+        "k": 10,
+        "reliability": 0.4849,
+        "coarse_purity": 0.8816
+      },
+      {
+        "representation": "supervised GNN (coarse role)",
+        "k": 12,
+        "reliability": 0.479,
+        "coarse_purity": 0.8822
+      },
+      {
+        "representation": "contrastive GNN (player identity)",
+        "k": 4,
+        "reliability": 0.8147,
+        "coarse_purity": 0.8682
+      },
+      {
+        "representation": "contrastive GNN (player identity)",
+        "k": 6,
+        "reliability": 0.7776,
+        "coarse_purity": 0.8606
+      },
+      {
+        "representation": "contrastive GNN (player identity)",
+        "k": 8,
+        "reliability": 0.6924,
+        "coarse_purity": 0.8369
+      },
+      {
+        "representation": "contrastive GNN (player identity)",
+        "k": 10,
+        "reliability": 0.6313,
+        "coarse_purity": 0.8594
+      },
+      {
+        "representation": "contrastive GNN (player identity)",
+        "k": 12,
+        "reliability": 0.6099,
+        "coarse_purity": 0.8588
+      }
+    ],
+    "spearman_reliability_vs_purity": 0.7485,
+    "p_value": 1.6862072709798017e-05,
+    "reading": "what is reproducibly true about a player, in passing-network terms, is their position; a vocabulary can reproduce across matches or be something other than position, but not both"
+  },
+  "holm_adjusted": {
+    "substitution_test": 0.017636
+  },
+  "raw_p": {
+    "substitution_test": 0.01763644719207906
+  },
+  "verdict": "all four repairs failed; the frontier they trace is the finding",
+  "resources": [
+    {
+      "name": "module2-substitution",
+      "seconds": 150.39,
+      "peak_rss_mb": 1556.5,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    },
+    {
+      "name": "module2-contrastive",
+      "seconds": 1.79,
+      "peak_rss_mb": 1983.9,
+      "gpu_peak_mb": 0.0,
+      "device": "mps (Apple Silicon)"
+    }
+  ]
+}

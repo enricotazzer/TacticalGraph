@@ -61,11 +61,18 @@ PHASES: tuple[Phase, ...] = (
     # Blurbs stay corpus-neutral: this table is shown for whichever bundle is loaded, so a
     # figure quoted here (760 matches, 4.8x lift) would be wrong on the other corpus. Exact
     # numbers belong on the module pages, which read them from that bundle's own reports.
+    Phase(0, "League-wide baseline", True,
+          "What the open corpus can and cannot say about modern football. Twenty complete "
+          "competition-seasons, audited before use: four men's leagues that all share 2015/16, "
+          "and the FA WSL's four seasons -- the only genuine season panel in the data."),
     Phase(1, "Data ingestion & graph representation", True,
           "Provider data harmonised into SPADL; passing networks built per team-match and per "
           "15-minute window."),
-    Phase(2, "Player centrality & functional role", True,
-          "Classical centrality baseline plus GraphSAGE role embeddings, with ablations."),
+    Phase(2, "Player centrality, functional role & team fingerprint", True,
+          "Classical centrality baseline plus GraphSAGE role embeddings, with ablations -- and "
+          "the team-level extension across four leagues. Two of its three deliverables did not "
+          "survive their own tests: the role vocabulary is 87% the label it was supervised on, "
+          "and nothing measured predicts how a team plays without a given player."),
     Phase(3, "Match result prediction (GNN + Transformer)", True,
           "Baseline ladder built. The graph model starts as a frozen B1 and learns a correction; "
           "at ten seeds it is statistically indistinguishable from B1 on the primary corpus "

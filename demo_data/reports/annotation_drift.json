@@ -1,0 +1,402 @@
+{
+  "panel": [
+    "fa_womens_super_league_2018_2019",
+    "fa_womens_super_league_2019_2020",
+    "fa_womens_super_league_2020_2021",
+    "fa_womens_super_league_2023_2024"
+  ],
+  "seasons": [
+    "2018-2019",
+    "2019-2020",
+    "2020-2021",
+    "2023-2024"
+  ],
+  "providers": [
+    "statsbomb",
+    "statsbomb",
+    "statsbomb",
+    "statsbomb"
+  ],
+  "rule": {
+    "comparable_band": 1.33,
+    "definition": "max/min per-match rate across the panel <= band",
+    "preregistered": "fixed before the gate was run; the same band this repo applies to the two Serie A providers",
+    "interpretation": "a flagged type is not proven to be an annotation artefact; it is declared uninterpretable across seasons, and no trend is drawn from a metric that depends on it"
+  },
+  "flagged_types": [
+    "freekick_crossed",
+    "freekick_short",
+    "interception",
+    "keeper_claim",
+    "keeper_punch",
+    "shot_freekick",
+    "shot_penalty"
+  ],
+  "metric_verdicts": {
+    "ppda": {
+      "flagged_by_component": {
+        "opponent_passes": [
+          "freekick_short"
+        ],
+        "defensive_actions": [
+          "interception"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "passes": {
+      "flagged_by_component": {
+        "passes": [
+          "freekick_short"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "pass_length_mean": {
+      "flagged_by_component": {
+        "passes": [
+          "freekick_short"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "progressive_pass_share": {
+      "flagged_by_component": {
+        "passes": [
+          "freekick_short"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "pass_entropy": {
+      "flagged_by_component": {
+        "passes": [
+          "freekick_short"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "shots": {
+      "flagged_by_component": {
+        "shots": [
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "shot_distance_mean": {
+      "flagged_by_component": {
+        "shots": [
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "box_shot_share": {
+      "flagged_by_component": {
+        "shots": [
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "set_piece_shot_share": {
+      "flagged_by_component": {
+        "shots": [
+          "shot_freekick",
+          "shot_penalty"
+        ],
+        "chain_origins": [
+          "freekick_crossed",
+          "freekick_short",
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": false,
+      "verdict": "flagged"
+    },
+    "positional_spread_x": {
+      "flagged_by_component": {
+        "all_actions": [
+          "freekick_crossed",
+          "freekick_short",
+          "interception",
+          "keeper_claim",
+          "keeper_punch",
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": true,
+      "verdict": "flagged"
+    },
+    "positional_spread_y": {
+      "flagged_by_component": {
+        "all_actions": [
+          "freekick_crossed",
+          "freekick_short",
+          "interception",
+          "keeper_claim",
+          "keeper_punch",
+          "shot_freekick",
+          "shot_penalty"
+        ]
+      },
+      "depends_on_all_types": true,
+      "verdict": "flagged"
+    }
+  },
+  "metric_materiality": {
+    "ppda": 0.3095,
+    "passes": 0.011,
+    "pass_length_mean": 0.011,
+    "progressive_pass_share": 0.011,
+    "pass_entropy": 0.011,
+    "shots": 0.0369,
+    "shot_distance_mean": 0.0369,
+    "box_shot_share": 0.0369,
+    "set_piece_shot_share": 0.6987,
+    "positional_spread_x": 0.0274,
+    "positional_spread_y": 0.0274
+  },
+  "comparable_types": [
+    "bad_touch",
+    "clearance",
+    "corner_crossed",
+    "corner_short",
+    "cross",
+    "dribble",
+    "foul",
+    "goalkick",
+    "keeper_save",
+    "pass",
+    "shot",
+    "tackle",
+    "take_on",
+    "throw_in"
+  ],
+  "table": [
+    {
+      "type_name": "shot_freekick",
+      "fa_womens_super_league_2018_2019": 0.9,
+      "fa_womens_super_league_2019_2020": 0.8,
+      "fa_womens_super_league_2020_2021": 0.72,
+      "fa_womens_super_league_2023_2024": 0.48,
+      "max_over_min": 1.85,
+      "largest_adjacent_jump": 1.48,
+      "comparable": false
+    },
+    {
+      "type_name": "shot_penalty",
+      "fa_womens_super_league_2018_2019": 0.22,
+      "fa_womens_super_league_2019_2020": 0.25,
+      "fa_womens_super_league_2020_2021": 0.27,
+      "fa_womens_super_league_2023_2024": 0.17,
+      "max_over_min": 1.58,
+      "largest_adjacent_jump": 1.58,
+      "comparable": false
+    },
+    {
+      "type_name": "interception",
+      "fa_womens_super_league_2018_2019": 24.09,
+      "fa_womens_super_league_2019_2020": 22.02,
+      "fa_womens_super_league_2020_2021": 34.02,
+      "fa_womens_super_league_2023_2024": 28.88,
+      "max_over_min": 1.54,
+      "largest_adjacent_jump": 1.54,
+      "comparable": false
+    },
+    {
+      "type_name": "freekick_crossed",
+      "fa_womens_super_league_2018_2019": 12.12,
+      "fa_womens_super_league_2019_2020": 11.09,
+      "fa_womens_super_league_2020_2021": 10.71,
+      "fa_womens_super_league_2023_2024": 8.52,
+      "max_over_min": 1.42,
+      "largest_adjacent_jump": 1.26,
+      "comparable": false
+    },
+    {
+      "type_name": "keeper_punch",
+      "fa_womens_super_league_2018_2019": 0.91,
+      "fa_womens_super_league_2019_2020": 1.29,
+      "fa_womens_super_league_2020_2021": 1.27,
+      "fa_womens_super_league_2023_2024": 1.11,
+      "max_over_min": 1.42,
+      "largest_adjacent_jump": 1.42,
+      "comparable": false
+    },
+    {
+      "type_name": "freekick_short",
+      "fa_womens_super_league_2018_2019": 8.73,
+      "fa_womens_super_league_2019_2020": 10.45,
+      "fa_womens_super_league_2020_2021": 9.63,
+      "fa_womens_super_league_2023_2024": 11.89,
+      "max_over_min": 1.36,
+      "largest_adjacent_jump": 1.23,
+      "comparable": false
+    },
+    {
+      "type_name": "keeper_claim",
+      "fa_womens_super_league_2018_2019": 3.7,
+      "fa_womens_super_league_2019_2020": 3.49,
+      "fa_womens_super_league_2020_2021": 3.85,
+      "fa_womens_super_league_2023_2024": 4.72,
+      "max_over_min": 1.35,
+      "largest_adjacent_jump": 1.22,
+      "comparable": false
+    },
+    {
+      "type_name": "throw_in",
+      "fa_womens_super_league_2018_2019": 60.28,
+      "fa_womens_super_league_2019_2020": 58.17,
+      "fa_womens_super_league_2020_2021": 55.73,
+      "fa_womens_super_league_2023_2024": 47.33,
+      "max_over_min": 1.27,
+      "largest_adjacent_jump": 1.18,
+      "comparable": true
+    },
+    {
+      "type_name": "corner_short",
+      "fa_womens_super_league_2018_2019": 2.05,
+      "fa_womens_super_league_2019_2020": 2.55,
+      "fa_womens_super_league_2020_2021": 2.02,
+      "fa_womens_super_league_2023_2024": 2.09,
+      "max_over_min": 1.27,
+      "largest_adjacent_jump": 1.27,
+      "comparable": true
+    },
+    {
+      "type_name": "keeper_save",
+      "fa_womens_super_league_2018_2019": 6.9,
+      "fa_womens_super_league_2019_2020": 6.06,
+      "fa_womens_super_league_2020_2021": 5.53,
+      "fa_womens_super_league_2023_2024": 6.7,
+      "max_over_min": 1.25,
+      "largest_adjacent_jump": 1.21,
+      "comparable": true
+    },
+    {
+      "type_name": "goalkick",
+      "fa_womens_super_league_2018_2019": 17.51,
+      "fa_womens_super_league_2019_2020": 18.06,
+      "fa_womens_super_league_2020_2021": 17.31,
+      "fa_womens_super_league_2023_2024": 14.6,
+      "max_over_min": 1.24,
+      "largest_adjacent_jump": 1.19,
+      "comparable": true
+    },
+    {
+      "type_name": "clearance",
+      "fa_womens_super_league_2018_2019": 49.72,
+      "fa_womens_super_league_2019_2020": 56.68,
+      "fa_womens_super_league_2020_2021": 52.83,
+      "fa_womens_super_league_2023_2024": 45.76,
+      "max_over_min": 1.24,
+      "largest_adjacent_jump": 1.15,
+      "comparable": true
+    },
+    {
+      "type_name": "take_on",
+      "fa_womens_super_league_2018_2019": 35.81,
+      "fa_womens_super_league_2019_2020": 36.69,
+      "fa_womens_super_league_2020_2021": 36.22,
+      "fa_womens_super_league_2023_2024": 30.95,
+      "max_over_min": 1.19,
+      "largest_adjacent_jump": 1.17,
+      "comparable": true
+    },
+    {
+      "type_name": "pass",
+      "fa_womens_super_league_2018_2019": 778.37,
+      "fa_womens_super_league_2019_2020": 772.22,
+      "fa_womens_super_league_2020_2021": 798.8,
+      "fa_womens_super_league_2023_2024": 895.47,
+      "max_over_min": 1.16,
+      "largest_adjacent_jump": 1.12,
+      "comparable": true
+    },
+    {
+      "type_name": "dribble",
+      "fa_womens_super_league_2018_2019": 779.17,
+      "fa_womens_super_league_2019_2020": 768.1,
+      "fa_womens_super_league_2020_2021": 758.6,
+      "fa_womens_super_league_2023_2024": 863.27,
+      "max_over_min": 1.14,
+      "largest_adjacent_jump": 1.14,
+      "comparable": true
+    },
+    {
+      "type_name": "cross",
+      "fa_womens_super_league_2018_2019": 19.0,
+      "fa_womens_super_league_2019_2020": 20.09,
+      "fa_womens_super_league_2020_2021": 20.29,
+      "fa_womens_super_league_2023_2024": 21.12,
+      "max_over_min": 1.11,
+      "largest_adjacent_jump": 1.06,
+      "comparable": true
+    },
+    {
+      "type_name": "corner_crossed",
+      "fa_womens_super_league_2018_2019": 6.9,
+      "fa_womens_super_league_2019_2020": 6.91,
+      "fa_womens_super_league_2020_2021": 7.31,
+      "fa_womens_super_league_2023_2024": 7.67,
+      "max_over_min": 1.11,
+      "largest_adjacent_jump": 1.06,
+      "comparable": true
+    },
+    {
+      "type_name": "shot",
+      "fa_womens_super_league_2018_2019": 25.2,
+      "fa_womens_super_league_2019_2020": 24.49,
+      "fa_womens_super_league_2020_2021": 23.8,
+      "fa_womens_super_league_2023_2024": 26.08,
+      "max_over_min": 1.1,
+      "largest_adjacent_jump": 1.1,
+      "comparable": true
+    },
+    {
+      "type_name": "foul",
+      "fa_womens_super_league_2018_2019": 19.65,
+      "fa_womens_super_league_2019_2020": 20.99,
+      "fa_womens_super_league_2020_2021": 20.0,
+      "fa_womens_super_league_2023_2024": 19.43,
+      "max_over_min": 1.08,
+      "largest_adjacent_jump": 1.07,
+      "comparable": true
+    },
+    {
+      "type_name": "tackle",
+      "fa_womens_super_league_2018_2019": 39.82,
+      "fa_womens_super_league_2019_2020": 41.52,
+      "fa_womens_super_league_2020_2021": 41.08,
+      "fa_womens_super_league_2023_2024": 40.75,
+      "max_over_min": 1.04,
+      "largest_adjacent_jump": 1.04,
+      "comparable": true
+    },
+    {
+      "type_name": "bad_touch",
+      "fa_womens_super_league_2018_2019": 33.67,
+      "fa_womens_super_league_2019_2020": 33.03,
+      "fa_womens_super_league_2020_2021": 32.66,
+      "fa_womens_super_league_2023_2024": 33.61,
+      "max_over_min": 1.03,
+      "largest_adjacent_jump": 1.03,
+      "comparable": true
+    }
+  ]
+}
