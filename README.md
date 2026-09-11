@@ -11,6 +11,9 @@ baseline every later module compares a team against — 3,220 matches, each comp
 audited as complete before use. Module 2 now extends to the **team** level across the four
 complete 2015/16 leagues (1,517 matches, 80 teams), where two of its three deliverables did not
 survive their own pre-registered tests — see [`docs/MODULE2_TEAM_ROLES.md`](docs/MODULE2_TEAM_ROLES.md).
+Module 4 extends to a **per-team playbook** on the same four-league pool, with 290 of 5,760
+pre-declared comparisons surviving Benjamini-Hochberg correction against a team-label
+permutation control — see [`docs/MODULE3_PLAYBOOK.md`](docs/MODULE3_PLAYBOOK.md).
 Then: data ingestion, passing network construction,
 the classical centrality baseline, GNN functional-role embeddings, in-match result prediction
 (baseline ladder vs GNN+Transformer), recurring tactical pattern discovery, and pass completion
@@ -191,6 +194,49 @@ instead, where Module 3 measured a validation-winner/test anti-correlation of ρ
 **Not delivered, and stated rather than omitted:** how a player's role changes *across teams*
 (within one season nobody transfers; the only route confounds the team change with a provider
 change), and "which opponent roles to disrupt" (it needs the load-bearing ranking, which failed).
+
+---
+
+## Module 3 (brief numbering) — the team playbook, and the multiplicity it survives
+
+Built on the same four-league pool as Module 2 — **1,517 matches, 80 teams, 198,441 chains**,
+base shot rate 14.5%. Full argument: [`docs/MODULE3_PLAYBOOK.md`](docs/MODULE3_PLAYBOOK.md).
+
+**A playbook is thousands of comparisons, declared as one family before any p-value existed.**
+80 teams × 8 clusters (the published k, not re-tuned) × (1 signature + 7 condition levels + 1
+success) = **5,760 tests**. Uncorrected, roughly 288 fire by chance alone — a playbook without a
+stated correction is a list of coincidences with a coach's name on it. **Benjamini-Hochberg at
+q=0.05** controls the false-discovery rate across the whole family: **290 of 5,760 survive**
+(5.0%), covering 70 of 80 teams. Untested cells (<30 chains either side, 0 here) are counted in
+the family total but excluded from correction, never folded silently into the same table.
+
+**The negative control caught a real bug, and it is the module's transferable lesson.** The
+first version of the team-label permutation shuffled *whole seasons* — team 24's entire 38-game
+identity swapped with team 31's. That is a bijection on labels: it produces the exact same
+multiset of p-values, just attached to different team_id values, so the surviving count after
+correction was **identical to the real run on every one of 30 draws**. Season-level relabeling
+is a statistical no-op, not a null. The fix shuffles at **team-match granularity** — one game's
+worth of one team's chains, moved as a unit, never across leagues — which destroys the
+within-team, across-games consistency a genuine signature depends on. Under the corrected
+permutation: real survival (290) sits well above the mean of 50 permuted draws (67.5) and above
+every single one of them (max 117) — a clean pass.
+
+**Coherence is measured, and it is real but modest.** Clustering runs on 14 purely geometric
+features, so a chain's action-type sequence — first token dropped, since
+`started_with_set_piece` is a direct function of exactly that token — is genuinely held out.
+Chains sharing a cluster match their own cluster's action-grammar bigram profile at cosine
+**0.865**, against **0.851** for a random other cluster: a lift of **0.014** (p=0.0066 against a
+label-permutation null). The clusters describe something beyond the coordinates that built
+them; the effect is real and small.
+
+**Descriptive only.** The playbook reports which patterns a team over-uses and under which
+conditions — never a generated counter-tactic. Nothing in this corpus records whether a counter
+would have worked, the same discipline Module 2 applied to "which opponent roles to disrupt"
+after its own load-bearing claim failed testing.
+
+**Not delivered, stated rather than attempted:** pressing triggers (out-of-possession; already
+measured as unbuildable from event data) and an era comparison (one season exists — Module 0's
+finding; a four-league comparison is reported on this axis instead).
 
 ---
 

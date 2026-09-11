@@ -77,9 +77,12 @@ PHASES: tuple[Phase, ...] = (
           "Baseline ladder built. The graph model starts as a frozen B1 and learns a correction; "
           "at ten seeds it is statistically indistinguishable from B1 on the primary corpus "
           "(0/10 significant) with the point estimate slightly against it."),
-    Phase(4, "Recurring tactical patterns", True,
+    Phase(4, "Recurring tactical patterns & team playbook", True,
           "Chains clustered two ways; the interpretable baseline beats the learned encoder. "
-          "Human review pending."),
+          "Extended to a per-team playbook across four leagues: 290 of 5,760 declared "
+          "comparisons survive Benjamini-Hochberg correction, verified against a team-label "
+          "permutation control. Human review of the clusters themselves is pending; an "
+          "automated action-grammar coherence check finds a small, statistically real effect."),
     Phase(5, "Pass completion & pass choice (360)", True,
           "Built on a third corpus, the World Cup 2022, which is the only one here with 360 "
           "freeze frames. The completion model is the result -- it has a real observed label; "

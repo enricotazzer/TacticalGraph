@@ -280,7 +280,49 @@ and ball circulation is where people stand. Escaping it needs a different relati
 movement, defensive positioning -- which is what tracking provides and event data does not.
 See the tracking note in the corpus strategy section.
 
-## Known gaps in the graph representation
+## Module 3 (brief numbering) -- the team playbook: IMPLEMENTED
+
+Built on the same four-league pool as Module 2 (1,517 matches, 80 teams), pattern usage
+conditioned on game state, venue and substitution timing. Full argument in
+[MODULE3_PLAYBOOK.md](MODULE3_PLAYBOOK.md). What to carry forward:
+
+- **A playbook is a multiple-comparisons problem, and it is declared as one.** 80 teams x 8
+  clusters x (1 signature + 7 condition levels + 1 success) = **5,760 tests**, fixed before any
+  p-value existed. Uncorrected, roughly 288 fire by chance alone. Benjamini-Hochberg at q=0.05
+  controls the false-discovery rate across the whole declared family (not per block, which
+  would let each block spend its own 5% budget and understate the effective rate); undersized
+  cells (<30 chains either side) are counted in the family total but excluded from correction
+  and reported as `not_tested` rather than folded silently into the same table.
+
+- **The negative control caught a real bug, and it is the module's transferable lesson.** The
+  first version of `permute_team_labels` shuffled whole SEASONS -- team 24's entire 38-game
+  identity swapped with team 31's. That is a bijection on labels: it produces the exact same
+  multiset of p-values, just attached to different team_id values, so the surviving count after
+  correction was identical to the real run on **every one of 30 draws**. Season-level relabeling
+  is a statistical no-op, not a null. The fix shuffles at **team-match granularity** (one game's
+  worth of one team's chains, moved as a unit, never across leagues) -- this destroys the
+  within-team, across-games consistency a genuine signature depends on while preserving every
+  cell-size guarantee. Under the corrected permutation, real survival sits well above the
+  maximum of many permuted draws, a clean pass.
+
+- **Coherence is measured, and it is real but modest.** Clustering runs on 14 purely geometric
+  features, so a chain's action-type sequence (with the first token dropped, since
+  `started_with_set_piece` is a function of exactly that token and is one of the fourteen)
+  is genuinely held out. Chains sharing a cluster match their own cluster's action-grammar
+  bigram profile more than a random other cluster's, against a label-permutation null -- a
+  small but statistically robust lift. The clusters describe something beyond the coordinates
+  that built them; the effect size is not large.
+
+- **Descriptive only, by design.** The playbook reports over-used patterns and their
+  conditions, never a generated counter-tactic -- the same discipline Module 2 applied to
+  "which opponent roles to disrupt" after its own load-bearing claim failed testing. Nothing in
+  this corpus records whether a counter would have worked.
+
+- **Two brief deliverables this corpus cannot support**: pressing triggers (out-of-possession;
+  already measured as unbuildable from event data) and an era comparison (one season exists;
+  Module 0's finding). A four-league comparison is reported on this axis instead.
+
+## Known gaps in the graph representation## Known gaps in the graph representation
 
 Raised during review. Item 1's four candidate fixes are now all built and measured; items 2-4 are
 not. These are real limitations, not speculation — the measurements behind them are in

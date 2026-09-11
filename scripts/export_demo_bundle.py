@@ -68,6 +68,13 @@ COPY_TABLES: tuple[tuple[str, str], ...] = (
     # the four failures traced out.
     ("models/module2_substitution_effects.parquet", "module2_substitution_effects.parquet"),
     ("models/module2_frontier.parquet", "module2_frontier.parquet"),
+    # Module 3's playbook: the surviving claims after Benjamini-Hochberg correction, the
+    # top-N over-used signature per team, and the chain-instance timestamps for video review
+    # behind every surviving signature. All three ship so a reader can check the family rather
+    # than take the surviving count on trust.
+    ("models/module3_playbook.parquet", "module3_playbook.parquet"),
+    ("models/module3_top_signatures.parquet", "module3_top_signatures.parquet"),
+    ("models/module3_pattern_timestamps.parquet", "module3_pattern_timestamps.parquet"),
 )
 
 # The full chain table is 109,912 rows / 6.2 MB. The app reads every *headline* number from the

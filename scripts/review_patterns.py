@@ -1,18 +1,23 @@
 #!/usr/bin/env python
-"""Module 4's human-review harness.
+"""Module 4's human-review harness -- single-corpus or, with `--pool`, the four-league playbook.
 
 The project's validation plan calls for sampling discovered patterns and judging whether they
 are tactically sensible. That judgement needs a person -- it is not something this script (or
 its author) can do -- so the script prepares everything a reviewer needs and leaves the
 verdict column blank:
 
-    reports/pattern_review_sheet.csv     N chains per cluster, with match and timestamp
-    figures/pattern_clusters/*.png       the sampled chains drawn on a pitch
+    reports/pattern_review_sheet_<representation>.csv     N chains per cluster, match + timestamp
+    figures/pattern_clusters/*.png                        the sampled chains drawn on a pitch
 
 Fill in `sensible_y_n` (and optionally `reviewer_note`), and the README reports the resulting
 proportion. Until then the README states the step as pending rather than implying it happened.
 
     python scripts/review_patterns.py --representation hand-crafted --per-cluster 6
+    python scripts/review_patterns.py --pool --per-cluster 6   # Module 3's four-league playbook
+
+`--pool` reuses `analysis.playbook`'s own chain table and k=8 clustering rather than a second
+implementation, so a reviewer judges the exact chains the family of significance tests scored
+-- not a fresh sample that happens to use the same feature set.
 """
 
 from __future__ import annotations
@@ -20,6 +25,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -70,21 +76,8 @@ def draw_chain(ax, chain_actions: pd.DataFrame, title: str) -> None:
     ax.set_title(title, fontsize=7)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--representation", default="hand-crafted",
-                        help="cluster column suffix, e.g. hand-crafted or gru-autoencoder")
-    parser.add_argument("--per-cluster", type=int, default=6)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument(
-        "--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA),
-        help="which competition corpus to use (default: %(default)s)",
-    )
-    args = parser.parse_args()
-
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)-7s | %(message)s", datefmt="%H:%M:%S"
-    )
+def _load_single_corpus(args) -> tuple[pd.DataFrame, str, Callable[[str, int], str], pd.DataFrame, pd.DataFrame, Path, Path]:
+    """The original single-corpus path: `module4_chains.parquet` for one corpus."""
     paths = Paths.load(args.corpus).ensure()
     club = club_labeller(paths)
 
@@ -100,12 +93,73 @@ def main() -> int:
         available = [c.replace("cluster_", "") for c in chains.columns if c.startswith("cluster_")]
         raise ValueError(f"no clustering {args.representation!r}; available: {available}")
 
+    games = read_games(paths).set_index("game_id")
+    actions = read_actions(paths)
+    destination = paths.reports / f"pattern_review_sheet_{args.representation}.csv"
+    figure_dir = paths.figures / "pattern_clusters"
+    return chains, column, club, games, actions, destination, figure_dir
+
+
+def _load_pool(args) -> tuple[pd.DataFrame, str, Callable[[str, int], str], pd.DataFrame, pd.DataFrame, Path, Path]:
+    """Module 3's four-league playbook: the exact chains and clustering the family scores."""
+    from tacticalgraph.analysis import playbook as pb
+
+    actions, games, fold = pb.load_playbook_pool()
+    chains = pb.build_playbook_chains(actions, games, fold)
+    labels = pb.fit_playbook_clusters(chains)
+    chains = chains.assign(cluster_pool=labels)
+
+    names = pb.team_names()
+
+    def club(provider: str, team_id: int) -> str:  # noqa: ARG001 -- provider unused, kept for interface parity
+        return names.get(int(team_id), f"team {team_id}")
+
+    report_paths = Paths.load(args.report_corpus).ensure()
+    destination = report_paths.reports / "pattern_review_sheet_pool.csv"
+    figure_dir = report_paths.figures / "pattern_clusters_pool"
+    return chains, "cluster_pool", club, games.set_index("game_id"), actions, destination, figure_dir
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--representation", default="hand-crafted",
+                        help="cluster column suffix, e.g. hand-crafted or gru-autoencoder "
+                             "(ignored with --pool, which always uses the k=8 pool clustering)")
+    parser.add_argument("--per-cluster", type=int, default=6)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--corpus", default=DEFAULT_CORPUS, choices=sorted(CORPORA),
+        help="which competition corpus to use (default: %(default)s); ignored with --pool",
+    )
+    parser.add_argument(
+        "--pool", action="store_true",
+        help="review Module 3's four-league playbook clustering instead of one corpus's "
+             "single-corpus Module 4 output",
+    )
+    parser.add_argument(
+        "--report-corpus", default="premier_league",
+        help="with --pool, whose reports/figures directory the cross-corpus sheet lands in "
+             "(default: %(default)s) -- the arrangement Module 0 and Module 2 both use",
+    )
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)-7s | %(message)s", datefmt="%H:%M:%S"
+    )
+    if args.pool:
+        args.representation = "pool"
+        chains, column, club, games, actions, destination, figure_dir = _load_pool(args)
+    else:
+        chains, column, club, games, actions, destination, figure_dir = _load_single_corpus(args)
+
     profile = cluster_profiles(chains, chains[column].to_numpy())
     labels = dict(zip(profile["cluster"], profile["label"]))
     shot_rates = dict(zip(profile["cluster"], profile["shot_rate"]))
 
     # Sample from the TEST fold: patterns are only interesting if they hold on unseen data.
-    pool = chains[chains["fold"] == "test"]
+    # The pool path does not attach a `fold` column to every chain the same way the
+    # single-corpus path does here -- `build_playbook_chains` does, so this still applies.
+    pool = chains[chains["fold"] == "test"] if "fold" in chains.columns else chains
     if pool.empty:
         pool = chains
     # Sample per cluster by building indices directly: `groupby(...).sample(n=...)` raises when
@@ -119,7 +173,6 @@ def main() -> int:
     # representation names contain hyphens -- so read the cluster ids from an array instead.
     sample_clusters = sample[column].to_numpy()
 
-    games = read_games(paths).set_index("game_id")
     rows = []
     for position, row in enumerate(sample.itertuples(index=False)):
         game = games.loc[row.game_id]
@@ -152,13 +205,12 @@ def main() -> int:
         )
     sheet = pd.DataFrame(rows).sort_values(["cluster", "minute"]).reset_index(drop=True)
 
-    destination = paths.reports / f"pattern_review_sheet_{args.representation}.csv"
+    destination.parent.mkdir(parents=True, exist_ok=True)
     sheet.to_csv(destination, index=False)
     log.info("wrote %s (%d chains across %d clusters)",
              destination, len(sheet), sheet["cluster"].nunique())
 
     # ------------------------------------------------------------------ figures
-    actions = read_actions(paths)
     wanted = set(map(tuple, sample[["game_id", "possession_id"]].to_numpy()))
     relevant = actions[
         [
@@ -167,7 +219,6 @@ def main() -> int:
         ]
     ]
 
-    figure_dir = paths.figures / "pattern_clusters"
     figure_dir.mkdir(parents=True, exist_ok=True)
 
     import numpy as np
