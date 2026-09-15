@@ -19,8 +19,10 @@ from tacticalgraph.data.roles import (
     wyscout_to_coarse,
 )
 from tacticalgraph.graphs.passing_network import (
+    GATE_FLAGGED_PASS_TYPES,
     build_match_networks,
     build_team_network,
+    build_windowed_networks,
     networks_to_frames,
     player_minutes_from_actions,
     window_bounds,
@@ -126,6 +128,42 @@ def test_window_bounds_are_15min_sliding_on_a_5min_stride():
     assert bounds[1] == (5.0, 20.0)
     assert bounds[-1] == (75.0, 90.0)
     assert len(bounds) == 16
+
+
+def test_windowed_networks_honour_the_open_play_exclusion():
+    """Module 4's four-league pool needs the gate-flagged pass types gone from *windowed* graphs.
+
+    `build_windowed_networks` ignored `exclude_types` entirely until Module 4 needed it, so the
+    pool would have trained on tables that still carried the two pass types Module 0's gate
+    flags on exactly the cross-league axis being pooled. Negative control: drop the
+    `exclude_types=` forward in `build_windowed_networks` and the strict inequality below fails,
+    because the two edge tables become identical.
+    """
+    actions = fixture_actions()
+    # Two of team 1's six passes become a gate-flagged type.
+    actions.loc[actions.index[[1, 4]], "type_name"] = "corner_short"
+
+    _, plain_edges = networks_to_frames(build_windowed_networks(actions))
+    _, open_play_edges = networks_to_frames(
+        build_windowed_networks(actions, exclude_types=GATE_FLAGGED_PASS_TYPES)
+    )
+
+    assert open_play_edges["weight"].sum() < plain_edges["weight"].sum()
+    assert not open_play_edges.empty, "the exclusion emptied the table rather than trimming it"
+
+
+def test_windowed_networks_are_unchanged_when_nothing_is_excluded():
+    """The published Module 3 numbers were measured without the exclusion and must stay reachable.
+
+    The open-play variant is written to a different filename, so this asserts the other half of
+    that guarantee: the default call is byte-for-byte what it always was.
+    """
+    actions = fixture_actions()
+    _, default_edges = networks_to_frames(build_windowed_networks(actions))
+    _, explicit_empty = networks_to_frames(
+        build_windowed_networks(actions, exclude_types=frozenset())
+    )
+    pd.testing.assert_frame_equal(default_edges, explicit_empty)
 
 
 def test_possession_breaks_on_set_piece_and_team_change():

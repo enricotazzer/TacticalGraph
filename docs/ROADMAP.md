@@ -202,8 +202,10 @@ argument in [MODULE2_TEAM_ROLES.md](MODULE2_TEAM_ROLES.md). What to carry forwar
   clusters subdivide within GK/DEF/MID/FWD rather than escaping it -- and its AMI against the
   24-class position (0.469) does not beat what the four-class label scores alone (0.483).
   Clustering the *same 18 features* unsupervised gives 0.54 purity, so the cause is the training
-  signal, not the data. **A self-supervised encoder is the identified next experiment**, and it is
-  the one change most likely to make this module's centrepiece deliverable real.
+  signal, not the data. **A self-supervised encoder was the identified next experiment. It has
+  since been run, and it refuted that diagnosis** -- see Fix 4 below, where a contrastive encoder
+  trained on player identity with no position label in the loss at all reaches 0.868 purity
+  against the supervised encoder's 0.872. The supervision was never the cause.
 
 - **`coarse_purity` had to be added because three other measures agreed and were all misleading.**
   AMI against a 24-class label is capped well below 1 for a 4-to-16-cluster vocabulary, so 0.469
@@ -322,7 +324,7 @@ conditioned on game state, venue and substitution timing. Full argument in
   already measured as unbuildable from event data) and an era comparison (one season exists;
   Module 0's finding). A four-league comparison is reported on this axis instead.
 
-## Known gaps in the graph representation## Known gaps in the graph representation
+## Known gaps in the graph representation
 
 Raised during review. Item 1's four candidate fixes are now all built and measured; items 2-4 are
 not. These are real limitations, not speculation — the measurements behind them are in

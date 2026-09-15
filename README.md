@@ -1008,9 +1008,11 @@ case. What they establish is a mechanism and a hypothesis. Confirming it needs a
 pre-registered run on a split not used to form it — Serie A's within-season control is the
 obvious candidate, and it is untouched by all of this.
 
-Also still worth trying: **xT-weighted edges and shot-chain involvement**, the two graph-enrichment
-items still open in `docs/ROADMAP.md`; and **a larger unit of analysis**, since the ceiling estimate
-leaves only ~0.037 log-loss of headroom under B0 at this corpus size.
+Also still worth trying: **a larger unit of analysis**, since the ceiling estimate leaves only
+~0.037 log-loss of headroom under B0 at this corpus size. The two graph-enrichment items this
+sentence used to name as open — xT-weighted edges and shot-chain involvement — have both since been
+built, and `docs/ROADMAP.md` records each as a failure: xT weighting makes six of seven metrics
+*more* positional, and shot-chain involvement is substantially another volume proxy.
 
 **Two label caveats, reported not hidden.** The derived running scoreline reproduces the
 recorded final score for **758/760 games (99.7%)**; the two failures are Wyscout matches where

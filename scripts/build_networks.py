@@ -79,14 +79,6 @@ def main() -> int:
     suffix = "_openplay" if args.open_play else ""
     if exclude:
         log.info("open-play mode: excluding %s from every network", sorted(exclude))
-        if args.all or args.windowed_only:
-            # Said out loud rather than skipped quietly. The windowed tables feed Module 3,
-            # whose published numbers were measured without this exclusion; regenerating them
-            # here would move a result nobody asked to move.
-            log.warning(
-                "--open-play writes full-match networks only; the windowed tables feed "
-                "Module 3 and are left as published"
-            )
 
     if args.all or args.full_only:
         started = time.perf_counter()
@@ -107,14 +99,17 @@ def main() -> int:
             len(edges) / len(networks),
         )
 
-    if (args.all or args.windowed_only) and not args.open_play:
+    # The windowed tables honour `suffix` for the same reason the full ones do: Module 3's
+    # published numbers were measured without the exclusion, and they stay reachable because
+    # the open-play variant lands under a different filename rather than over the top of them.
+    if args.all or args.windowed_only:
         started = time.perf_counter()
         bounds = window_bounds()
         log.info("windowed: %d windows per match %s", len(bounds), bounds[:3])
-        networks = build_windowed_networks(actions)
+        networks = build_windowed_networks(actions, exclude_types=exclude)
         nodes, edges = networks_to_frames(networks)
-        nodes.to_parquet(paths.networks / "windowed_nodes.parquet", index=False)
-        edges.to_parquet(paths.networks / "windowed_edges.parquet", index=False)
+        nodes.to_parquet(paths.networks / f"windowed_nodes{suffix}.parquet", index=False)
+        edges.to_parquet(paths.networks / f"windowed_edges{suffix}.parquet", index=False)
         log.info(
             "windowed networks: %d networks, %d nodes, %d edges in %.1fs "
             "(mean %.1f nodes, %.1f edges per window)",

@@ -14,6 +14,7 @@ import streamlit as st
 
 from _shared import (
     selected_corpus,
+    SEASON_LABEL,
     SPLIT_LABELS,
     club_label,
     get_bundle,
@@ -431,7 +432,17 @@ else:
         )
 
     available = sorted(predictions["game_id"].unique())
-    chosen = st.selectbox("Match (test fold, 2017/18)", available, format_func=label)
+    # The season is read from the rows on screen rather than hardcoded. This label used to say
+    # "2017/18", which is Serie A's test season, and it was rendered unchanged over the Premier
+    # League bundle's 2015/16 matches -- a wrong season printed beside correct numbers.
+    seasons = sorted({
+        str(games.loc[g, "season"]) for g in available if g in games.index
+    })
+    season_label = ", ".join(SEASON_LABEL.get(s, s).split(" · ")[0] for s in seasons)
+    chosen = st.selectbox(
+        f"Match (test fold{f', {season_label}' if season_label else ''})",
+        available, format_func=label,
+    )
     match = predictions[predictions["game_id"] == chosen].sort_values("window_index")
 
     model_pick = st.radio(

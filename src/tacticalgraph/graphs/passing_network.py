@@ -284,12 +284,17 @@ def build_windowed_networks(
     actions: pd.DataFrame,
     window_minutes: float = WINDOW_MINUTES,
     stride_minutes: float = STRIDE_MINUTES,
+    exclude_types: frozenset[str] = frozenset(),
 ) -> list[TeamNetwork]:
     """Windowed networks for Module 3's graph sequence.
 
     The minute filter is *not* applied here: within a 15-minute window nobody has 20
     minutes of play, so the full-match eligibility rule would empty every graph. Sparsity
     within a window is handled by the window length itself.
+
+    `exclude_types` is forwarded to `build_team_network` unchanged, so the windowed tables
+    can carry the same open-play exclusion the full-match tables use for the four-league
+    pool. It defaults to empty, which is the published Module 3 behaviour.
     """
     bounds = window_bounds(window_minutes, stride_minutes)
     networks = []
@@ -313,6 +318,7 @@ def build_windowed_networks(
                         provider=str(provider),
                         window_index=window_index,
                         apply_minute_filter=False,
+                        exclude_types=exclude_types,
                     )
                 )
     return networks

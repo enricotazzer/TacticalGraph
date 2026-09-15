@@ -94,3 +94,41 @@ def test_unpinned_runs_still_sweep_everything() -> None:
         assert ast.literal_eval(default.value) is None
         return
     raise AssertionError("no --capacity argument found in train_outcome.py")
+
+
+# ------------------------------------------------------- the pooled driver shares one grid
+
+POOL_SCRIPT = REPO_ROOT / "scripts" / "train_outcome_pool.py"
+
+
+def test_the_pooled_driver_does_not_define_a_second_capacity_grid() -> None:
+    """Module 4 sweeps the same three models Module 3 published, or "medium" means two things.
+
+    A second literal grid keeps every flag working and every report readable while quietly
+    making the two modules' arms incomparable -- the same failure this file was written for,
+    one script along. Negative control: paste the grid back into `train_outcome_pool.py` as a
+    module-level literal and this fails.
+    """
+    tree = ast.parse(POOL_SCRIPT.read_text())
+    for node in tree.body:
+        target = getattr(node, "target", None)
+        assert not (
+            isinstance(node, ast.AnnAssign) and getattr(target, "id", "") == "CAPACITY_GRID"
+        ), "train_outcome_pool.py defines its own CAPACITY_GRID; import it instead"
+        if isinstance(node, ast.Assign):
+            names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+            assert "CAPACITY_GRID" not in names, (
+                "train_outcome_pool.py defines its own CAPACITY_GRID; import it instead"
+            )
+
+
+def test_the_pooled_driver_imports_the_named_grid() -> None:
+    """Sharing has to be visible in the source, not just true at run time."""
+    tree = ast.parse(POOL_SCRIPT.read_text())
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "train_outcome"
+        for alias in node.names
+    }
+    assert {"CAPACITY_GRID", "CHECKPOINT_WEIGHT_SCHEMES"} <= imported

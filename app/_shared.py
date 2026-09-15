@@ -62,7 +62,7 @@ PHASES: tuple[Phase, ...] = (
     # figure quoted here (760 matches, 4.8x lift) would be wrong on the other corpus. Exact
     # numbers belong on the module pages, which read them from that bundle's own reports.
     Phase(0, "League-wide baseline", True,
-          "What the open corpus can and cannot say about modern football. Twenty complete "
+          "What the open corpus can and cannot say about modern football. Twenty-two complete "
           "competition-seasons, audited before use: four men's leagues that all share 2015/16, "
           "and the FA WSL's four seasons -- the only genuine season panel in the data."),
     Phase(1, "Data ingestion & graph representation", True,
