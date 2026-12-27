@@ -22,7 +22,12 @@ from tacticalgraph.features.match_state import (
     derive_goals,
     match_outcomes,
 )
-from tacticalgraph.graphs.passing_network import window_bounds
+from tacticalgraph.graphs.passing_network import (
+    build_windowed_networks,
+    match_clock,
+    player_minutes_from_actions,
+    window_bounds,
+)
 
 HOME, AWAY = 1, 2
 
@@ -188,7 +193,7 @@ def test_no_future_leakage_at_any_checkpoint(window_index: int):
     checkpoint = checkpoints()[window_index]
 
     full = build_state_table(actions, outcomes)
-    truncated_actions = actions[action_minutes(actions).to_numpy() <= checkpoint]
+    truncated_actions = actions[match_clock(actions).to_numpy() <= checkpoint]
     truncated = build_state_table(truncated_actions, outcomes)
 
     row_full = full[full["window_index"] == window_index].reset_index(drop=True)
@@ -258,3 +263,66 @@ def test_rolling_form_excludes_the_current_match():
     third = table[(table["game_id"] == 3) & (table["window_index"] == 0)]
     assert float(third["form_ppg_home"].iloc[0]) == pytest.approx(3.0)
     assert float(third["form_gd_home"].iloc[0]) == pytest.approx(5.0)
+
+
+def _event(period: int, minute_in_period: float, team: int = HOME, type_name: str = "shot",
+           result: str = "success") -> dict:
+    return {
+        "game_id": 7, "period_id": period, "time_seconds": minute_in_period * 60,
+        "team_id": team, "player_id": 100 + team, "type_name": type_name,
+        "result_name": result, "start_x": 95.0, "start_y": 34.0, "end_x": 100.0, "end_y": 34.0,
+        "season": "2015-2016", "provider": "statsbomb", "action_id": int(minute_in_period * 10),
+    }
+
+
+def _with(*events: dict) -> pd.DataFrame:
+    frame = pd.concat([make_actions(), pd.DataFrame(list(events))], ignore_index=True)
+    frame["action_id"] = range(len(frame))
+    frame["recipient_id"] = float("nan")
+    frame["recipient_confident"] = False
+    return frame
+
+
+def test_first_half_stoppage_goal_is_known_at_half_time_and_second_half_goal_is_not():
+    actions = _with(_event(1, 47.0), _event(2, 0.5, team=AWAY))
+    state = build_state_table(actions, make_outcomes()).set_index("checkpoint_minute")
+    # make_actions scores for home at 10'; 45+2' is the second, 45:30 is after the break.
+    assert state.loc[45.0, "goals_home"] == 2.0
+    assert state.loc[45.0, "goals_away"] == 0.0
+
+
+def test_windows_never_put_first_half_stoppage_among_second_half_actions():
+    actions = _with(_event(1, 47.0, type_name="pass"), _event(1, 49.0, type_name="pass"))
+    bounds = window_bounds()
+    clock = match_clock(actions)
+    assert (clock[actions["period_id"] == 1] < 45.0).all()
+    assert (clock[actions["period_id"] == 2] >= 45.0).all()
+    # The 45-60 window holds exactly what it would without the stoppage passes.
+    index = bounds.index((45.0, 60.0))
+
+    def touches(frame):
+        return sum(
+            int(n.nodes["actions_all_types"].sum())
+            for n in build_windowed_networks(frame) if n.window_index == index
+        )
+
+    assert touches(actions) == touches(_with())
+
+
+def test_second_half_stoppage_is_pinned_only_when_extra_time_follows():
+    late = _event(2, 48.0)
+    assert match_clock(_with(late)).iloc[-1] == pytest.approx(93.0)
+    assert match_clock(_with(late, _event(3, 1.0))).iloc[-2] < 90.0
+
+
+def test_player_minutes_still_use_elapsed_time():
+    actions = _with(_event(1, 47.0))
+    minutes = player_minutes_from_actions(actions[actions["period_id"] == 1])
+    assert minutes.set_index("team_id").loc[HOME, "last_minute"] == pytest.approx(47.0)
+
+
+def test_shootout_kicks_are_not_goals():
+    actions = _with(_event(5, 1.0, type_name="shot_penalty"),
+                    _event(5, 2.0, team=AWAY, type_name="shot_penalty"),
+                    _event(5, 3.0, result="owngoal"))
+    assert len(derive_goals(actions)) == 3  # the three goals make_actions scores

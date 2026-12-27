@@ -18,6 +18,8 @@ from _shared import (
     SEASON_LABEL,
     build_network,
     club_lookup,
+    csv_download,
+    glossary,
     get_bundle,
     page_header,
     sidebar_provenance,
@@ -36,6 +38,7 @@ page_header(
 )
 sidebar_provenance()
 status_banner(2)
+glossary("embedding", "cluster", "lift", "xT")
 
 
 # ============================================================== ablation + clustering
@@ -342,6 +345,7 @@ leaderboard = filtered.nlargest(20, column)[
 ].round(4)
 leaderboard.columns = ["Player", "Role", "Matches", column, *extra]
 st.dataframe(leaderboard, hide_index=True, width="stretch")
+csv_download(leaderboard, "player_centrality.csv")
 st.caption(
     "Switch **Weighting** to see the limitation directly. On pass volume the list is almost all "
     "midfielders — 84% of the top 50 by `degree_total`, against a 31% population share, and no "
@@ -497,6 +501,9 @@ with tab_similar:
     ].round(4)
     top.columns = ["Player", "Role", "Season", "Matches", "Cosine similarity"]
     st.dataframe(top, hide_index=True, width="stretch")
+    csv_download(
+        top.assign(Reference=target_row["player_name"]), "similar_players.csv"
+    )
     st.caption(
         f"Reference: **{target_row['player_name']}** ({target_row['coarse_role']}, "
         f"{target_row['season']}, {int(target_row['n_matches'])} matches). Similarity is "

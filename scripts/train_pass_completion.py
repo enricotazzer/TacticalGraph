@@ -35,13 +35,17 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
-from tacticalgraph.features.pass_options import FEATURE_SETS  # noqa: E402
+from tacticalgraph.features.pass_options import (  # noqa: E402
+    FEATURE_SETS,
+    PRE_PASS_FEATURE_SETS,
+)
 from tacticalgraph.models.pass_completion import (  # noqa: E402
     baseline_base_rate,
     baseline_length_only,
     fit_completion_model,
     score,
 )
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("pass_completion")
 
@@ -78,6 +82,46 @@ def bootstrap_delta(
         "ci_low": round(float(low), 5),
         "ci_high": round(float(high), 5),
         "significant": bool(low > 0 or high < 0),
+    }
+
+
+# An opponent this close to the recorded end point is, for a failed pass, usually the player who
+# stopped the ball.
+LEAKAGE_RADIUS_M = 1.0
+
+
+def leakage_diagnostic(features: pd.DataFrame) -> dict[str, float]:
+    """Share of failed and of completed passes with an opponent right on the end point."""
+    near = features["nearest_opponent_to_target"] < LEAKAGE_RADIUS_M
+    done = features["completed"] == 1
+    return {
+        "radius_m": LEAKAGE_RADIUS_M,
+        "failed_share": round(float(near[~done].mean()), 5),
+        "completed_share": round(float(near[done].mean()), 5),
+    }
+
+
+def pre_pass_report(
+    train: pd.DataFrame, test: pd.DataFrame, seed: int = 0
+) -> dict[str, object]:
+    """The ablation again with nothing read from the end point (the lower bound)."""
+    labels = test["completed"].to_numpy(dtype=float)
+    groups = test["game_id"].to_numpy()
+    predictions = {
+        name: fit_completion_model(train, columns, seed=seed).predict(test)
+        for name, columns in PRE_PASS_FEATURE_SETS.items()
+    }
+    paired = {
+        f"{name}+360 vs {name}": bootstrap_delta(
+            labels, predictions[f"{name}+360"], predictions[name], groups, seed=seed
+        )
+        for name in ("pre_pass_event", "pre_pass+angle_event")
+    }
+    return {
+        "bound": "lower",
+        "results": [{"model": n, **score(labels, p)} for n, p in predictions.items()],
+        "paired": paired,
+        "sensitivity_only": [n for n in PRE_PASS_FEATURE_SETS if "+angle" in n],
     }
 
 
@@ -138,6 +182,8 @@ def main() -> int:
             model = fit_completion_model(train, columns, seed=args.seed)
             predictions[name] = model.predict(test)
 
+    pre_pass = pre_pass_report(train, test, seed=args.seed)
+
     rows = [{"model": name, **score(labels, p)} for name, p in predictions.items()]
     results = pd.DataFrame(rows)
 
@@ -162,9 +208,14 @@ def main() -> int:
         "test_completion_rate": round(float(labels.mean()), 5),
         "results": rows,
         "paired": paired,
+        # The arms above read the end point, which for a failed pass is where it was stopped.
+        "end_point_bound": "upper",
+        "pre_pass": pre_pass,
+        "leakage_diagnostic": leakage_diagnostic(features),
         "resources": monitor.as_dict(),
     }
     out = out_dir / f"module5_completion_{args.split}_seed{args.seed}.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     print()
@@ -179,6 +230,13 @@ def main() -> int:
         mark = "significant" if stats["significant"] else "n.s."
         print(f"  {label:32s} {stats['delta_log_loss']:+.5f} "
               f"[{stats['ci_low']:+.5f}, {stats['ci_high']:+.5f}]  {mark}")
+    print()
+    print("End-point arms above are an UPPER bound. Pre-pass arms (LOWER bound):")
+    print(pd.DataFrame(pre_pass["results"]).to_string(index=False))
+    for label, stats in pre_pass["paired"].items():
+        print(f"  {label:52s} {stats['delta_log_loss']:+.5f} "
+              f"[{stats['ci_low']:+.5f}, {stats['ci_high']:+.5f}]")
+    print(f"leakage diagnostic: {report['leakage_diagnostic']}")
     print()
     print(f"wrote {out}")
     print(f"resource footprint: {monitor.summary()}")

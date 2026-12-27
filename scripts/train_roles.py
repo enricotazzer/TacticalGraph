@@ -60,6 +60,7 @@ from tacticalgraph.models.role_gnn import (  # noqa: E402
     save_checkpoint,
     train_model,
 )
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("train_roles")
 
@@ -397,6 +398,7 @@ def main() -> int:
         "resources": [r["metrics"]["resources"] for r in results.values()],
     }
     dest = paths.reports / f"module2_roles_{args.split}_seed{args.seed}.json"
+    report["provenance"] = stamp()
     dest.write_text(json.dumps(report, indent=2, default=str))
     print(f"\nwrote {dest}")
 

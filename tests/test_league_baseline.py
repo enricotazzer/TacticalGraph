@@ -12,6 +12,8 @@ These tests pin the distinction, and the orientation assumption PPDA rests on.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -125,3 +127,31 @@ def test_separable_requires_non_overlapping_intervals() -> None:
     assert lb.separable(summary, "ppda", "a", "b")
     assert not lb.separable(summary, "ppda", "a", "c"), "overlapping intervals are not separable"
     assert not lb.separable(summary, "ppda", "a", "missing")
+
+
+def test_shootout_kicks_are_not_counted_as_shots() -> None:
+    actions = pd.DataFrame({"period_id": [1, 4, 5], "type_name": ["shot", "shot", "shot_penalty"]})
+    assert lb._without_shootouts(actions)["period_id"].tolist() == [1, 4]
+
+
+def test_per_team_match_ignores_the_shootout(monkeypatch) -> None:
+    def row(i, team, period, type_name):
+        return {
+            "game_id": 1, "team_id": team, "player_id": 10 * team + i % 2,
+            "recipient_id": 10 * team + (i + 1) % 2, "period_id": period,
+            "type_name": type_name, "possession_id": i, "action_id": i,
+            "start_x": 80.0, "start_y": 30.0 + i, "end_x": 90.0, "end_y": 34.0,
+        }
+
+    actions = pd.DataFrame([
+        row(0, 1, 1, "pass"), row(1, 2, 1, "pass"), row(2, 1, 1, "shot"),
+        row(3, 2, 1, "shot"), row(4, 1, 5, "shot_penalty"), row(5, 2, 5, "shot_penalty"),
+    ])
+    spec = SimpleNamespace(
+        slug="x", label="X", gender="male", competition_format="cup", coverage="complete",
+        seasons=(SimpleNamespace(key="2022", provider="statsbomb"),),
+    )
+    monkeypatch.setattr(lb, "read_actions", lambda *a, **k: actions)
+    monkeypatch.setattr(lb, "read_games", lambda *a, **k: pd.DataFrame({"game_id": [1]}))
+    frame = lb.per_team_match(SimpleNamespace(spec=spec))
+    assert frame["shots"].tolist() == [1, 1]

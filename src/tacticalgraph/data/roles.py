@@ -101,23 +101,6 @@ def wyscout_to_coarse(code: str | None, strict: bool = True) -> str | None:
         return None
 
 
-def add_coarse_role(
-    frame: pd.DataFrame, source_column: str, provider: str, strict: bool = True
-) -> pd.DataFrame:
-    """Add a `coarse_role` column derived from a provider-specific position column."""
-    mapper = statsbomb_to_coarse if provider == "statsbomb" else wyscout_to_coarse
-    out = frame.copy()
-    out["coarse_role"] = [
-        mapper(value, strict=strict) for value in out[source_column].tolist()
-    ]
-    return out
-
-
-def coarse_role_index(roles: pd.Series) -> pd.Series:
-    """Integer-encode coarse roles for a classification head."""
-    return roles.map(ROLE_TO_INDEX).astype("Int64")
-
-
 def verify_mapping_coverage(observed_positions: set[str], provider: str) -> list[str]:
     """Return positions present in the data but absent from the mapping.
 

@@ -1,5 +1,9 @@
 # Roadmap — what remains
 
+> **Version 1 is closed.** Current results are in [RESULTS_V1.md](RESULTS_V1.md) and future work is in
+> [ROADMAP_V2.md](ROADMAP_V2.md). This file is kept as the record of version 1. It predates the final
+> review, so its figures for prediction, patterns, the playbook and passes are superseded.
+
 All six modules are implemented and reported in the [README](../README.md), plus **Module 0**, the
 league-wide baseline — 23 audited competition-seasons, 3,220 matches, written up in
 [MODULE0_LEAGUE_BASELINE.md](MODULE0_LEAGUE_BASELINE.md). Module 0 is what a later team-level
@@ -493,7 +497,7 @@ centrality and functional role, the result-prediction ladder with per-match prob
 pattern clusters with shot lift, the 360 completion ablation and policy layer, and the decision
 inspector. Pages are numbered to match module numbers, with Limitations at 7.
 
-**The decision inspector** (`app/pages/6_Decision_Inspector.py`) is the coach-facing view and the
+**The decision inspector** (`app/pages/8_Decision_Inspector.py`) is the coach-facing view and the
 piece that needed Module 5 first. It renders a single pass from the freeze frame that produced it:
 every visible player, every candidate team-mate sized by the policy's probability, the model's most
 likely option ringed, and the pass actually played drawn on top. 150 decisions ship in the bundle,

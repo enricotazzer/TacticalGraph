@@ -23,6 +23,7 @@ import pandas as pd
 import pytest
 
 from tacticalgraph.analysis import playbook as pb
+from tacticalgraph.graphs.passing_network import CLOCK_EPSILON
 
 
 # ---------------------------------------------------------------------------- the family size
@@ -37,6 +38,7 @@ def test_family_size_matches_the_pre_registered_count() -> None:
     teams = np.arange(80)
     rng = np.random.default_rng(0)
     chains = pd.DataFrame({
+        "game_id": rng.integers(0, 1500, size=20000),
         "team_id": rng.choice(teams, size=20000),
         "cluster": rng.integers(0, pb.K_CLUSTERS, size=20000),
         "ends_in_shot": rng.random(20000) < 0.15,
@@ -55,6 +57,7 @@ def test_family_size_matches_the_pre_registered_count() -> None:
 def test_undersized_cells_are_marked_not_tested_and_excluded_from_correction() -> None:
     """A cell under the minimum stays in the family count but never enters BH."""
     chains = pd.DataFrame({
+        "game_id": np.arange(45) // 5,
         "team_id": [0] * 40 + [1] * 5,  # team 1 has far too few chains
         "cluster": [0] * 20 + [1] * 20 + [0] * 5,
         "ends_in_shot": [False] * 45,
@@ -347,3 +350,113 @@ def test_playbook_table_contains_only_surviving_rows(monkeypatch: pytest.MonkeyP
     out = pb.build_playbook_table(family, chains, labels)
     assert len(out) == 1
     assert out["team_id"].iloc[0] == 1 and out["cluster"].iloc[0] == 0
+
+
+# ------------------------------------------------------------- correlated chains within a match
+
+
+def _simulate(
+    seed: int, team_boost: float = 0.0, winning_boost: float = 0.0,
+    n_teams: int = 20, n_matches: int = 30, per_match: int = 40,
+) -> pd.DataFrame:
+    """Chains whose cluster mix varies strongly from match to match.
+
+    Each team-match draws its own cluster-0 probability, so chains within it are correlated.
+    `team_boost` is a real signature of team 0; `winning_boost` is a shift EVERY team makes.
+    """
+    rng = np.random.default_rng(seed)
+    n_groups = n_teams * n_matches
+    size = n_groups * per_match
+    group = np.repeat(np.arange(n_groups), per_match)
+    team = group // n_matches
+    state = rng.choice(pb.GAME_STATE_LEVELS, size=size)
+    probability = rng.beta(2, 6, size=n_groups)[group]
+    probability = probability + team_boost * (team == 0) + winning_boost * (state == "winning")
+    cluster = np.where(rng.random(size) < probability, 0, rng.integers(1, 4, size=size))
+    return pd.DataFrame({
+        "game_id": group, "team_id": team, "cluster": cluster,
+        "ends_in_shot": rng.random(size) < 0.15, "game_state": state,
+        "venue": rng.choice(pb.VENUE_LEVELS, size=size),
+        "substitution": rng.choice(pb.SUBSTITUTION_LEVELS, size=size),
+    })
+
+
+def test_cluster_robust_p_holds_its_level_where_the_pooled_z_test_does_not() -> None:
+    """No team effect at all, only match-to-match variation."""
+    robust, naive = [], []
+    for seed in range(5):
+        family = pb.build_family(_simulate(seed), k=4)
+        rows = family[(family["block"] == "signature") & (family["cluster"] == 0)]
+        robust.extend(rows["p_value"] < 0.05)
+        naive.extend(rows["p_value_naive"] < 0.05)
+    assert np.mean(naive) > 0.25
+    assert 0.0 < np.mean(robust) < 0.11
+
+
+def test_an_injected_signature_is_still_found() -> None:
+    corrected = pb.correct_family(pb.build_family(_simulate(0, team_boost=0.3), k=4))
+    row = corrected[
+        (corrected["block"] == "signature") & (corrected["team_id"] == 0)
+        & (corrected["cluster"] == 0)
+    ]
+    assert row["surviving"].all()
+
+
+def test_a_league_wide_condition_effect_survives_but_is_not_team_specific() -> None:
+    corrected = pb.correct_family(pb.build_family(_simulate(0, winning_boost=0.25), k=4))
+    rows = corrected[(corrected["level"] == "winning") & (corrected["cluster"] == 0)]
+    assert len(rows) == 20 and rows["surviving"].all()
+    assert not rows["team_specific"].any()
+    assert corrected.loc[corrected["block"] != "conditional", "q_team_specific"].isna().all()
+
+
+def test_a_condition_effect_only_one_team_has_is_team_specific() -> None:
+    chains = _simulate(0)
+    boosted = (chains["team_id"] == 0) & (chains["game_state"] == "winning")
+    chains.loc[boosted & (np.arange(len(chains)) % 2 == 0), "cluster"] = 0
+    corrected = pb.correct_family(pb.build_family(chains, k=4))
+    row = corrected[
+        (corrected["level"] == "winning") & (corrected["cluster"] == 0)
+        & (corrected["team_id"] == 0)
+    ]
+    assert row["team_specific"].all()
+
+
+def test_permutation_control_reports_every_block() -> None:
+    chains = _simulate(0, n_teams=4, n_matches=6).assign(corpus="x")
+    control = pb.permutation_control(chains, k=4, n_permutations=2)
+    assert set(control["per_block"]) == {"signature", "conditional", "success", "team_specific"}
+    for block in control["per_block"].values():
+        assert len(block["counts"]) == 2 and block["max"] >= block["mean"]
+    verdicts = pb.block_verdicts(pb.correct_family(pb.build_family(chains, k=4)), control)
+    assert set(verdicts) == set(control["per_block"])
+
+
+def test_game_state_orders_stoppage_time_by_period_not_elapsed_minutes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 45+2' goal precedes a 45:30 second-half chain; a 46' goal follows a 45+3' chain."""
+    actions = pd.DataFrame({
+        "game_id": [1, 2], "team_id": [10, 10], "player_id": [1, 1],
+        "type_name": ["shot", "shot"], "result_name": ["success", "success"],
+        "period_id": [1, 2], "time_seconds": [47 * 60.0, 60.0],
+    })
+    games = pd.DataFrame({
+        "game_id": [1, 2], "home_team_id": [10, 10], "away_team_id": [20, 20],
+    })
+    pinned = 45.0 - CLOCK_EPSILON  # what `match_clock` gives any first-half stoppage action
+    chains = pd.DataFrame({
+        "game_id": [1, 1, 1, 2], "team_id": [10, 10, 10, 10],
+        # second half; same stoppage after the goal; the goal's own instant; first-half stoppage
+        "start_minute": [45.5, 48.0, 47.0, 48.0],
+        "start_clock": [45.5, pinned, pinned, pinned],
+    })
+    chains["tag"] = range(4)  # the merge does not keep the input order
+    out = pb.add_game_state(chains, actions, games).sort_values("tag")
+    assert list(out["game_state"]) == ["winning", "winning", "drawing", "drawing"]
+
+    monkeypatch.setattr(pb, "substitution_events", lambda _c: pd.DataFrame({
+        "corpus": ["x"], "game_id": [1], "team_id": [10], "minute": [46.0],
+    }))
+    subs = pb.add_substitution_state(chains.assign(corpus="x"))
+    assert list(subs["substitution"]) == ["before"] * 4

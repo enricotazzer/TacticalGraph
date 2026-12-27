@@ -91,16 +91,63 @@ else:
         mean_delta = float(np.mean([d["delta_log_loss"] for d in deltas]))
         n_sig = sum(bool(d["significant"]) for d in deltas)
         st.success(
-            f"**event+360 beats event_only by {mean_delta:+.4f} log loss**, significant in "
+            f"**Upper bound: event+360 beats event_only by {mean_delta:+.4f} log loss**, "
+            "significant in "
             f"{n_sig} of {len(deltas)} seeds under a paired bootstrap **resampled by match**. "
             "Passes inside one game share a team, an opponent and a game state, so resampling "
             "them independently would treat correlated rows as independent observations and "
             "report an interval several times too tight."
         )
-        st.markdown(
-            "Note `frame_only` — the 360 features with **no event geometry at all** — also beats "
-            "`event_only`. Where the opponents were standing carries more about whether a pass "
-            "survives than the length and direction of the pass itself."
+        st.warning(
+            "**This figure contains outcome information.** A failed pass is recorded where it was "
+            "stopped, so length, angle, target pressure and lane features at the end point partly "
+            "describe the failure itself. `frame_only` reads the end point too, so its lead over "
+            "`event_only` is affected in the same way."
+        )
+
+    # Older bundles have no `pre_pass` key.
+    early = [
+        r["pre_pass"] for r in completion.values()
+        if r["split"] == split_pick and "pre_pass" in r
+    ]
+    st.markdown("**Lower bound — only what is known before the pass is struck.**")
+    if not early:
+        st.caption(
+            "These reports predate the pre-pass comparison: rerun "
+            "`scripts/train_pass_completion.py` and re-export the bundle."
+        )
+    else:
+        early_table = (
+            pd.DataFrame([row for r in early for row in r["results"]])
+            .groupby("model")[["log_loss", "brier", "auc"]]
+            .mean()
+            .round(4)
+            .reset_index()
+        )
+        early_table.columns = ["Model", "Log loss ↓", "Brier ↓", "AUC ↑"]
+        st.dataframe(early_table, hide_index=True, width="stretch")
+        key = "pre_pass_event+360 vs pre_pass_event"
+        lower = [r["paired"][key] for r in early]
+        angle = [
+            r["paired"]["pre_pass+angle_event+360 vs pre_pass+angle_event"] for r in early
+        ]
+        st.info(
+            f"**Lower bound: 360 changes log loss by "
+            f"{np.mean([d['delta_log_loss'] for d in lower]):+.4f}**, significant in "
+            f"{sum(bool(d['significant']) for d in lower)} of {len(lower)} seeds. It is a lower "
+            "bound because it also drops the intended target, which the passer knows. "
+            "Sensitivity only, with pass angle added "
+            f"({np.mean([d['delta_log_loss'] for d in angle]):+.4f}): direction is largely chosen "
+            "before the outcome, but an interception shifts it somewhat."
+        )
+        # Measured on all passes of the tournament, so it is the same for both splits.
+        leak = next(
+            r["leakage_diagnostic"] for r in completion.values() if "leakage_diagnostic" in r
+        )
+        st.caption(
+            f"Why two bounds: over the whole tournament, an opponent is within {leak['radius_m']:.0f} m of the recorded end "
+            f"point for {leak['failed_share']:.1%} of failed passes and "
+            f"{leak['completed_share']:.2%} of completed ones."
         )
 
     with st.expander("Seed spread — and why it is not the uncertainty here"):
@@ -153,8 +200,8 @@ if coverage:
         "standing' describes a short pass well and a ball played into space not at all. Filtering "
         "to passes under 20 m raises the match rate to 71.7% and would clear the pre-registered "
         "bar — but that selects on the action actually taken, so it is not reported as a pass. "
-        "The completion model above sidesteps this entirely: it asks whether a pass to *this "
-        "location* survives, and never needs to identify the recipient."
+        "The completion model above never needs to identify the recipient: it asks whether a "
+        "pass to *this location* survives, at the price of the end-point caveat above."
     )
 else:
     st.caption("Coverage report not in the bundle — run `scripts/measure_360_coverage.py`.")
@@ -248,16 +295,39 @@ else:
 
     st.markdown("**Claim 2 — value under our own reward.** Circular; reported, never claimed.")
     value = pd.DataFrame([{"seed": r["seed"], **row} for r in picked for row in r["value"]])
+    # Every policy averaged over the same identifiable decisions; older bundles lack the column.
+    has_identifiable = "dm_value_identifiable" in value.columns
+    columns = {
+        "dm_value_identifiable": "Value (same decisions)",
+        "snips_value": "SNIPS",
+        "ess_share": "ESS / n",
+        "dm_value": "Superseded: DM, all decisions",
+        "dr_value": "Superseded: DR, all decisions",
+    }
+    if not has_identifiable:
+        del columns["dm_value_identifiable"]
+        columns.update(dm_value="Direct method", dr_value="Doubly robust")
     value_table = (
-        value.groupby("policy")[["dm_value", "snips_value", "dr_value", "ess_share"]]
+        value.groupby("policy")[list(columns)]
         .mean()
         .reindex([m for m in POLICY_ORDER if m in set(value["policy"])])
         .round(5)
         .reset_index()
     )
     value_table["policy"] = value_table["policy"].map(POLICY_LABEL).fillna(value_table["policy"])
-    value_table.columns = ["Policy", "Direct method", "SNIPS", "Doubly robust", "ESS / n"]
+    value_table.columns = ["Policy", *columns.values()]
     st.dataframe(value_table, hide_index=True, width="stretch")
+    if has_identifiable:
+        st.caption(
+            "The all-decisions columns are superseded: where the choice is unknown the played "
+            "policy (B2) has only about 0.05 of probability mass, so those decisions counted as "
+            "near zero for it."
+        )
+    else:
+        st.caption(
+            "This bundle predates the same-decisions column. B2 is not comparable here: "
+            "decisions with an unknown choice count as near zero for it."
+        )
 
     st.warning(
         "**The greedy agent wins this table by construction.** It selects the candidate that "
@@ -299,4 +369,9 @@ st.markdown(
     "function', which is circular as a claim about football. It was pre-registered as "
     "uninformative so it could not be presented as a result later.\n\n"
     "The completion model is what carries the module, because it is the part with a real label."
+)
+st.markdown(
+    "**A further limit of the reward.** The completion model is trained on real pass end points, "
+    "including where passes were intercepted, but applied to candidate team-mates' positions, "
+    "which are never interception points: its probabilities there are extrapolated."
 )

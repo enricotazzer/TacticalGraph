@@ -17,12 +17,15 @@ from _shared import (
     SEASON_LABEL,
     SPLIT_LABELS,
     club_label,
+    glossary,
     get_bundle,
     page_header,
+    scoreline,
     sidebar_provenance,
     status_banner,
     table,
 )
+from _shared import reports as shared_reports
 
 st.set_page_config(page_title="M3 · Result Prediction", page_icon="📈", layout="wide")
 
@@ -33,6 +36,7 @@ page_header(
 )
 sidebar_provenance()
 status_banner(3)
+glossary("log-loss", "base rate", "confidence interval", "xT", "embedding")
 
 MODEL_ORDER = ["prior", "B0", "B1", "B2", "gnn_transformer"]
 MODEL_LABEL = {
@@ -262,11 +266,13 @@ if b1_here:
             else ", but the interval spans zero, so the two are indistinguishable here."
         )
         + ("\n\n" + " ".join(others) if others else "")
-        + "\n\nRead the splits against each other: an advantage that appears only on the "
-        "confounded cross-season split is a property of that setting, not a general "
-        "improvement. B1's advantage over B0 is of exactly that kind. The graph model's is the "
-        "other way round — it ties B1 on both *unconfounded* splits and loses on the confounded "
-        "one, which is the more trustworthy direction for a result to point."
+        + (
+            "\n\nRead the splits against each other: an advantage that appears only on the "
+            "confounded cross-season split is a property of that setting, not a general "
+            "improvement."
+            if "cross_season" in reports
+            else ""
+        )
     )
 
 # ============================================================== paired test
@@ -382,15 +388,25 @@ with col_b:
         hide_index=True,
         width="stretch",
     )
-    st.caption(
-        "Sanity check: `goal_diff` dominating is exactly right. Anything outranking it would "
-        "mean the feature layer is broken."
-    )
+    if not importance.empty and importance["feature"].iloc[0] == "goal_diff":
+        st.caption(
+            "Sanity check: `goal_diff` dominating is exactly right. Anything outranking it would "
+            "mean the feature layer is broken."
+        )
+    elif not importance.empty:
+        st.warning(
+            f"`{importance['feature'].iloc[0]}` outranks `goal_diff` — check the feature layer."
+        )
 
 # ============================================================== training curves
 if primary.get("gnn_history", {}).get("train_loss"):
-    st.subheader("Why the graph model fails: the overfitting is unambiguous")
     history = primary["gnn_history"]
+    # Both claims are read off the curves, so a run that does not overfit is not told it did.
+    overfits = (
+        history["train_loss"][-1] < history["train_loss"][0]
+        and history["val_loss"][-1] > min(history["val_loss"])
+    )
+    st.subheader("Training curves: overfitting" if overfits else "Training curves")
     figure, ax = plt.subplots(figsize=(9, 3.6))
     ax.plot(history["train_loss"], label="train", color="#2ca02c")
     ax.plot(history["val_loss"], label="validation", color="#d62728")
@@ -398,7 +414,10 @@ if primary.get("gnn_history", {}).get("train_loss"):
     ax.set_ylabel("cross-entropy")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3)
-    ax.set_title("Training loss falls while validation loss rises — 300 independent labels")
+    ax.set_title(
+        "Training loss falls while validation loss rises"
+        if overfits else "Training and validation loss"
+    )
     st.pyplot(figure, width="stretch")
     plt.close(figure)
 
@@ -427,7 +446,7 @@ else:
         row = games.loc[game_id]
         return (
             f"MW{int(row['game_day']):02d} · {club_label(row['provider'], row['home_team_id'])} "
-            f"{int(row['home_score'])}-{int(row['away_score'])} "
+            f"{scoreline(row['home_score'], row['away_score'])} "
             f"{club_label(row['provider'], row['away_team_id'])}"
         )
 
@@ -471,6 +490,48 @@ else:
         )
     )
 
+# ============================================================== four-league pool
+_pool = shared_reports().get("module4_outcome_pool_summary")
+if _pool:
+    st.divider()
+    st.subheader("Four leagues together")
+    _h1, _h2 = _pool["H1"], _pool["H2"]
+    _low, _high = _h1["ci_vs_B1"]
+    _excludes_zero = _low > 0 or _high < 0
+    st.markdown(
+        f"The same model trained on the four 2015/16 leagues and tested on "
+        f"**{_h1['n_test_matches']} matches**, over {len(_h1['seeds'])} seeds. The graph model "
+        f"differs from B1 by **{_h1['delta_vs_B1']:+.4f}** log-loss, 95% interval "
+        f"{_low:+.4f} to {_high:+.4f}: "
+        + ("the interval excludes zero." if _excludes_zero else "no difference is shown.")
+        + f" This test could detect a difference of {_h1['minimum_detectable_delta']:.4f} or more."
+    )
+    st.markdown(
+        f"Adding pass direction changes the loss by **{_h2['mean_delta']:+.4f}** on "
+        f"{_h2['n_test_matches']} La Liga and Ligue 1 matches (p = {_h2['wilcoxon_p']:.3f}). "
+        + ("It met" if _h2["promote"] else "It did not meet")
+        + " the rule fixed in advance: better on average, with p below 0.05. That p-value "
+        f"compares seeds. Resampling matches gives {_h2['ci_by_match'][0]:+.4f} to "
+        f"{_h2['ci_by_match'][1]:+.4f}"
+        + (
+            ", which includes zero, so this is a candidate and not a confirmed gain."
+            if _h2["ci_by_match"][0] < 0 < _h2["ci_by_match"][1] else "."
+        )
+    )
+    _rows = {
+        "Four leagues": _h1,
+        "La Liga and Ligue 1": _pool["confirmation_arms"]["volume"],
+        "La Liga and Ligue 1, with direction": _pool["confirmation_arms"]["volume+direction"],
+        "Control: shuffled results": _pool["control"],
+    }
+    st.dataframe(
+        pd.DataFrame(
+            [{"trained on": name, "test matches": arm["n_test_matches"], **arm["test_log_loss"]}
+             for name, arm in _rows.items()]
+        ),
+        hide_index=True, width="stretch",
+    )
+
 # ============================================================== method
 st.divider()
 with st.expander("Method and the leakage rule"):
@@ -488,7 +549,12 @@ with st.expander("Method and the leakage rule"):
         "**One caveat on the labels**: the derived scoreline reproduces the recorded final "
         f"score for {primary['goal_derivation_check']['exact_match']}/"
         f"{primary['goal_derivation_check']['games_checked']} games "
-        f"({primary['goal_derivation_check']['match_rate']:.1%}). The two failures are Wyscout "
-        "matches where a goal is simply absent from the event stream; no phantom goal was "
-        "inserted to paper over it."
+        f"({primary['goal_derivation_check']['match_rate']:.1%})."
+        + (
+            " The mismatches are matches where the event stream and the recorded score "
+            "disagree; no goal was inserted to paper over it."
+            if primary["goal_derivation_check"]["exact_match"]
+            < primary["goal_derivation_check"]["games_checked"]
+            else ""
+        )
     )

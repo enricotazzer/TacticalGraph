@@ -179,28 +179,3 @@ def team_names(paths: Paths, provider: str) -> pd.DataFrame:
     teams["provider"] = provider
     teams["season"] = binding.spec.key
     return teams.reset_index(drop=True)
-
-
-def player_frame(paths: Paths, provider: str) -> pd.DataFrame:
-    """Per game-player rows: minutes played, team, nominal position.
-
-    This is where the two providers differ most and where the harmonisation cost is
-    concentrated -- see `roles.py` for how the position vocabularies are reconciled.
-    """
-    binding = get_binding(provider, paths.corpus)
-    loader = binding.make_loader(paths)
-    games = load_games(paths, provider)
-    frames = []
-    for game_id in games["game_id"].astype(int):
-        try:
-            players = loader.players(game_id)
-            players["game_id"] = game_id
-            frames.append(players)
-        except Exception as exc:  # noqa: BLE001
-            log.debug("players(%s) failed: %s", game_id, exc)
-    if not frames:
-        return pd.DataFrame()
-    out = pd.concat(frames, ignore_index=True)
-    out["provider"] = provider
-    out["season"] = binding.spec.key
-    return out

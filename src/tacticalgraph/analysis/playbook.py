@@ -48,6 +48,16 @@ correction should sit near the nominal 5% of whatever entered the correction. If
 still produces a rich playbook, the playbook is measuring the correction procedure, not the
 teams.
 
+**Additions made after the first results were known** (not part of the pre-registration; the
+family size, `tested` rule and single BH correction above are unchanged):
+
+  cluster-robust p    chains of one team in one match are correlated, so the pooled z-test's
+                      p-values were too small. The sampling unit is now the team-match
+                      (corpus, game_id, team_id). The old value is kept as `p_value_naive`.
+  team-specific test  a conditional shift can be something the whole league does when leading or
+                      at home. A second, separately declared difference-in-differences test
+                      against the rest of the same league, BH over tested conditional rows only.
+
 **Descriptive only.** The playbook reports which patterns a team over-uses relative to the
 80-team population, under which conditions, and which of those carry an elevated shot rate. It
 does **not** generate counter-tactics. Nothing in this corpus records whether a counter would
@@ -226,24 +236,33 @@ def add_game_state(chains: pd.DataFrame, actions: pd.DataFrame, games: pd.DataFr
     Computed from goals STRICTLY BEFORE `start_minute` (`allow_exact_matches=False` below), so
     a chain that itself ends in the goal which changes the score is never labelled by the goal
     it produced: its state is what the match looked like the instant the possession began.
+
+    "Before" is decided on the period-contained clock (`start_clock` / `clock_minute`): elapsed
+    minutes overlap at half-time, so a 45+2' goal would be missing from a 45:30 chain and a
+    46' goal would count for a 45+2' one. That clock pins stoppage to a single value, so ties
+    fall back to elapsed time. Tables without the clock columns use elapsed time alone.
     """
     from tacticalgraph.features.match_state import derive_goals
 
     goals = derive_goals(actions)
     opponent = _opponent_of(games)
 
+    if "clock_minute" not in goals.columns:
+        goals = goals.assign(clock_minute=goals["minute"])
     scored_by = goals.rename(columns={"scoring_team_id": "team_id"})[
-        ["game_id", "team_id", "minute"]
+        ["game_id", "team_id", "clock_minute", "minute"]
     ].assign(delta=1)
     conceded_by = (
         goals.merge(opponent, left_on=["game_id", "scoring_team_id"], right_on=["game_id", "team_id"])
-        .rename(columns={"opponent_id": "conceding_team"})[["game_id", "conceding_team", "minute"]]
+        .rename(columns={"opponent_id": "conceding_team"})[
+            ["game_id", "conceding_team", "clock_minute", "minute"]
+        ]
         .rename(columns={"conceding_team": "team_id"})
         .assign(delta=-1)
     )
 
     events = pd.concat([scored_by, conceded_by], ignore_index=True).sort_values(
-        ["game_id", "team_id", "minute"]
+        ["game_id", "team_id", "clock_minute", "minute"]
     )
     events["running_diff"] = events.groupby(["game_id", "team_id"])["delta"].cumsum()
 
@@ -252,15 +271,25 @@ def add_game_state(chains: pd.DataFrame, actions: pd.DataFrame, games: pd.DataFr
     # Python int literals rather than a real parquet load) can silently upcast one side to
     # float64, which raises rather than merging on ~equal values -- explicit casts make the
     # merge key's dtype an invariant of this function instead of an accident of its input.
-    left = chains.sort_values("start_minute").astype({"game_id": "int64", "team_id": "int64"})
-    right = events[["game_id", "team_id", "minute", "running_diff"]].sort_values("minute")
+    clock = chains["start_clock" if "start_clock" in chains.columns else "start_minute"]
+    # One integer key for the (clock, elapsed) order, ranked jointly over chains and goals:
+    # equal pairs get equal ranks, so "strictly before" still excludes the chain's own instant.
+    pairs = np.concatenate([
+        np.column_stack([clock, chains["start_minute"]]),
+        events[["clock_minute", "minute"]].to_numpy(),
+    ]).astype(np.float64)
+    order = np.unique(pairs, axis=0, return_inverse=True)[1].ravel()
+
+    left = chains.assign(_order=order[: len(chains)]).sort_values("_order")
+    left = left.astype({"game_id": "int64", "team_id": "int64"})
+    right = events[["game_id", "team_id", "running_diff"]].assign(_order=order[len(chains):])
+    right = right.sort_values("_order", kind="stable")
     right = right.astype({"game_id": "int64", "team_id": "int64"})
 
     merged = pd.merge_asof(
         left,
         right,
-        left_on="start_minute",
-        right_on="minute",
+        on="_order",
         by=["game_id", "team_id"],
         direction="backward",
         allow_exact_matches=False,
@@ -271,7 +300,7 @@ def add_game_state(chains: pd.DataFrame, actions: pd.DataFrame, games: pd.DataFr
         ["winning", "losing"],
         default="drawing",
     )
-    return merged.drop(columns=["minute", "running_diff"]).sort_index()
+    return merged.drop(columns=["_order", "running_diff"]).sort_index()
 
 
 def add_venue(chains: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
@@ -295,6 +324,10 @@ def add_substitution_state(
     and re-implementing it here would risk the two modules silently disagreeing on when a
     substitution happened. A team-match with no substitution stays "before" throughout, which
     is the correct reading -- there is no "after" state to assign.
+
+    Chains are compared on `start_clock` when present, so first-half stoppage stays below a
+    half-time change. The substitution minute itself is reconstructed from minutes played and
+    carries no period, so it cannot be made period-safe beyond that.
     """
     events = substitution_events(corpora)
     first_sub = (
@@ -305,7 +338,9 @@ def add_substitution_state(
     )
     merged = chains.merge(first_sub, on=["corpus", "game_id", "team_id"], how="left")
     merged["substitution"] = np.where(
-        merged["first_sub_minute"].isna() | (merged["start_minute"] < merged["first_sub_minute"]),
+        merged["first_sub_minute"].isna()
+        | (merged["start_clock" if "start_clock" in merged.columns else "start_minute"]
+           < merged["first_sub_minute"]),
         "before", "after",
     )
     return merged.drop(columns=["first_sub_minute"])
@@ -411,13 +446,89 @@ def benjamini_hochberg(p_values: np.ndarray, q: float = FDR_Q) -> np.ndarray:
     return q_values
 
 
+def _team_match_index(chains: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(cluster index per chain, team_id per cluster, league per cluster).
+
+    The sampling cluster is the team-match, (corpus, game_id, team_id). After
+    `permute_team_labels` both team-matches of one game can carry the same label and then merge
+    into one cluster; this is rare and accepted. A table without `corpus` is one league.
+    """
+    keys = [c for c in ("corpus", "game_id", "team_id") if c in chains.columns]
+    index = chains.groupby(keys, sort=False).ngroup().to_numpy()
+    _, first = np.unique(index, return_index=True)
+    team = chains["team_id"].to_numpy()[first]
+    league = (
+        chains["corpus"].to_numpy()[first] if "corpus" in chains.columns
+        else np.zeros(len(first), dtype=np.int64)
+    )
+    return index, team, league
+
+
+def _match_counts(
+    index: np.ndarray, cluster: np.ndarray, n_matches: int, k: int, weights: np.ndarray
+) -> np.ndarray:
+    """(n_team_matches, k) sum of `weights` per team-match and cluster."""
+    flat = index * k + cluster
+    return np.bincount(flat, weights=weights, minlength=n_matches * k).reshape(n_matches, k)
+
+
+def _ratio(x: np.ndarray, n: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Ratio estimate sum(x)/sum(n) over clusters, and each cluster's linearised residual."""
+    total = n.sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rate = x.sum(axis=0) / total
+        residual = (x - rate * n) / total
+    return rate, residual
+
+
+def _cluster_variance(residual: np.ndarray) -> np.ndarray:
+    g = len(residual)
+    if g < 2:
+        return np.zeros(residual.shape[1])
+    return (residual**2).sum(axis=0) * g / (g - 1)
+
+
+def _t_p(difference: np.ndarray, variance: np.ndarray, df: int) -> np.ndarray:
+    """Two-sided t-test p-value; zero variance (to rounding) or no contrast gives 1.0."""
+    from scipy.stats import t
+
+    usable = (variance > 1e-24) & np.isfinite(difference) & (df >= 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        p_value = 2.0 * t.sf(np.abs(difference) / np.sqrt(variance), max(df, 1))
+    return np.where(usable, np.clip(p_value, 0.0, 1.0), 1.0)
+
+
+def _share_p(x: np.ndarray, n: np.ndarray, focal: np.ndarray) -> np.ndarray:
+    """Cluster-robust focal-vs-rest comparison of the ratio x/n (signature and success)."""
+    p1, d1 = _ratio(x[focal], n[focal])
+    p2, d2 = _ratio(x[~focal], n[~focal])
+    return _t_p(p1 - p2, _cluster_variance(d1) + _cluster_variance(d2), int(focal.sum()) - 1)
+
+
+def _level_shift(
+    inside: np.ndarray, total: np.ndarray, rows: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Usage in one condition level minus usage outside it, over the clusters in `rows`.
+
+    The two sides share clusters, so the residuals are differenced per team-match before
+    squaring rather than adding two variances as if the samples were independent.
+    """
+    x1, x_all = inside[rows], total[rows]
+    x2 = x_all - x1
+    p1, d1 = _ratio(x1, np.broadcast_to(x1.sum(axis=1, keepdims=True), x1.shape))
+    p2, d2 = _ratio(x2, np.broadcast_to(x2.sum(axis=1, keepdims=True), x2.shape))
+    return p1 - p2, d1 - d2
+
+
 def build_family(
     chains: pd.DataFrame, k: int = K_CLUSTERS, min_cell: int = MIN_CELL_CHAINS,
 ) -> pd.DataFrame:
     """The whole pre-registered family: signature, conditional and success tests.
 
     Returns one row per test with `tested` (False if either side of the comparison falls under
-    `min_cell`) and, for tested rows only, `p_value`. `q_value` and `surviving` are added by
+    `min_cell`) and `p_value` (cluster-robust, see the module docstring), plus
+    `p_value_naive` (the pooled z-test) and, on conditional rows, `p_team_specific`.
+    `q_value` and `surviving` are added by
     `correct_family`, kept separate so a permutation run can reuse this builder unmodified and
     apply its own correction.
     """
@@ -430,6 +541,19 @@ def build_family(
     cluster_totals = signature_counts.sum(axis=0)
     cluster_shot_totals = signature_shots.sum(axis=0)
 
+    match_of, match_team, match_league = _team_match_index(chains)
+    n_matches = len(match_team)
+    cluster_of = chains["cluster"].to_numpy().astype(np.int64)
+    ones = np.ones(total_chains)
+    per_match = _match_counts(match_of, cluster_of, n_matches, k, ones)
+    per_match_shots = _match_counts(
+        match_of, cluster_of, n_matches, k, chains["ends_in_shot"].to_numpy(dtype=np.float64)
+    )
+    per_match_total = np.broadcast_to(per_match.sum(axis=1, keepdims=True), per_match.shape)
+    focal_rows = [match_team == team for team in teams]
+    # The comparison league is where the team plays; the focal team is not part of it.
+    peer_rows = [np.isin(match_league, match_league[f]) & ~f for f in focal_rows]
+
     rows: list[dict] = []
 
     # ---------------------------------------------------------------- signature block
@@ -437,7 +561,8 @@ def build_family(
     n1 = np.broadcast_to(team_totals[:, None], x1.shape)
     x2 = cluster_totals[None, :] - x1
     n2 = total_chains - n1
-    p = two_proportion_p(x1, n1, x2, n2)
+    p_naive = two_proportion_p(x1, n1, x2, n2)
+    p = np.array([_share_p(per_match, per_match_total, f) for f in focal_rows])
     tested = (n1 >= min_cell) & (n2 >= min_cell)
     for t_idx, team in enumerate(teams):
         for c in range(k):
@@ -447,6 +572,7 @@ def build_family(
                 "x_focal": int(x1[t_idx, c]), "n_focal": int(n1[t_idx, c]),
                 "x_rest": int(x2[t_idx, c]), "n_rest": int(n2[t_idx, c]),
                 "p_value": float(p[t_idx, c]), "tested": bool(tested[t_idx, c]),
+                "p_value_naive": float(p_naive[t_idx, c]), "p_team_specific": np.nan,
             })
 
     # ---------------------------------------------------------------- success block
@@ -454,7 +580,8 @@ def build_family(
     n1s = signature_counts
     x2s = cluster_shot_totals[None, :] - x1s
     n2s = cluster_totals[None, :] - n1s
-    ps = two_proportion_p(x1s, n1s, x2s, n2s)
+    ps_naive = two_proportion_p(x1s, n1s, x2s, n2s)
+    ps = np.array([_share_p(per_match_shots, per_match, f) for f in focal_rows])
     tested_s = (n1s >= min_cell) & (n2s >= min_cell)
     for t_idx, team in enumerate(teams):
         for c in range(k):
@@ -464,6 +591,7 @@ def build_family(
                 "x_focal": int(x1s[t_idx, c]), "n_focal": int(n1s[t_idx, c]),
                 "x_rest": int(x2s[t_idx, c]), "n_rest": int(n2s[t_idx, c]),
                 "p_value": float(ps[t_idx, c]), "tested": bool(tested_s[t_idx, c]),
+                "p_value_naive": float(ps_naive[t_idx, c]), "p_team_specific": np.nan,
             })
 
     # ---------------------------------------------------------------- conditional block
@@ -476,7 +604,21 @@ def build_family(
             n1c = np.broadcast_to(level_totals[:, None], x1c.shape)
             x2c = signature_counts - level_counts
             n2c = team_totals[:, None] - n1c
-            pc = two_proportion_p(x1c, n1c, x2c, n2c)
+            pc_naive = two_proportion_p(x1c, n1c, x2c, n2c)
+            per_match_level = _match_counts(
+                match_of, cluster_of, n_matches, k, mask.astype(np.float64)
+            )
+            pc = np.ones((len(teams), k))
+            p_did = np.ones((len(teams), k))
+            for t_idx, (focal, peers) in enumerate(zip(focal_rows, peer_rows)):
+                shift, residual = _level_shift(per_match_level, per_match, focal)
+                variance = _cluster_variance(residual)
+                df = int(focal.sum()) - 1
+                pc[t_idx] = _t_p(shift, variance, df)
+                peer_shift, peer_residual = _level_shift(per_match_level, per_match, peers)
+                p_did[t_idx] = _t_p(
+                    shift - peer_shift, variance + _cluster_variance(peer_residual), df
+                )
             testedc = (n1c >= min_cell) & (n2c >= min_cell)
             for t_idx, team in enumerate(teams):
                 for c in range(k):
@@ -486,6 +628,8 @@ def build_family(
                         "x_focal": int(x1c[t_idx, c]), "n_focal": int(n1c[t_idx, c]),
                         "x_rest": int(x2c[t_idx, c]), "n_rest": int(n2c[t_idx, c]),
                         "p_value": float(pc[t_idx, c]), "tested": bool(testedc[t_idx, c]),
+                        "p_value_naive": float(pc_naive[t_idx, c]),
+                        "p_team_specific": float(p_did[t_idx, c]),
                     })
 
     family = pd.DataFrame(rows)
@@ -512,6 +656,9 @@ def correct_family(family: pd.DataFrame, q: float = FDR_Q) -> pd.DataFrame:
     together, not once per block: a family split into per-block corrections would let each
     block spend its own 5% budget and the effective rate across the whole playbook would be
     higher than advertised.
+
+    `q_team_specific` is the separate, later-added correction over the tested conditional rows
+    only; `team_specific` additionally requires the row to be `surviving`.
     """
     out = family.copy()
     out["q_value"] = np.nan
@@ -521,6 +668,14 @@ def correct_family(family: pd.DataFrame, q: float = FDR_Q) -> pd.DataFrame:
     q_values = benjamini_hochberg(out.loc[tested_mask, "p_value"].to_numpy(), q=q)
     out.loc[tested_mask, "q_value"] = q_values
     out.loc[tested_mask, "surviving"] = q_values <= q
+
+    out["q_team_specific"] = np.nan
+    out["team_specific"] = False
+    if "p_team_specific" in out.columns:
+        did = tested_mask & (out["block"] == "conditional").to_numpy()
+        q_did = benjamini_hochberg(out.loc[did, "p_team_specific"].to_numpy(), q=q)
+        out.loc[did, "q_team_specific"] = q_did
+        out.loc[did, "team_specific"] = out.loc[did, "surviving"].to_numpy() & (q_did <= q)
 
     log.info(
         "BH correction at q=%.2f over %d tested rows: %d surviving (%.1f%% of tested, "
@@ -583,6 +738,37 @@ def permute_team_labels(chains: pd.DataFrame, corpora_col: str = "corpus", seed:
     return out
 
 
+#: The blocks the control is judged on separately; `team_specific` is the later-added test.
+CONTROL_BLOCKS: tuple[str, ...] = ("signature", "conditional", "success", "team_specific")
+
+
+def surviving_by_block(corrected: pd.DataFrame) -> dict[str, int]:
+    """Survivor count for each of `CONTROL_BLOCKS`, zeros included."""
+    return {
+        name: int(
+            corrected["team_specific"].sum() if name == "team_specific"
+            else (corrected["surviving"] & (corrected["block"] == name)).sum()
+        )
+        for name in CONTROL_BLOCKS
+    }
+
+
+def block_verdicts(corrected: pd.DataFrame, control: dict) -> dict:
+    """Per block: it passes only if real survivors exceed every permuted draw.
+
+    A total can pass on the strength of one block while another is indistinguishable from noise.
+    """
+    return {
+        name: {
+            "real": real,
+            "permuted_mean": control["per_block"][name]["mean"],
+            "permuted_max": control["per_block"][name]["max"],
+            "passed": bool(real > control["per_block"][name]["max"]),
+        }
+        for name, real in surviving_by_block(corrected).items()
+    }
+
+
 def permutation_control(
     chains: pd.DataFrame, k: int = K_CLUSTERS, min_cell: int = MIN_CELL_CHAINS,
     q: float = FDR_Q, n_permutations: int = 20, seed: int = 0,
@@ -601,12 +787,15 @@ def permutation_control(
     """
     rng = np.random.default_rng(seed)
     surviving_counts, surviving_fractions = [], []
+    block_counts: dict[str, list[int]] = {name: [] for name in CONTROL_BLOCKS}
     for draw in range(n_permutations):
         permuted = permute_team_labels(chains, seed=int(rng.integers(0, 2**31 - 1)))
         family = build_family(permuted, k=k, min_cell=min_cell)
         corrected = correct_family(family, q=q)
         surviving_counts.append(int(corrected["surviving"].sum()))
         surviving_fractions.append(float(corrected["surviving"].mean()))
+        for name, count in surviving_by_block(corrected).items():
+            block_counts[name].append(count)
 
     return {
         "n_permutations": n_permutations,
@@ -614,6 +803,14 @@ def permutation_control(
         "mean_surviving_count": round(float(np.mean(surviving_counts)), 2),
         "mean_surviving_fraction": round(float(np.mean(surviving_fractions)), 4),
         "max_surviving_count": int(np.max(surviving_counts)),
+        "per_block": {
+            name: {
+                "counts": counts,
+                "mean": round(float(np.mean(counts)), 2),
+                "max": int(np.max(counts)),
+            }
+            for name, counts in block_counts.items()
+        },
     }
 
 
@@ -807,6 +1004,10 @@ def build_playbook_table(
         "n_focal", "rate_focal", "n_rest", "rate_rest", "direction", "lift",
         "p_value", "q_value",
     ]
+    columns += [
+        c for c in ("p_value_naive", "p_team_specific", "q_team_specific", "team_specific")
+        if c in surviving.columns
+    ]
     out = surviving[columns].sort_values(["team_id", "block", "q_value"]).reset_index(drop=True)
     log.info("playbook table: %d surviving claims across %d teams", len(out), out["team_id"].nunique())
     return out
@@ -831,6 +1032,7 @@ def top_n_signatures(playbook: pd.DataFrame, n: int = 5) -> pd.DataFrame:
 
 def pattern_timestamps(
     chains: pd.DataFrame, labels: np.ndarray, playbook: pd.DataFrame,
+    games: pd.DataFrame | None = None, names: dict[int, str] | None = None,
 ) -> pd.DataFrame:
     """Every chain instance behind a surviving SIGNATURE claim, for video review.
 
@@ -849,6 +1051,19 @@ def pattern_timestamps(
         "corpus", "game_id", "team_id", "possession_id", "period_id",
         "start_minute", "end_minute", "cluster", "ends_in_shot",
     ]
-    return merged[columns].reset_index(drop=True)
+    out = merged[columns].reset_index(drop=True)
+    if games is not None and names is not None:
+        # The app's bundle carries one corpus's fixtures only, so a bare game_id from the other
+        # three leagues could not be turned into a match name there.
+        label = pd.Series(
+            [
+                f"{names.get(g.home_team_id, g.home_team_id)} - "
+                f"{names.get(g.away_team_id, g.away_team_id)} ({g.game_date:%Y-%m-%d})"
+                for g in games.itertuples()
+            ],
+            index=games["game_id"].to_numpy(),
+        )
+        out["match"] = label.reindex(out["game_id"].to_numpy()).to_numpy()
+    return out
 
 

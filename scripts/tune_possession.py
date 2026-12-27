@@ -42,18 +42,19 @@ import pandas as pd  # noqa: E402
 from tacticalgraph.config import CORPORA, Paths  # noqa: E402
 from tacticalgraph.data.enrichment import load_enrichment  # noqa: E402
 from tacticalgraph.data.possession import (  # noqa: E402
-    DEFAULT_MAX_CONTEST_RUN,
-    DEFAULT_MIN_HOLD,
     evaluate_possessions,
     reconstruct_possessions,
 )
 from tacticalgraph.data.spadl_store import read_actions, read_games  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("tune_possession")
 
-# The published rule, scored alongside every candidate so the table always carries its own baseline.
-SHIPPED = (DEFAULT_MIN_HOLD, DEFAULT_MAX_CONTEST_RUN)
+# The rule as it shipped before this search, the baseline the winner is judged against. Pinned as
+# literals on purpose: the search's winner is now `DEFAULT_MIN_HOLD`/`DEFAULT_MAX_CONTEST_RUN`, so
+# reading the baseline from the defaults compares the winner with itself (delta 0, "REJECT").
+SHIPPED = (2, 2)
 
 MIN_HOLD_GRID = (1, 2, 3, 4, 5, 6)
 MAX_CONTEST_RUN_GRID = (1, 2, 3, 4, 6)
@@ -183,6 +184,7 @@ def main() -> int:
     }
     out = Path(args.out) if args.out else paths.reports / f"possession_tuning_{args.corpus}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     print()

@@ -91,6 +91,40 @@ verdict_ok = control["verdict"].startswith("passed")
     "\"the family is measuring the correction procedure.\""
 )
 
+BLOCK_NAMES = ("signature", "conditional", "success", "team_specific")
+# Bundles exported before the per-block control carry no verdicts; say so rather than guess.
+verdicts = control.get("block_verdicts", {})
+failed_blocks = {name for name, v in verdicts.items() if not v.get("passed")}
+if verdicts:
+    st.dataframe(
+        pd.DataFrame(
+            [
+                {
+                    "block": name,
+                    "real survivors": verdicts[name]["real"],
+                    "permuted mean": verdicts[name]["permuted_mean"],
+                    "permuted max": verdicts[name]["permuted_max"],
+                    "control": "passed" if verdicts[name]["passed"] else "not supported",
+                }
+                for name in BLOCK_NAMES if name in verdicts
+            ]
+        ),
+        width="stretch", hide_index=True,
+    )
+    if failed_blocks:
+        st.error(
+            f"**Not supported:** {', '.join(sorted(failed_blocks))}. Shuffled team labels "
+            "produce at least as many survivors there, so read those claims as noise."
+        )
+else:
+    st.caption("This bundle predates the per-block control; only the total is checked above.")
+
+if "n_surviving_naive" in family:
+    st.caption(
+        "p-values are cluster-robust (the unit is one team in one match). Treating every chain "
+        f"as independent would have claimed {family['n_surviving_naive']:,} survivors."
+    )
+
 with st.expander("The bug this negative control caught while the module was being built"):
     st.markdown(
         """
@@ -146,13 +180,24 @@ else:
     team = st.selectbox("Team", choices)
     team_rows = playbook_table[playbook_table["team_name"] == team]
 
-    st.dataframe(
-        team_rows[
-            ["pattern_name", "block", "condition", "level", "direction", "lift",
-             "rate_focal", "rate_rest", "n_focal", "q_value"]
-        ].sort_values("q_value").round(4),
-        width="stretch", hide_index=True,
-    )
+    columns = ["pattern_name", "block", "condition", "level", "direction", "lift",
+               "rate_focal", "rate_rest", "n_focal", "q_value"]
+    shown = team_rows.sort_values("q_value").copy()
+    if "team_specific" in shown.columns:
+        conditional = shown["block"] == "conditional"
+        shown["team-specific"] = ""
+        shown.loc[conditional, "team-specific"] = [
+            "yes" if flag else "no" for flag in shown.loc[conditional, "team_specific"]
+        ]
+        columns += ["team-specific", "q_team_specific"]
+    if failed_blocks:
+        shown["control"] = [
+            "not supported" if block in failed_blocks else "passed" for block in shown["block"]
+        ]
+        if "team-specific" in shown.columns and "team_specific" in failed_blocks:
+            shown.loc[shown["team-specific"] == "yes", "team-specific"] = "not supported"
+        columns.append("control")
+    st.dataframe(shown[columns].round(4), width="stretch", hide_index=True)
 
     st.caption(
         "`signature` — used more/less than the other 79 teams overall. `conditional` — shifts "
@@ -160,6 +205,48 @@ else:
         "levels. `success` — this team's shot rate on this pattern differs from the "
         "population's on the same pattern. `lift` = rate_focal / rate_rest."
     )
+    if "team_specific" in playbook_table.columns:
+        st.caption(
+            "`team-specific` (conditional rows): the team's shift also differs from the shift "
+            "of the other teams in its league. `no` may just be what the whole league does when "
+            "leading or at home. This second test was added after the first results were known."
+        )
+
+    # ------------------------------------------------------------------------------- video
+    st.subheader("Where to look in video")
+    timestamps = data["module3_pattern_timestamps"]
+    mine = (
+        timestamps[timestamps["team_id"] == team_rows["team_id"].iloc[0]]
+        if not timestamps.empty else timestamps
+    )
+    if timestamps.empty:
+        st.info(
+            "The list of single possessions is not in the public repository, because StatsBomb's "
+            "data may not be redistributed. Build it locally: `docs/REPRODUCE.md`."
+        )
+    elif mine.empty:
+        st.write("No surviving signature claim for this team, so no chain instances to list.")
+    else:
+        pattern_names = (
+            playbook_table.drop_duplicates("cluster").set_index("cluster")["pattern_name"]
+        )
+        cluster = st.selectbox(
+            "Pattern", sorted(mine["cluster"].unique()),
+            format_func=lambda c: f"{pattern_names.get(c, 'pattern')} (cluster {c})",
+        )
+        if "signature" in failed_blocks:
+            st.warning("The signature block failed its control: not supported.")
+        instances = mine[mine["cluster"] == cluster].sort_values(
+            ["game_id", "period_id", "start_minute"]
+        )
+        match = "match" if "match" in instances.columns else "game_id"
+        listing = instances[[match, "period_id", "start_minute", "end_minute", "ends_in_shot"]]
+        listing = listing.rename(columns={"period_id": "period"}).round(2)
+        st.dataframe(listing, width="stretch", hide_index=True)
+        st.download_button(
+            "Download CSV", listing.to_csv(index=False).encode("utf-8"),
+            file_name=f"{team}_cluster{cluster}_timestamps.csv", mime="text/csv",
+        )
 
 with st.expander("Top over-used signature patterns, by team"):
     if top_signatures.empty:
@@ -176,7 +263,7 @@ with st.expander("Cluster profiles"):
     st.dataframe(profile, width="stretch", hide_index=True)
 
 st.caption(
-    "Per-pattern chain timestamps (match clock, not video) ship in the bundle for every "
+    "Per-pattern chain timestamps (match clock, not video) are built locally for every "
     "surviving signature claim, for a coach's own footage — StatsBomb open data has no video "
     "and no broadcast timecode, so this is not a deep link. Full argument: "
     "`docs/MODULE3_PLAYBOOK.md`."

@@ -50,3 +50,11 @@ demo_data/corpora/
 # summary documents 
 /docs/project_summary.tex
 /docs/project_summary.pdf
+
+# Event-level samples derived from StatsBomb open data: possessions, passes, freeze frames.
+# Local only -- the data may not be redistributed (see ATTRIBUTION.md). Keep in step with
+# `is_local_only` in src/tacticalgraph/demo/bundle.py. Last, because the last matching rule wins.
+demo_data/**/module3_pattern_timestamps.parquet
+demo_data/**/module4_chains_sample.parquet
+demo_data/**/module5_*_sample*.parquet
+demo_data/**/pattern_review_sheet_*.csv

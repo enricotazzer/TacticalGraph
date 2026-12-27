@@ -16,7 +16,9 @@ from tacticalgraph.features.pass_options import (
     EVENT_FEATURES,
     FEATURE_SETS,
     FRAME_FEATURES,
+    PRE_PASS_FEATURE_SETS,
     _distance_to_segment,
+    pass_candidates,
     pass_completion_features,
 )
 
@@ -112,3 +114,25 @@ def test_every_declared_feature_is_actually_produced():
     out = pass_completion_features(actions, frames)
     missing = [c for c in FEATURE_SETS["event+360"] if c not in out.columns]
     assert not missing, f"declared but not produced: {missing}"
+
+
+def test_pre_pass_features_do_not_move_with_the_end_point():
+    """For a failed pass the end point is where it was intercepted: nothing may depend on it."""
+    actions, frames = _fixture()
+    moved = actions.assign(end_x=50.0, end_y=20.0)
+    before = pass_completion_features(actions, frames)
+    after = pass_completion_features(moved, frames)
+    for name in ("pre_pass_event", "pre_pass_event+360"):
+        columns = list(PRE_PASS_FEATURE_SETS[name])
+        pd.testing.assert_frame_equal(before[columns], after[columns])
+
+
+def test_candidates_count_every_visible_teammate_as_training_does():
+    """A team-mate beyond the candidate radius is still a visible team-mate."""
+    actions, frames = _fixture()
+    far = frames.iloc[[1]].assign(x=95.0, object_index=3)
+    frames = pd.concat([frames, far], ignore_index=True)
+    trained = pass_completion_features(actions, frames).set_index("original_event_id")
+    out = pass_candidates(actions, frames, radius=25.0)
+    assert len(out) == 1
+    assert out["n_visible_teammates"].iloc[0] == trained.loc["e1", "n_visible_teammates"]

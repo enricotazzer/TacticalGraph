@@ -64,10 +64,11 @@ def main() -> int:
     # Each source is independent: a failure in one must not discard the other's work,
     # since between them they are ~1.2 GB of downloads.
     failed = []
+    failed_files = 0
     if args.all or args.statsbomb:
         for competition_id, season_id in spec.statsbomb_ids:
             try:
-                download_statsbomb_season(
+                stats = download_statsbomb_season(
                     paths,
                     force=args.force,
                     limit=args.limit,
@@ -75,6 +76,9 @@ def main() -> int:
                     season_id=season_id,
                     fetch_360=args.fetch_360,
                 )
+                # A bad match is logged and skipped inside the season so the rest still lands;
+                # it must nevertheless reach the exit code, or the gap goes unnoticed.
+                failed_files += stats["failed"]
             except Exception:  # noqa: BLE001
                 logging.exception(
                     "StatsBomb download failed (comp %s season %s)", competition_id, season_id
@@ -89,8 +93,12 @@ def main() -> int:
 
     if failed:
         logging.error("failed providers: %s (re-run to resume)", failed)
-        return 1
-    return 0
+    if failed_files:
+        logging.error(
+            "%d StatsBomb file(s) failed to download; everything else is kept (re-run to resume)",
+            failed_files,
+        )
+    return 1 if failed or failed_files else 0
 
 
 if __name__ == "__main__":

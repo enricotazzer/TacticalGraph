@@ -146,19 +146,6 @@ def club_labeller(paths) -> "Callable[[str, int], str]":
     return label
 
 
-def add_club_key(frame: pd.DataFrame, provider_column: str = "provider") -> pd.DataFrame:
-    """Attach a `club` column derived from (provider, team_id)."""
-    out = frame.copy()
-    mappings = {p: team_id_to_club(p) for p in ("statsbomb", "wyscout")}
-    out["club"] = [
-        mappings.get(provider, {}).get(int(team_id))
-        if pd.notna(team_id)
-        else None
-        for provider, team_id in zip(out[provider_column], out["team_id"])
-    ]
-    return out
-
-
 # --------------------------------------------------------------------------------------
 # Player matching
 # --------------------------------------------------------------------------------------
@@ -190,6 +177,21 @@ def _surname_key(name: str) -> str:
     return parts[-1] if parts else ""
 
 
+def _given_names_conflict(first: str, second: str) -> bool:
+    """True when both names carry a given name and the initials cannot be the same person.
+
+    A shared surname alone paired 'Andrea Coda' with 'M. Coda'. The first initial of each
+    name is looked up among *all* given tokens of the other, because a full legal name may
+    carry several and the abbreviated one can pick any of them. A single-token name
+    ('Albiol') has no given name, so there is nothing to contradict.
+    """
+    a = normalise_name(first).split()[:-1]
+    b = normalise_name(second).split()[:-1]
+    if not a or not b:
+        return False
+    return not (b[0][0] in {t[0] for t in a} or a[0][0] in {t[0] for t in b})
+
+
 def match_players(
     statsbomb: pd.DataFrame,
     wyscout: pd.DataFrame,
@@ -201,7 +203,7 @@ def match_players(
     Returns one row per matched pair with the rule that produced it, so downstream code can
     require `match_rule == "full_name"` when precision matters more than coverage.
     Surname collisions (two players sharing a surname on either side) are dropped rather
-    than resolved arbitrarily.
+    than resolved arbitrarily, as are surname pairs whose given-name initials disagree.
     """
     sb = statsbomb[["player_id", sb_name_col]].drop_duplicates().copy()
     wy = wyscout[["player_id", wy_name_col]].drop_duplicates().copy()
@@ -217,7 +219,9 @@ def match_players(
     sb_left = sb[~sb["player_id"].isin(matched_sb)].copy()
     wy_left = wy[~wy["player_id"].isin(matched_wy)].copy()
     sb_left["_surname"] = sb_left[sb_name_col].map(_surname_key)
+    sb_left["_name"] = sb_left[sb_name_col]
     wy_left["_surname"] = wy_left[wy_name_col].map(_surname_key)
+    wy_left["_name"] = wy_left[wy_name_col]
 
     # Only surnames that are unique on both sides can be matched without guessing.
     sb_unique = sb_left["_surname"].value_counts()
@@ -231,6 +235,10 @@ def match_players(
         how="inner",
         suffixes=("_sb", "_wy"),
     )
+    conflicting = [
+        _given_names_conflict(a, b) for a, b in zip(surname["_name_sb"], surname["_name_wy"])
+    ]
+    surname = surname[~pd.Series(conflicting, index=surname.index, dtype=bool)].copy()
     surname["match_rule"] = "surname"
 
     columns = ["player_id_sb", "player_id_wy", "match_rule"]

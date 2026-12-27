@@ -20,6 +20,7 @@ from tacticalgraph.demo.bundle import (
     BUNDLE_DIR,
     BundleMissingError,
     DemoBundle,
+    is_local_only,
     load_bundle,
     verify_manifest,
 )
@@ -47,6 +48,18 @@ def test_bundle_is_preferred_over_data_root(bundle: DemoBundle):
 def test_manifest_matches_actual_row_counts(bundle: DemoBundle):
     """Catches a stale bundle shipped after the pipeline changed."""
     assert verify_manifest(bundle) == []
+
+
+def test_event_level_samples_are_not_in_git():
+    """StatsBomb's data may not be redistributed; one `git add -f` would publish it again."""
+    import subprocess
+
+    listed = subprocess.run(
+        ["git", "ls-files", "demo_data"], cwd=BUNDLE_DIR.parent, capture_output=True, text=True
+    )
+    if listed.returncode != 0:
+        pytest.skip("not a git checkout")
+    assert [name for name in listed.stdout.splitlines() if is_local_only(name)] == []
 
 
 def test_manifest_records_provenance(bundle: DemoBundle):
@@ -222,3 +235,54 @@ def test_exporter_refuses_to_write_one_corpus_over_another(tmp_path, monkeypatch
         f"{result.stdout}\n{result.stderr}"
     )
     assert "--clean" in result.stderr + result.stdout
+
+
+def test_team_names_cover_every_pooled_corpus_and_only_the_pool_provider():
+    """The exporter named only its own corpus, so 60 of the 80 fingerprint teams had no name."""
+    from tacticalgraph.demo.bundle import collect_team_names
+
+    mix = pd.DataFrame({"corpus": ["a", "a", "b", "c"], "team_id": [1, 1, 2, 3]})
+    tables = {
+        # Same id under another provider must not supply the name.
+        "a": pd.DataFrame({"team_id": [1, 1], "team_name": ["Wrong", "Alpha"],
+                           "provider": ["wyscout", "statsbomb"]}),
+        "b": pd.DataFrame({"team_id": [2, 9], "team_name": ["Beta", "Not pooled"],
+                           "provider": ["statsbomb", "statsbomb"]}),
+    }
+    names, unnamed = collect_team_names(mix, tables.get)
+    assert sorted(map(tuple, names.to_numpy().tolist())) == [("a", 1, "Alpha"), ("b", 2, "Beta")]
+    assert unnamed == ["c"]
+
+
+def test_fingerprint_page_lists_every_pooled_team(bundle: DemoBundle):
+    """In a subprocess: a second AppTest in one process can abort the interpreter."""
+    import subprocess
+    import sys
+
+    from tacticalgraph.config import REPO_ROOT
+
+    expected = len(bundle.table("module2_team_mix.parquet")[["corpus", "team_id"]]
+                   .drop_duplicates())
+    script = (
+        "import sys; sys.path.insert(0, 'app')\n"
+        "from streamlit.testing.v1 import AppTest\n"
+        "app = AppTest.from_file('app/pages/3_Team_Fingerprint.py', default_timeout=120).run()\n"
+        "assert not app.exception, app.exception\n"
+        "print(max(len(s.options) for s in app.selectbox))\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=REPO_ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stderr
+    assert int(result.stdout.split()[-1]) == expected
+
+
+def test_scoreline_tolerates_a_provider_without_scores(monkeypatch):
+    """Module 3's match picker crashed on the Serie A bundle: Wyscout rows have NaN scores."""
+    from tacticalgraph.config import REPO_ROOT
+
+    monkeypatch.syspath_prepend(str(REPO_ROOT / "app"))
+    from _shared import scoreline
+
+    assert scoreline(2.0, 1.0) == "2-1"
+    assert scoreline(float("nan"), float("nan")) == "v"

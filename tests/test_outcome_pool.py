@@ -7,6 +7,10 @@ both are silent failures that would produce a plausible number rather than an er
 
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -314,3 +318,76 @@ def test_pooled_state_table_carries_provenance_on_every_row():
     assert pooled["corpus"].notna().all()
     assert set(pooled["corpus"]) == {LEAGUE_A, LEAGUE_B}
     assert len(pooled) == games["game_id"].nunique() * len(checkpoints())
+
+
+# --------------------------------------------------------------------------------------
+# Completeness and aggregation
+# --------------------------------------------------------------------------------------
+
+
+def test_a_partially_ingested_corpus_is_refused():
+    paths = SimpleNamespace(
+        spec=SimpleNamespace(seasons=(SimpleNamespace(key="2015-2016", n_matches_expected=3),))
+    )
+    op.assert_corpus_complete("x", paths, pd.DataFrame({"game_id": [1, 2, 3]}))
+    with pytest.raises(RuntimeError, match="registry expects 3"):
+        op.assert_corpus_complete("x", paths, pd.DataFrame({"game_id": [1, 2]}))
+
+
+def _aggregator():
+    path = Path(__file__).resolve().parents[1] / "scripts" / "aggregate_outcome_pool.py"
+    spec = importlib.util.spec_from_file_location("aggregate_outcome_pool", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _run(seed: int, test_confidence: tuple[float, float], val=(0.5, 0.9)) -> dict:
+    """Two configurations on six matches; `test_confidence` is each one's mass on the truth."""
+    games = np.repeat(np.arange(6), 2)
+    labels = games % 3
+
+    def probabilities(confidence):
+        out = np.full((len(labels), 3), (1 - confidence) / 2)
+        out[np.arange(len(labels)), labels] = confidence
+        return out
+
+    return {
+        "game_id": games, "window_index": np.tile([0, 1], 6), "outcome_index": labels,
+        "configs": np.array(['{"c": "a"}', '{"c": "b"}']),
+        "val_loss": np.array(val) + 0.001 * seed,
+        "test": np.stack([probabilities(c) for c in test_confidence]),
+        "ladder_prior": probabilities(1 / 3), "ladder_B1": probabilities(0.5),
+    }
+
+
+def test_the_configuration_is_chosen_on_validation_whatever_test_says():
+    agg = _aggregator()
+    for test_confidence in ((0.9, 0.1), (0.1, 0.9)):
+        runs = {s: _run(s, test_confidence) for s in range(3)}
+        summary, _ = agg.score_arm(runs, n_boot=50)
+        assert summary["config"] == {"c": "a"}
+
+
+def test_h2_promotion_needs_both_a_lower_mean_and_significance():
+    agg = _aggregator()
+
+    def arm(confidences):
+        return agg.score_arm(
+            {s: _run(s, (c, c)) for s, c in enumerate(confidences)}, n_boot=50
+        )
+
+    base, base_losses = arm([0.5] * 8)
+    better, better_losses = arm([0.6 + 0.01 * s for s in range(8)])
+    assert agg.compare_arms(base, better, base_losses, better_losses, n_boot=50)["promote"]
+    two, two_losses = arm([0.6, 0.61])
+    assert not agg.compare_arms(base, two, base_losses, two_losses, n_boot=50)["promote"]
+
+
+def test_a_control_that_beats_the_prior_fails_loudly():
+    agg = _aggregator()
+    leaking, _ = agg.score_arm({0: _run(0, (0.8, 0.8))}, n_boot=50)
+    with pytest.raises(RuntimeError, match="NEGATIVE CONTROL FAILED"):
+        agg.check_control(leaking)
+    honest, _ = agg.score_arm({0: _run(0, (0.3, 0.3))}, n_boot=50)
+    agg.check_control(honest)

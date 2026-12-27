@@ -16,6 +16,12 @@ The ablation is the finding:
 claiming the 360 data helped without evidence, which is the trap `models/role_gnn.py` documents
 for Module 2 and the same discipline applies here.
 
+**The end-point arms are an upper bound.** A failed pass is recorded where it was stopped, so end
+features carry outcome information; the `pre_pass_*` arms in `features/pass_options.py` are the
+lower bound. **As the policy's reward this model also faces a distribution shift:** it is trained on
+real end points (including interception points) but applied to team-mates' positions, which are
+never interception points.
+
 **Deliberately a logistic regression, not a network.** The feature count is 11 or 20, the sample
 is ~100k passes, and the comparison of interest is between *feature sets* rather than between
 model families -- a linear model makes the ablation a clean statement about information rather

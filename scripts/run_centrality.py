@@ -47,6 +47,7 @@ from tacticalgraph.features.xthreat import (  # noqa: E402
     player_threat,
 )
 from tacticalgraph.graphs.passing_network import TeamNetwork  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("centrality")
 
@@ -238,6 +239,7 @@ def main() -> int:
     report = volume_proxy_report(named, args, r2)
     print_volume_proxy_report(report, paths)
     out = paths.reports / f"module2_volume_proxy_{args.split}.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
     log.info("wrote %s", out)
 

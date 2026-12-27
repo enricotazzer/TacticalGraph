@@ -8,7 +8,9 @@ import streamlit as st
 from _shared import (
     corpus_label,
     get_bundle,
+    glossary,
     is_multi_provider,
+    m3_against_b1,
     page_header,
     reports,
     sidebar_provenance,
@@ -22,12 +24,44 @@ page_header(
     "should be read.",
 )
 sidebar_provenance()
+glossary("log-loss", "confidence interval", "SPADL", "chain", "embedding", "cluster")
+
+_reports = reports()
 
 # This page must describe the corpus actually loaded. It previously stated the Serie A
 # cross-provider limitations unconditionally, which misdescribes a single-provider bundle --
 # claiming a season/provider confound and a 96%-accurate recipient rule on a corpus that has
 # neither. Limitations of the *other* corpus are still shown, but labelled as such.
 MULTI_PROVIDER = is_multi_provider()
+
+# Figures below come from the loaded reports, never from memory of an earlier run.
+_harmonisation = _reports.get("harmonization_report", {})
+_possession = (_harmonisation.get("possession") or [{}])[0]
+_chains_text = (
+    f"{_possession['chains_ours_mean'] / _possession['chains_statsbomb_mean']:.2f}× StatsBomb's "
+    f"native chain count, adjusted Rand **{_possession['adjusted_rand_mean']:.3f}**"
+    if _possession else "not measured in this bundle"
+)
+
+_gaps = []
+for _name, _payload in _reports.items():
+    if _name.startswith("module2_roles_") and _payload["split"]["kind"] != "cross_season":
+        _acc = {r["feature_set"]: r["test_acc"] for r in _payload.get("ablation", [])}
+        if {"position", "both", "all"} <= set(_acc):
+            _gaps.append((_acc["both"] - _acc["position"], _acc["all"] - _acc["position"]))
+_ablation_text = (
+    f"adding passing volume to position buys {100 * sum(g[0] for g in _gaps) / len(_gaps):+.2f} "
+    f"pp and adding direction as well {100 * sum(g[1] for g in _gaps) / len(_gaps):+.2f} pp "
+    f"(mean of {len(_gaps)} seeds)"
+    if _gaps else "the contribution is not measured in this bundle"
+)
+
+_m3 = m3_against_b1(_reports)
+_m3_text = (
+    f"{_m3['n_significant']} of {_m3['n_runs']} seeds differ significantly from B1, mean paired "
+    f"delta {_m3['delta']:+.4f} log-loss."
+    if _m3 else "no comparison against B1 is in this bundle."
+)
 
 st.subheader("Data and harmonisation")
 if MULTI_PROVIDER:
@@ -38,9 +72,8 @@ if MULTI_PROVIDER:
         "within-season control for this reason. It is a documented trade-off, not an oversight.\n"
         "- **Pass recipients are inferred, not observed.** ~96% accurate at Wyscout-like action "
         "density, so roughly **1 edge in 25** in the 2017/18 networks is wrong or missing.\n"
-        "- **Possession chains now under-segment slightly** — 0.85x StatsBomb's native chain "
-        "count, having over-segmented at 1.26x before the rule was tuned. Adjusted Rand against "
-        "that counter is **0.907**. The count is the diagnostic; adjusted Rand was the "
+        f"- **Possession chains are reconstructed** — {_chains_text}. "
+        "The count is the diagnostic; adjusted Rand was the "
         "pre-registered objective because it penalises splitting too much and too little "
         "alike.\n"
         "- **Minutes played are estimated** from a player's first-to-last action, symmetrically "
@@ -69,18 +102,17 @@ else:
         "out of the network.\n"
         "- **Role supervision is 4-class.** The fine-grained position vocabulary is held back "
         "entirely for validation, never used as a training label.\n"
-        "- **A five-matchweek test fold is 50 matches.** Every interval on the Module 3 page is "
+        "- **The test fold is five matchweeks.** Every interval on the Module 3 page is "
         "wide because of it, and that is a property of a single season, not of the method."
     )
 
 st.subheader("Modelling")
 st.markdown(
     "- **Position dominates topology.** The stronger form of Module 2's thesis — that who you "
-    "pass to reveals a functional role position cannot — is only weakly supported. The exact "
-    "contribution is computed on the Module 2 page from this bundle's own reports; it is under "
-    "1.5 pp on both corpora.\n"
-    "- **Three seeds** per configuration. Enough to establish the ablation ordering; not enough "
-    "for tight confidence intervals on a ~1 pp effect. On this corpus k-means on the learned "
+    "pass to reveals a functional role position cannot — is only weakly supported: "
+    f"{_ablation_text}.\n"
+    "- **Few seeds** in Module 2 (the count is shown above). Enough to establish the ablation ordering; "
+    "not enough for tight confidence intervals on a ~1 pp effect. On this corpus k-means on the learned "
     "embedding is itself seed-sensitive, so cluster metrics are shown as mean ± std.\n"
     "- **Module 3's headline has been rewritten four times, and every revision was caused by a "
     "defect in this repository rather than by new data**: `optimiser.step()` ran once per match "
@@ -88,8 +120,8 @@ st.markdown(
     "that same bug; 7 of 10 graph node features carried full-match values across every window; "
     "and a three-seed spread understated the real one tenfold. Both fixes this page once listed "
     "as unbuilt -- checkpoint weighting and a residual on a fitted B1 -- are built and measured, "
-    "and neither rescues the model. What is left is a null: indistinguishable from B1 at ten "
-    "seeds, 0 of 10 significant.\n"
+    "and neither rescues the model. What is left, from this bundle's reports: "
+    f"{_m3_text}\n"
     + (
         "- **Cross-season stability conflates two things**: role stability over time and "
         "robustness to the provider change. With one provider pair they cannot be separated.\n"
@@ -102,11 +134,14 @@ st.markdown(
 )
 
 st.subheader("What event data cannot see")
+_frames = _reports.get("module5_360_coverage", {}).get("mean_visible_per_frame")
+_visible = f" (a frame holds a mean of {_frames:.1f} of 22 players)" if _frames else ""
 st.markdown(
     "Off-ball movement, verbal communication, coaching instruction and tactical intent are not "
-    "in this data. Even with 360 freeze-frames the representation is partial (a real frame "
-    "holds a mean of 14.9 of 22 players, never all 22) — and neither corpus has 360 on any "
-    "match. No amount of modelling recovers what was never recorded."
+    "in this data. Even with 360 freeze-frames the representation is partial"
+    + _visible
+    + ". The league corpora behind Modules 1–4 have no 360 at all; only Module 5's World Cup "
+    "does. No amount of modelling recovers what was never recorded."
 )
 
 st.divider()

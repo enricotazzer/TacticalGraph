@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from tacticalgraph.config import (
     STATSBOMB_BASE_URL,
@@ -333,14 +333,3 @@ def wyscout_file(paths: Paths, prefix: str) -> Path:
             "run `python scripts/ingest.py --wyscout` first"
         )
     return candidates[0]
-
-
-def iter_chunks(items: Iterable[Any], size: int) -> Iterable[list[Any]]:
-    chunk: list[Any] = []
-    for item in items:
-        chunk.append(item)
-        if len(chunk) >= size:
-            yield chunk
-            chunk = []
-    if chunk:
-        yield chunk

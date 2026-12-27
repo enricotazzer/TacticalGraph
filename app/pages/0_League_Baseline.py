@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from _shared import page_header, reports, sidebar_provenance, status_banner
+from _shared import glossary, page_header, reports, sidebar_provenance, status_banner
 
 st.set_page_config(page_title="M0 · League Baseline", page_icon="🌍", layout="wide")
 
@@ -16,6 +16,7 @@ page_header(
 )
 sidebar_provenance()
 status_banner(0)
+glossary("confidence interval", "xT")
 
 baseline = reports().get("module0_league_baseline", {})
 coverage = reports().get("coverage_audit", {})

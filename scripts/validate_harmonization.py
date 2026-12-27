@@ -51,6 +51,7 @@ from tacticalgraph.data.recipient import (  # noqa: E402
 )
 from tacticalgraph.data.roles import verify_mapping_coverage  # noqa: E402
 from tacticalgraph.data.spadl_store import read_actions  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("harmonization")
 
@@ -391,6 +392,7 @@ def main() -> int:
             print(json.dumps(payload, indent=2, default=str))
 
     dest = paths.reports / "harmonization_report.json"
+    report["provenance"] = stamp()
     dest.write_text(json.dumps(report, indent=2, default=str))
     print()
     print(f"wrote {dest}")

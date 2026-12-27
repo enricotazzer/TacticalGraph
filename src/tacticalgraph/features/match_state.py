@@ -28,7 +28,7 @@ from tacticalgraph.config import Paths
 from tacticalgraph.data.download import load_json
 from tacticalgraph.data.recipient import PASS_LIKE_TYPES
 from tacticalgraph.data.schema import PROVIDER_COMPARABLE_TYPES
-from tacticalgraph.graphs.passing_network import window_bounds
+from tacticalgraph.graphs.passing_network import match_clock, window_bounds
 
 log = logging.getLogger(__name__)
 
@@ -161,14 +161,19 @@ def match_outcomes(games: pd.DataFrame) -> pd.DataFrame:
     difference = frame["home_score"].astype(int) - frame["away_score"].astype(int)
     frame["outcome"] = np.where(difference > 0, "home_win", np.where(difference < 0, "away_win", "draw"))
     frame["outcome_index"] = frame["outcome"].map(OUTCOME_TO_INDEX).astype("int64")
-    return frame[
-        ["game_id", "season", "provider", "game_day", "home_team_id", "away_team_id",
-         "home_score", "away_score", "outcome", "outcome_index"]
-    ].reset_index(drop=True)
+    columns = ["game_id", "season", "provider", "game_day", "home_team_id", "away_team_id",
+               "home_score", "away_score", "outcome", "outcome_index"]
+    if "game_date" in frame.columns:
+        columns.append("game_date")
+    return frame[columns].reset_index(drop=True)
 
 
 def action_minutes(actions: pd.DataFrame) -> pd.Series:
-    """Match minute of each action, offsetting the per-period clock reset."""
+    """Match minute of each action, offsetting the per-period clock reset.
+
+    Elapsed time, so periods overlap in stoppage. Right for durations; to decide what a
+    checkpoint has seen, use `passing_network.match_clock`.
+    """
     period_offset = {1: 0.0, 2: 45.0, 3: 90.0, 4: 105.0, 5: 120.0}
     offsets = actions["period_id"].map(period_offset).fillna(0.0)
     return offsets + actions["time_seconds"] / 60.0
@@ -179,16 +184,22 @@ def derive_goals(actions: pd.DataFrame) -> pd.DataFrame:
 
     Verified against the StatsBomb match index: this rule reproduces the final score
     exactly for 80/80 games sampled, own goals included.
+
+    Penalty shootouts (period 5) are not goals: the recorded final score excludes them.
+
+    `minute` is elapsed time; `clock_minute` is the period-contained clock that checkpoints
+    must filter on.
     """
-    minutes = action_minutes(actions)
-    frame = actions.assign(_minute=minutes)
+    frame = actions.assign(_minute=action_minutes(actions), _clock=match_clock(actions))
+    frame = frame[frame["period_id"] != 5]
 
     scored = frame[
         frame["type_name"].str.startswith("shot") & (frame["result_name"] == "success")
-    ][["game_id", "team_id", "_minute"]].copy()
+    ][["game_id", "team_id", "_minute", "_clock"]].copy()
     scored["scoring_team_id"] = scored["team_id"].astype("int64")
 
-    own = frame[frame["result_name"] == "owngoal"][["game_id", "team_id", "_minute"]].copy()
+    own = frame[frame["result_name"] == "owngoal"]
+    own = own[["game_id", "team_id", "_minute", "_clock"]].copy()
     # An own goal is credited to the *other* team, so the scorer is resolved per game from
     # the pair of teams involved.
     teams_per_game = frame.groupby("game_id")["team_id"].unique().to_dict()
@@ -198,7 +209,7 @@ def derive_goals(actions: pd.DataFrame) -> pd.DataFrame:
     ]
 
     goals = pd.concat([scored, own], ignore_index=True)
-    goals = goals.rename(columns={"_minute": "minute", "team_id": "acting_team_id"})
+    goals = goals.rename(columns={"_minute": "minute", "_clock": "clock_minute", "team_id": "acting_team_id"})
     return goals.sort_values(["game_id", "minute"]).reset_index(drop=True)
 
 
@@ -223,16 +234,23 @@ def checkpoints() -> list[float]:
 
 
 def _rolling_form(outcomes: pd.DataFrame) -> pd.DataFrame:
-    """Points and goal difference per game from strictly earlier matchweeks.
+    """Points and goal difference per game from strictly earlier kick-offs.
+
+    Ordered by `game_date` when it is available. `game_day` is the *scheduled* matchweek, so a
+    postponed match would feed its result into the form of games played weeks before it.
 
     Computed within a season only: the two seasons have different squads, and carrying
     2015/16 form into the 2017/18 test set would leak across the split.
     """
     rows = []
+    dated = "game_date" in outcomes.columns and outcomes["game_date"].notna().all()
+    outcomes = outcomes.assign(
+        _order=pd.to_datetime(outcomes["game_date"]) if dated else outcomes["game_day"]
+    )
     for (season, provider), season_games in outcomes.groupby(["season", "provider"]):
         for side in ("home", "away"):
             frame = season_games.rename(columns={f"{side}_team_id": "team_id"})
-            frame = frame[["game_id", "season", "provider", "game_day", "team_id",
+            frame = frame[["game_id", "season", "provider", "_order", "team_id",
                            "home_score", "away_score"]].copy()
             frame["is_home"] = side == "home"
             frame["goals_for"] = np.where(frame["is_home"], frame["home_score"], frame["away_score"])
@@ -244,7 +262,7 @@ def _rolling_form(outcomes: pd.DataFrame) -> pd.DataFrame:
         long["goals_for"] > long["goals_against"], 3, np.where(long["goals_for"] == long["goals_against"], 1, 0)
     )
     long["goal_difference"] = long["goals_for"] - long["goals_against"]
-    long = long.sort_values(["season", "provider", "team_id", "game_day"])
+    long = long.sort_values(["season", "provider", "team_id", "_order"])
 
     grouped = long.groupby(["season", "provider", "team_id"], sort=False)
     # shift(1) so a match never sees its own result; expanding mean over prior matches only.
@@ -342,7 +360,7 @@ def build_state_table(
     frame = actions.copy()
     if xt_values is not None:
         frame["xt_value"] = pd.Series(xt_values, index=actions.index).fillna(0.0).to_numpy()
-    minutes = action_minutes(frame)
+    minutes = match_clock(frame)
 
     goals = derive_goals(frame)
     form = _rolling_form(outcomes)
@@ -361,7 +379,7 @@ def build_state_table(
         else:
             network = None
 
-        scored = goals[goals["minute"] <= checkpoint]
+        scored = goals[goals["clock_minute"] <= checkpoint]
         goal_counts = scored.groupby(["game_id", "scoring_team_id"]).size()
 
         for game_id, game in games.iterrows():

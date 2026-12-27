@@ -39,6 +39,7 @@ from tacticalgraph.analysis.league_baseline import (  # noqa: E402
 )
 from tacticalgraph.config import MODULE0_CORPORA, Paths  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("build_league_baseline")
 
@@ -195,6 +196,7 @@ def main() -> int:
         Path(args.out) if args.out
         else Paths.load(args.report_corpus).reports / "module0_league_baseline.json"
     )
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     for axis, payload in report["axes"].items():

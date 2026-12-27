@@ -3,6 +3,7 @@
 
     python scripts/check_app_pages.py
     DATA_ROOT=/Volumes/nonexistent python scripts/check_app_pages.py   # portability check
+    python scripts/check_app_pages.py --slim   # as if only app/requirements.txt were installed
 
 Two implementation details are load-bearing, both learned the hard way:
 
@@ -37,6 +38,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(sys.argv[1]).resolve().parents[1]))
 sys.path.insert(0, str(Path(sys.argv[1]).resolve().parent))
 
+# --slim: make the pipeline-only packages unimportable, as on a host that installed just
+# app/requirements.txt. A meta-path finder also catches imports made lazily inside a function.
+if "--slim" in sys.argv:
+    class _Blocked:
+        def find_spec(self, name, path=None, target=None):
+            if name.split(".")[0] in {"torch", "torch_geometric", "socceraction", "pandera"}:
+                raise ModuleNotFoundError(f"{name} is blocked by --slim", name=name)
+
+    sys.meta_path.insert(0, _Blocked())
+
 from streamlit.testing.v1 import AppTest
 
 app = AppTest.from_file(sys.argv[1], default_timeout=180)
@@ -65,6 +76,11 @@ def main() -> int:
         action="store_true",
         help="treat st.error() calls as warnings rather than failures",
     )
+    parser.add_argument(
+        "--slim",
+        action="store_true",
+        help="block torch, torch_geometric, socceraction and pandera while rendering",
+    )
     args = parser.parse_args()
 
     runner = REPO_ROOT / ".app_page_runner.py"
@@ -74,7 +90,7 @@ def main() -> int:
     try:
         for page in pages():
             proc = subprocess.run(
-                [sys.executable, str(runner), str(page)],
+                [sys.executable, str(runner), str(page), *(["--slim"] if args.slim else [])],
                 capture_output=True,
                 text=True,
                 cwd=str(REPO_ROOT),

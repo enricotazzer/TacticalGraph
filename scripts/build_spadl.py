@@ -35,6 +35,7 @@ from tacticalgraph.data.download import statsbomb_match_ids  # noqa: E402
 from tacticalgraph.data.enrichment import build_enrichment  # noqa: E402
 from tacticalgraph.data.spadl_store import (  # noqa: E402
     read_games,
+    read_teams,
     store_summary,
     write_actions,
     write_games,
@@ -46,8 +47,11 @@ log = logging.getLogger("build_spadl")
 
 def build_provider(
     paths: Paths, provider: str, limit: int | None = None
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Convert every available game for one provider."""
+) -> tuple[pd.DataFrame, pd.DataFrame, int]:
+    """Convert every available game for one provider.
+
+    Returns `(actions, games, n_failed)`.
+    """
     binding = get_binding(provider, paths.corpus)
     loader = binding.make_loader(paths)
     games = load_games(paths, provider)
@@ -103,7 +107,7 @@ def build_provider(
         pd.DataFrame(failures).to_csv(dest, index=False)
         log.warning("wrote failure list -> %s", dest)
 
-    return actions, games
+    return actions, games, len(failures)
 
 
 def main() -> int:
@@ -142,13 +146,19 @@ def main() -> int:
     log.info("corpus = %s (%s)", paths.corpus, paths.spec.label)
     all_games = []
     all_teams = []
+    named_providers = []
+    n_failed = 0
 
     for provider in providers:
-        actions, games = build_provider(paths, provider, limit=args.limit)
+        actions, games, failed = build_provider(paths, provider, limit=args.limit)
+        n_failed += failed
         write_actions(paths, actions, season=games["season"].iloc[0], provider=provider)
         all_games.append(games)
         try:
-            all_teams.append(team_names(paths, provider))
+            teams = team_names(paths, provider)
+            if not teams.empty:
+                all_teams.append(teams)
+                named_providers.append(provider)
         except Exception:  # noqa: BLE001 - names are for display only, never for modelling
             log.warning("could not extract team names for %s", provider, exc_info=True)
 
@@ -168,10 +178,23 @@ def main() -> int:
 
     write_games(paths, pd.concat(all_games, ignore_index=True))
     if all_teams:
+        # Same merge as the games index. Keyed on the providers that actually yielded names, so
+        # a failed extraction leaves that provider's previous rows in place.
+        try:
+            previous = read_teams(paths)
+            all_teams.append(previous[~previous["provider"].isin(named_providers)])
+        except FileNotFoundError:
+            pass
         write_teams(paths, pd.concat(all_teams, ignore_index=True))
 
     print()
     print(store_summary(paths).to_string(index=False))
+    if n_failed:
+        log.error(
+            "%d game(s) failed to convert; the store is incomplete. See %s",
+            n_failed, paths.reports / "conversion_failures_<provider>.csv",
+        )
+        return 1
     return 0
 
 

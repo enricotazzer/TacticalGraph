@@ -29,6 +29,7 @@ import pandas as pd
 
 from tacticalgraph.data.schema import PROVIDER_COMPARABLE_TYPES
 from tacticalgraph.features.match_state import action_minutes
+from tacticalgraph.graphs.passing_network import match_clock
 
 log = logging.getLogger(__name__)
 
@@ -90,6 +91,21 @@ def shot_possessions(actions: pd.DataFrame) -> set[tuple[int, int]]:
     return {(int(game_id), int(possession_id)) for game_id, possession_id in pairs}
 
 
+def possession_team_actions(actions: pd.DataFrame) -> pd.DataFrame:
+    """Only the actions of the team that owns each possession.
+
+    `reconstruct_possessions` absorbs brief opponent touches into the surrounding chain, and
+    SPADL coordinates are oriented per *acting* team. A chain read whole therefore mixes two
+    mirrored frames of reference: an opponent clearance at the end of an attack puts `end_x` at
+    the wrong end of the pitch, and an opponent shot marks the chain as shot-ending.
+
+    Frames without `possession_team_id` (hand-built single-team fixtures) pass through unchanged.
+    """
+    if "possession_team_id" not in actions.columns:
+        return actions
+    return actions[actions["team_id"] == actions["possession_team_id"]]
+
+
 def build_chain_table(
     actions: pd.DataFrame,
     xt_values: pd.Series | None = None,
@@ -106,7 +122,10 @@ def build_chain_table(
     else:
         frame["xt_value"] = 0.0
 
+    # After xT is attached, because `xt_values` is aligned to the unfiltered index.
+    frame = possession_team_actions(frame).copy()
     frame["_minute"] = action_minutes(frame)
+    frame["_clock"] = match_clock(frame)
 
     # Shot membership is determined BEFORE the comparable-type filter, because `shot` is
     # itself comparable but we want the flag even for chains whose shot is the only surviving
@@ -133,6 +152,9 @@ def build_chain_table(
         team_id=("team_id", "first"),
         period_id=("period_id", "first"),
         start_minute=("_minute", "min"),
+        # Elapsed minutes overlap at half-time (45+2' and 46' are the same number), so anything
+        # that asks "what was the score when this chain began" must compare on this clock.
+        start_clock=("_clock", "min"),
         end_minute=("_minute", "max"),
         n_actions=("action_id", "size"),
         start_x=("start_x", "first"),
@@ -223,8 +245,9 @@ def shot_chain_involvement(
     same rows. This is a deliberate simplification, and it means a defender who touches the ball
     during the *opponent's* shot-ending possession is credited with involvement inside his own
     team's group. The metric therefore reads as "was part of the play that ended in a shot",
-    attacking or defending, and not as "helped create a shot"; separating the two needs the
-    possession's owning team, which this layer does not carry.
+    attacking or defending, and not as "helped create a shot". `build_chain_table` does separate the
+    two (see `possession_team_actions`); this metric keeps the wider definition because the reported
+    role experiments used it.
 
     `group_keys` mirrors `xthreat.player_threat` and `models/role_gnn.engineer_node_features`.
     Passing `window_index` among them requires the caller to have assigned that column onto
@@ -325,7 +348,8 @@ def chain_sequences(
     n_features = len(vocabulary) + 5
 
     wanted = set(map(tuple, chain_table[["game_id", "possession_id"]].to_numpy()))
-    frame = actions[actions["type_name"].isin(PROVIDER_COMPARABLE_TYPES)].copy()
+    frame = possession_team_actions(actions)
+    frame = frame[frame["type_name"].isin(PROVIDER_COMPARABLE_TYPES)].copy()
     frame = frame[
         [
             (int(g), int(p)) in wanted

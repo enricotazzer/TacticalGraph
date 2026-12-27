@@ -7,6 +7,10 @@ was used.
 This document reports what the open corpus can support and, at greater length, what it cannot.
 The second half is the larger finding.
 
+> **Corrected in December 2026.** Penalty shoot-outs used to count as open shots. The figures for
+> competitions with a knock-out stage were recomputed without them; those of the four 2015/16
+> leagues do not change.
+
 ---
 
 ## 1. The corpus is mostly not usable, and that decides the module
@@ -167,7 +171,7 @@ Two time points is a comparison, not a trend, and no line is drawn through them.
 
 | Pair | Metrics separable |
 |---|---|
-| World Cup 2018 → 2022 | 4 of 11 |
+| World Cup 2018 → 2022 | 5 of 11 |
 | Euro 2020 → 2024 | 3 of 11 |
 | Women's World Cup 2019 → 2023 | 2 of 11 |
 | Women's Euro 2022 → 2025 | **0 of 11** |
@@ -185,10 +189,10 @@ Stated because they are the obvious things to try, and each would produce a plau
 
 - **Men versus women.** The men's leagues here are all 2015/16; the women's are 2018–2024. A
   gender difference is fully confounded with era. The temptation is real — women's competitions
-  show a higher box-shot share (0.657 vs 0.623) — but the WSL's own box share moves from 0.606 to
+  show a higher box-shot share (0.656 vs 0.618) — but the WSL's own box share moves from 0.606 to
   **0.734** across its four seasons, which is larger than the gender gap and points the same way.
   Era is the more parsimonious explanation and this corpus cannot separate them.
-- **League versus tournament.** Shot rates are near-identical (12.90 vs 12.98 per team-match), but
+- **League versus tournament.** Shot rates are close (12.90 vs 12.63 per team-match), but
   the league sample is dominated by 2015/16 men's football and the tournament sample by 2018–2025
   international football. Same confound.
 - **Anything over time in men's league football.** One season exists.

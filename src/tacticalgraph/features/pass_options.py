@@ -21,6 +21,11 @@ visible team-mate, because the frame is taken at ball release and the receiver m
 flight. That bounds any action-space formulation. It does not touch the completion model, which
 asks "will a pass to *this location* succeed" and never needs to identify the recipient at all --
 so it uses every pass, including the incomplete ones that have no recipient by definition.
+
+**But "this location" is not known before the pass when it fails.** For a failed pass the recorded
+end point is where the ball was stopped, often on an opponent, so every feature computed there
+contains part of the outcome. `FEATURE_SETS` (end-point features) therefore gives an upper bound on
+what can be predicted, and `PRE_PASS_FEATURE_SETS` (nothing read from the end point) a lower one.
 """
 
 from __future__ import annotations
@@ -76,6 +81,28 @@ FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "event_only": EVENT_FEATURES,
     "event+360": EVENT_FEATURES + FRAME_FEATURES,
     "frame_only": FRAME_FEATURES,
+}
+
+# The same comparison using only what exists before the ball is struck. A lower bound: it also
+# throws away the intended target, which the passer knows and the data does not record for a
+# failed pass.
+PRE_PASS_EVENT_FEATURES: tuple[str, ...] = ("start_x", "start_y", "start_dist_to_goal")
+PRE_PASS_FRAME_FEATURES: tuple[str, ...] = (
+    "passer_pressure",
+    "nearest_opponent_to_passer",
+    "n_visible_opponents",
+    "n_visible_teammates",
+)
+
+PRE_PASS_FEATURE_SETS: dict[str, tuple[str, ...]] = {
+    "pre_pass_event": PRE_PASS_EVENT_FEATURES,
+    "pre_pass_event+360": PRE_PASS_EVENT_FEATURES + PRE_PASS_FRAME_FEATURES,
+    # Sensitivity only. Direction is largely chosen before the outcome, but an interception also
+    # bends the recorded angle somewhat, so these two are not strictly pre-pass.
+    "pre_pass+angle_event": PRE_PASS_EVENT_FEATURES + ("pass_angle",),
+    "pre_pass+angle_event+360": (
+        PRE_PASS_EVENT_FEATURES + ("pass_angle",) + PRE_PASS_FRAME_FEATURES
+    ),
 }
 
 GOAL = np.array([PITCH_LENGTH, PITCH_WIDTH / 2.0])
@@ -339,7 +366,8 @@ def pass_candidates(
         chosen = int(np.argmin(to_end)) if to_end.min() <= match_tolerance else -1
 
         for index, (cx, cy) in enumerate(near):
-            row = _frame_features_for_pass(near, opponents, start, np.array([cx, cy]))
+            # All visible mates, as in training: `near` only bounds who counts as a candidate.
+            row = _frame_features_for_pass(mates, opponents, start, np.array([cx, cy]))
             row.update(
                 game_id=game_id,
                 original_event_id=event_id,

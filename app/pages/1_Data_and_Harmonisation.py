@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -12,6 +13,7 @@ from _shared import (
     club_label,
     club_lookup,
     corpus_providers,
+    glossary,
     is_multi_provider,
     page_header,
     reports,
@@ -27,11 +29,12 @@ st.set_page_config(page_title="M1 · Data & Harmonisation", page_icon="🧩", la
 
 page_header(
     "🧩 Module 1 — Data & Harmonisation",
-    "Two providers, one canonical representation. This page shows how far apart the seasons "
-    "are and why passing networks survive the switch anyway.",
+    "Provider events converted into one canonical representation, then into passing networks. "
+    "With two providers, this page also shows how far apart they are.",
 )
 sidebar_provenance()
 status_banner(1)
+glossary("SPADL", "chain", "confidence interval")
 
 report = reports().get("harmonization_report", {})
 
@@ -152,12 +155,21 @@ if MULTI_PROVIDER:
                 "StatsBomb's dribble inflation mechanically deflates every other type's share, "
                 "making comparable types look divergent."
             )
-            worst = chart.iloc[0]
+            # By distance from 1 in either direction: a type recorded a third as often is as
+            # provider-specific as one recorded three times as often.
+            ranked = chart[~chart["comparable"]].copy()
+            ranked = ranked.reindex(
+                np.log(ranked["rate_ratio"].clip(lower=1e-6)).abs()
+                .sort_values(ascending=False).index
+            )
             st.error(
-                f"**Worst offenders — annotation convention, not football.**\n\n"
-                f"`{worst['Action type']}` differs by **{worst['rate_ratio']:.0f}×**. "
-                "`dribble` 8.7×, `tackle` 4.2×, `interception` 0.31×. Any feature that counts "
-                "actions naively would encode *which provider this is* and collapse at test time."
+                "**Worst offenders — annotation convention, not football.**\n\n"
+                + ", ".join(
+                    f"`{r['Action type']}` {r['rate_ratio']:.2f}×"
+                    for _, r in ranked.head(5).iterrows()
+                )
+                + " (2017/18 rate over 2015/16). Any feature that counts actions naively would encode *which provider this "
+                "is* and collapse at test time."
             )
             aggregate = pd.DataFrame(report.get("aggregate_rates", []))
             if not aggregate.empty:
@@ -233,7 +245,7 @@ if MULTI_PROVIDER:
     st.markdown(
         "The same club's **season-aggregate** network from each provider, side by side. Summary "
         "statistics cannot reveal a mirrored coordinate flip or a provider-specific distortion; "
-        "two pitches can. 16 of 20 clubs appear in both seasons (4 relegated, 4 promoted)."
+        f"two pitches can. {len(clubs_in_both_seasons())} of 20 clubs appear in both seasons."
     )
 
     overlap = clubs_in_both_seasons()
@@ -295,10 +307,16 @@ else:
     st.pyplot(figure, width="stretch")
     plt.close(figure)
 
+# Measured on the loaded bundle: the figures differ per corpus.
+_roles = nodes.merge(
+    table("players.parquet")[["season", "provider", "player_id", "coarse_role"]],
+    on=["season", "provider", "player_id"],
+)
+_depth = _roles.groupby("coarse_role")["mean_x"].mean().sort_values()
 st.info(
     "Node positions are also correct in absolute terms, which matters because these plots "
-    "*look* compressed — no player's **mean** position is in the attacking third, as it should "
-    "be. Measured on the corpus: GK 8.8 m, centre-back 33.2, defenders 43.9, midfielders 56.4, "
-    "forwards 68.1, centre-forwards 68.6 on a 105 m pitch; `mean_y ≈ 34` on a 68 m pitch for "
-    "every role."
+    "*look* compressed — no role's **average** position is in the attacking third. Measured on "
+    "this corpus: "
+    + ", ".join(f"{role} {x:.1f} m" for role, x in _depth.items())
+    + f" on a 105 m pitch; `mean_y` averages {nodes['mean_y'].mean():.1f} on a 68 m pitch."
 )

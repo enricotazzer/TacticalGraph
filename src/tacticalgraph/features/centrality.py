@@ -195,9 +195,12 @@ def team_metrics(network: TeamNetwork) -> dict[str, float]:
 
     # Freeman centralisation on total degree: 0 = every player equally connected,
     # 1 = one player is the sole hub. Reads directly as "how star-shaped is this team".
+    # The graph is directed and the degree is in+out, so the hub of the most centralised network
+    # has degree 2(n-1) and each leaf 2: the maximum of the Freeman sum is 2(n-1)(n-2), twice
+    # the undirected textbook value. The textbook denominator lets the score exceed 1.
     degrees = np.array([d for _, d in graph.degree()], dtype=float)
     max_degree = degrees.max()
-    denominator = (n_nodes - 1) * (n_nodes - 2) if n_nodes > 2 else np.nan
+    denominator = 2 * (n_nodes - 1) * (n_nodes - 2) if n_nodes > 2 else np.nan
     centralization = (
         float((max_degree - degrees).sum() / denominator) if denominator and denominator > 0 else np.nan
     )

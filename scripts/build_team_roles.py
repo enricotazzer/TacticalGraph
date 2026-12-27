@@ -48,6 +48,7 @@ from tacticalgraph.models.role_gnn import (  # noqa: E402
     save_checkpoint,
     train_model,
 )
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("build_team_roles")
 
@@ -94,12 +95,34 @@ def _train(bundles, capacity: str, epochs: int, device: str, seed: int, resume_p
     return model, history, time.perf_counter() - started
 
 
+def choose_capacity(
+    rows: list[dict], requested: str, swept: bool, use_validation: bool
+) -> dict[str, object]:
+    """Which rung ships and which rung validation preferred, recorded as separate facts.
+
+    They differ by default: the shipped model stays at `--capacity` so published numbers remain
+    reproducible. Without a sweep there was no comparison, so no preference is claimed.
+    """
+    val_acc = {row["capacity"]: row["val_acc"] for row in rows}
+    preferred = max(rows, key=lambda r: r["val_acc"])["capacity"] if swept else None
+    shipped = preferred if use_validation else requested
+    return {
+        "shipped_capacity": shipped,
+        "shipped_val_acc": val_acc[shipped],
+        "validation_preferred_capacity": preferred,
+        "validation_preferred_val_acc": val_acc.get(preferred),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feature-set", default="all", choices=sorted(FEATURE_SETS))
     parser.add_argument("--capacity", default=DEFAULT_CAPACITY, choices=sorted(CAPACITY_GRID))
     parser.add_argument("--capacity-sweep", action="store_true",
                         help="train every capacity rung and report the accuracy/GPU-hour curve")
+    parser.add_argument("--use-validation-capacity", action="store_true",
+                        help="with --capacity-sweep, ship the rung validation prefers instead of "
+                             "--capacity")
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cpu", help="cpu | mps | cuda")
@@ -111,6 +134,8 @@ def main() -> int:
     parser.add_argument("--resume", action="store_true",
                         help="write and reuse a per-epoch checkpoint, for Kaggle sessions")
     args = parser.parse_args()
+    if args.use_validation_capacity and not args.capacity_sweep:
+        parser.error("--use-validation-capacity needs --capacity-sweep: one rung has no rival")
 
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)-7s | %(message)s", datefmt="%H:%M:%S"
@@ -128,7 +153,7 @@ def main() -> int:
     # ---------------------------------------------------------------- capacity, measured
     capacity_rows = []
     rungs = sorted(CAPACITY_GRID) if args.capacity_sweep else [args.capacity]
-    best_model = None
+    models = {}
     for rung in rungs:
         resume_path = (
             out_paths.models / f"module2_resume_{rung}_seed{args.seed}.pt"
@@ -153,13 +178,18 @@ def main() -> int:
         capacity_rows.append(row)
         log.info("%-7s %7d params | val %.4f test %.4f | %.1fs",
                  rung, row["parameters"], row["val_acc"], row["test_acc"], wall)
-        if rung == args.capacity or not args.capacity_sweep:
-            best_model = model
+        models[rung] = model
 
-    # Selection is on validation, as everywhere in this project.
-    chosen = max(capacity_rows, key=lambda r: r["val_acc"])["capacity"]
-    if args.capacity_sweep and chosen != args.capacity:
-        log.info("validation prefers capacity=%s over the default %s", chosen, args.capacity)
+    # Selection is on validation, as everywhere in this project -- but it only decides what ships
+    # under --use-validation-capacity.
+    capacity = choose_capacity(
+        capacity_rows, args.capacity, args.capacity_sweep, args.use_validation_capacity
+    )
+    preferred = capacity["validation_preferred_capacity"]
+    if preferred not in (None, capacity["shipped_capacity"]):
+        log.info("validation prefers capacity=%s but %s ships", preferred,
+                 capacity["shipped_capacity"])
+    best_model = models[capacity["shipped_capacity"]]
 
     all_bundle = build_graphs(features, edges, args.feature_set, scaler=scaler)
     embedding = extract_embeddings(best_model, all_bundle, device=args.device)
@@ -244,7 +274,7 @@ def main() -> int:
         },
         "feature_set": args.feature_set,
         "capacity": {"grid": CAPACITY_GRID, "runs": capacity_rows,
-                     "selected_on_validation": chosen, "device": device_label()},
+                     **capacity, "device": device_label()},
         "vocabulary": {
             "k_selected": best_k,
             "selection_rule": "chance-corrected role agreement on validation",
@@ -290,6 +320,7 @@ def main() -> int:
         },
     }
     destination = out_paths.reports / "module2_team_roles.json"
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     log.info("wrote %s", destination)
 

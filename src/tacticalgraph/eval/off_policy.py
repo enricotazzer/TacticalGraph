@@ -87,6 +87,16 @@ def direct_method(target_probabilities: np.ndarray, rewards: np.ndarray, codes: 
     return float(per_decision.mean())
 
 
+def direct_method_on(
+    target_probabilities: np.ndarray, rewards: np.ndarray, codes: np.ndarray, keep: np.ndarray
+) -> float:
+    """`direct_method` averaged over the decisions flagged in `keep` (one flag per decision)."""
+    per_decision = np.bincount(
+        codes, weights=np.asarray(target_probabilities) * np.asarray(rewards), minlength=len(keep)
+    )
+    return float(per_decision[keep].mean()) if keep.any() else float("nan")
+
+
 def snips(rewards: np.ndarray, weights: np.ndarray) -> float:
     """Self-normalised IPS: `sum(w r) / sum(w)`.
 
@@ -166,6 +176,11 @@ def evaluate_policy(
         "n_decisions": int(n_groups),
         "n_weighted": int(identifiable.sum()),
         "dm_value": round(direct_method(target_probabilities, rewards, codes), 6),
+        # The only column on which the played (human) policy is comparable: where the choice is not
+        # identifiable its probabilities do not sum to one, and those decisions count as near zero.
+        "dm_value_identifiable": round(
+            direct_method_on(target_probabilities, rewards, codes, identifiable), 6
+        ),
         "snips_value": round(snips(observed, weights), 6),
         "ess": round(effective_sample_size(weights), 1),
         "ess_share": round(

@@ -136,3 +136,15 @@ def test_evaluating_the_behaviour_policy_against_itself_gives_unit_weights():
     assert out["mean_weight"] == pytest.approx(1.0)
     assert out["ess"] == pytest.approx(100.0)
     assert out["clipped_share"] == 0.0
+
+
+def test_the_played_policy_is_compared_only_where_its_choice_is_known():
+    """Where the choice is unknown the played policy holds only the smoothing mass, so averaging
+    over every decision drags it toward zero."""
+    codes = np.array([0, 0, 1, 1])
+    played = np.array([0.975, 0.025, 0.025, 0.025])  # decision 1: no identifiable choice
+    rewards = np.ones(4)
+    taken = np.array([True, False, False, False])
+    out = evaluate_policy("B2", played, np.full(4, 0.5), rewards, codes, taken)
+    assert out["dm_value_identifiable"] == pytest.approx(1.0)
+    assert out["dm_value"] == pytest.approx(0.525)

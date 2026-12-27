@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from fnmatch import fnmatch
 from pathlib import Path
 
 import pandas as pd
@@ -59,6 +61,51 @@ FRAME_SAMPLE = "module5_frame_sample.parquet"
 
 def decision_sample_name(split: str) -> str:
     return f"module5_decision_sample_{split}.parquet"
+
+
+#: Event-level samples. The exporter writes them, git ignores them: StatsBomb's data may not be
+#: redistributed. A fresh clone lacks them and the pages that browse them say so.
+LOCAL_ONLY_PATTERNS: tuple[str, ...] = (
+    "module3_pattern_timestamps.parquet",
+    "module4_chains_sample.parquet",
+    "module5_*_sample*.parquet",
+    "pattern_review_sheet_*.csv",
+)
+
+
+def is_local_only(name: str) -> bool:
+    """Whether a bundle file is kept out of the repository."""
+    return any(fnmatch(Path(name).name, pattern) for pattern in LOCAL_ONLY_PATTERNS)
+
+
+#: (corpus, team_id, team_name) for every corpus pooled into the team fingerprint.
+TEAM_NAMES = "team_names.parquet"
+
+
+def collect_team_names(
+    team_mix: pd.DataFrame,
+    read_teams: Callable[[str], pd.DataFrame | None],
+    provider: str = "statsbomb",
+) -> tuple[pd.DataFrame, list[str]]:
+    """Names for the teams in `team_mix`, plus the corpora whose teams table was unavailable.
+
+    Filtered to the pool's provider because providers number teams independently, so a
+    two-provider corpus could otherwise hand back another club's name for the same id.
+    """
+    parts: list[pd.DataFrame] = []
+    unnamed: list[str] = []
+    for corpus, group in team_mix.groupby("corpus"):
+        teams = read_teams(str(corpus))
+        if teams is None:
+            unnamed.append(str(corpus))
+            continue
+        if "provider" in teams.columns:
+            teams = teams[teams["provider"] == provider]
+        keep = teams[teams["team_id"].isin(group["team_id"])].drop_duplicates("team_id")
+        parts.append(keep.assign(corpus=corpus)[["corpus", "team_id", "team_name"]])
+    columns = ["corpus", "team_id", "team_name"]
+    names = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+    return names, unnamed
 
 
 class BundleMissingError(FileNotFoundError):
@@ -316,7 +363,8 @@ def verify_manifest(bundle: DemoBundle) -> list[str]:
         try:
             actual = len(bundle.table(name))
         except BundleMissingError:
-            problems.append(f"{name}: listed in manifest but missing from bundle")
+            if not is_local_only(name):
+                problems.append(f"{name}: listed in manifest but missing from bundle")
             continue
         if actual != expected.get("rows"):
             problems.append(

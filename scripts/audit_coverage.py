@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tacticalgraph.config import DEFAULT_CORPUS, Paths  # noqa: E402
 from tacticalgraph.data.download import download_statsbomb_matches  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("audit_coverage")
 
@@ -276,6 +277,7 @@ def main() -> int:
     }
 
     out = Path(args.out) if args.out else paths.reports / "coverage_audit.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     print()

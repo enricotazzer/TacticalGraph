@@ -56,11 +56,64 @@
       "significant": true
     }
   },
+  "end_point_bound": "upper",
+  "pre_pass": {
+    "bound": "lower",
+    "results": [
+      {
+        "model": "pre_pass_event",
+        "log_loss": 0.45517,
+        "brier": 0.14091,
+        "auc": 0.54916
+      },
+      {
+        "model": "pre_pass_event+360",
+        "log_loss": 0.44653,
+        "brier": 0.13896,
+        "auc": 0.62376
+      },
+      {
+        "model": "pre_pass+angle_event",
+        "log_loss": 0.4552,
+        "brier": 0.14093,
+        "auc": 0.54891
+      },
+      {
+        "model": "pre_pass+angle_event+360",
+        "log_loss": 0.44657,
+        "brier": 0.13898,
+        "auc": 0.62363
+      }
+    ],
+    "paired": {
+      "pre_pass_event+360 vs pre_pass_event": {
+        "delta_log_loss": -0.00865,
+        "ci_low": -0.01144,
+        "ci_high": -0.00563,
+        "significant": true
+      },
+      "pre_pass+angle_event+360 vs pre_pass+angle_event": {
+        "delta_log_loss": -0.00863,
+        "ci_low": -0.01145,
+        "ci_high": -0.00561,
+        "significant": true
+      }
+    },
+    "sensitivity_only": [
+      "pre_pass+angle_event",
+      "pre_pass+angle_event+360"
+    ]
+  },
+  "leakage_diagnostic": {
+    "radius_m": 1.0,
+    "failed_share": 0.05697,
+    "completed_share": 0.00347
+  },
   "resources": {
     "name": "pass-completion-group_stage",
-    "seconds": 0.13,
-    "peak_rss_mb": 326.9,
-    "gpu_peak_mb": 0.0,
-    "device": "mps (Apple Silicon)"
+    "seconds": 0.5,
+    "peak_rss_mb": 335.9,
+    "gpu_peak_mb": null,
+    "device": "cpu"
   }
 }

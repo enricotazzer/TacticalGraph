@@ -17,6 +17,7 @@ provably scoring the same partition rather than two independently derived ones.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -60,6 +61,22 @@ def _fixture_labels(games: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
         for h, a in zip(out["home_team_id"], out["away_team_id"])
     ]
     return out[["game_id", "fixture"]]
+
+
+def _player_names(lineup_dir: Path, game_ids: list[int]) -> dict[int, str]:
+    """`player_id -> name` from the raw lineups. This corpus has no players table, and the bundle's
+    one belongs to another competition. A missing file leaves those players unnamed."""
+    names: dict[int, str] = {}
+    for game_id in game_ids:
+        source = lineup_dir / f"{int(game_id)}.json"
+        if not source.exists():
+            continue
+        for team in json.loads(source.read_text(encoding="utf-8")):
+            for player in team["lineup"]:
+                names[int(player["player_id"])] = (
+                    player.get("player_nickname") or player["player_name"]
+                )
+    return names
 
 
 def _frame_sample(
@@ -190,6 +207,10 @@ def main() -> int:
             )
             frame_sample = _frame_sample(frames, actions, sample, games, read_teams(paths))
             frame_sample["sample_split"] = sample_split
+            players = _player_names(
+                paths.raw_statsbomb / "lineups", frame_sample["game_id"].unique().tolist()
+            )
+            frame_sample["player_name"] = frame_sample["player_id"].map(players)
             frame_out = paths.derived / "module5_frame_sample.parquet"
             frame_sample.to_parquet(frame_out, index=False)
             log.info(

@@ -35,6 +35,7 @@ from scipy.stats import wilcoxon
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tacticalgraph.config import CORPORA, DEFAULT_CORPUS, Paths  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("compare_node_features")
 
@@ -285,6 +286,7 @@ def main() -> int:
     log.info("VERDICT: %s", verdict)
 
     out = Path(args.out) if args.out else paths.reports / f"module3_node_features_{args.corpus}.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
     log.info("wrote %s", out)
     return 0

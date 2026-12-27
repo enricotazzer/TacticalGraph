@@ -5,16 +5,26 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from _shared import get_bundle, page_header, reports, selected_corpus, sidebar_provenance
+from _shared import (
+    csv_download,
+    get_bundle,
+    glossary,
+    page_header,
+    reports,
+    selected_corpus,
+    sidebar_provenance,
+)
+from tacticalgraph.config import CORPORA
 
 st.set_page_config(page_title="M2 · Team Fingerprint", page_icon="🧬", layout="wide")
 
 page_header(
     "🧬 Module 2 — Team tactical fingerprint",
-    "How 80 squads distribute their players across a shared role vocabulary, measured against "
+    "How squads distribute their players across a shared role vocabulary, measured against "
     "the population — and the pre-registered test that refused the load-bearing claim.",
 )
 sidebar_provenance()
+glossary("embedding", "cluster", "confidence interval", "base rate")
 
 report = reports().get("module2_team_roles", {})
 repairs = reports().get("module2_repairs", {})
@@ -41,6 +51,8 @@ def _tables(corpus: str | None) -> dict[str, pd.DataFrame]:
         out[name] = pd.read_parquet(path) if path.exists() else pd.DataFrame()
     teams = bundle.root / "teams.parquet"
     out["teams"] = pd.read_parquet(teams) if teams.exists() else pd.DataFrame()
+    pooled = bundle.root / "team_names.parquet"
+    out["team_names"] = pd.read_parquet(pooled) if pooled.exists() else pd.DataFrame()
     return out
 
 
@@ -89,7 +101,7 @@ players with many absences but a low predicted score, who should sit at zero —
 **+0.21 to +0.29 (p = 0.001 to 0.011)**. Something was lifting everybody.
 
 Real absences are spells: mean run length **{absence['mean_absence_run_length']}** matches, and
-**8.51 for goalkeepers**. A team's style drifts across a season, so any contiguous block sits
+longer for goalkeepers. A team's style drifts across a season, so any contiguous block sits
 further from the season mean than a scattered draw of the same size.
 
 The block-preserving null rotates the real absence pattern around the fixture list, so a
@@ -178,13 +190,24 @@ concentration = data["module2_role_concentration"]
 if mix.empty:
     st.info("The fingerprint tables are not in this bundle.")
 else:
-    names = data["teams"]
-    if not names.empty:
-        lookup = names.drop_duplicates("team_id").set_index("team_id")["team_name"]
-        mix = mix.assign(team=mix["team_id"].map(lookup))
-        concentration = concentration.assign(team=concentration["team_id"].map(lookup))
-    mix = mix.assign(role_name=mix["role"].map(role_names))
-    concentration = concentration.assign(role_name=concentration["role"].map(role_names))
+    # `team_names` covers every pooled corpus. Bundles exported before it existed only name
+    # their own league, so the other teams are listed by id rather than silently dropped.
+    lookup: dict[int, str] = {}
+    for names in (data["teams"], data["team_names"]):
+        if not names.empty:
+            lookup.update(zip(names["team_id"].astype(int), names["team_name"]))
+
+    def _named(frame: pd.DataFrame) -> pd.DataFrame:
+        return frame.assign(
+            team=[lookup.get(int(t), f"team {int(t)}") for t in frame["team_id"]],
+            role_name=frame["role"].map(role_names),
+        )
+
+    mix = _named(mix)
+    concentration = _named(concentration)
+
+    def _league(slug: str) -> str:
+        return CORPORA[slug].label if slug in CORPORA else slug
 
     st.caption(
         f"Every share carries a 95% interval resampled **by match**. "
@@ -192,23 +215,42 @@ else:
         f"share and {report['fingerprint']['n_below_population']} below by non-overlapping "
         "interval."
     )
+    if len(set(mix["team_id"]) - set(lookup)):
+        st.caption(
+            "This bundle predates the pooled team-name table, so some teams appear by id. "
+            "Re-export it to name them."
+        )
 
-    choices = sorted(mix["team"].dropna().unique()) if "team" in mix else []
+    league = st.selectbox(
+        "League", ["All leagues", *sorted(mix["corpus"].unique(), key=_league)],
+        format_func=_league,
+    )
+    teams_frame = mix[["corpus", "team_id", "team"]].drop_duplicates()
+    if league != "All leagues":
+        teams_frame = teams_frame[teams_frame["corpus"] == league]
+    teams_frame = teams_frame.assign(order=teams_frame["corpus"].map(_league)).sort_values(
+        ["order", "team"]
+    )
+    choices = list(zip(teams_frame["corpus"], teams_frame["team_id"], teams_frame["team"]))
     if choices:
-        team = st.selectbox("Team", choices)
+        corpus, team_id, team = st.selectbox(
+            f"Team ({len(choices)})", choices,
+            format_func=lambda c: f"{c[2]} · {_league(c[0])}",
+        )
+        shown = mix[(mix["corpus"] == corpus) & (mix["team_id"] == team_id)][
+            ["role_name", "share", "ci_low", "ci_high", "population_share",
+             "above_population", "below_population"]
+        ].round(3)
+        st.dataframe(shown, width="stretch", hide_index=True)
+        csv_download(shown.assign(team=team), "team_fingerprint.csv", "Download this team (CSV)")
+        here = (concentration["team_id"] == team_id)
+        if "corpus" in concentration:
+            here &= concentration["corpus"] == corpus
         st.dataframe(
-            mix[mix["team"] == team][
-                ["role_name", "share", "ci_low", "ci_high", "population_share",
-                 "above_population", "below_population"]
-            ].round(3),
+            concentration[here][["role_name", "herfindahl", "effective_players"]].round(3),
             width="stretch", hide_index=True,
         )
-        st.dataframe(
-            concentration[concentration["team"] == team][
-                ["role_name", "herfindahl", "effective_players"]
-            ].round(3),
-            width="stretch", hide_index=True,
-        )
+        csv_download(mix, "team_fingerprints_all.csv", "Download all teams (CSV)")
 
     st.info(
         "**This describes the squad. It makes no claim about what happens when a player is "
@@ -287,7 +329,8 @@ across all four turned out to be worth more than any of them.
                 "\"We found nothing\" and \"we can rule out anything above rho = x\" are "
                 "different claims, and only the second is falsifiable. Any relationship between "
                 "a graph-derived load score and how a team reorganises without a player explains "
-                "**under a third of one percent** of the variance."
+                "at most about the `variance_explained` percentage in the table above — small, "
+                "but the bound differs between the absence and substitution tests."
             )
 
 with st.expander("Capacity: what the GPU budget buys here"):

@@ -37,6 +37,7 @@ from tacticalgraph.data.freeze_frames import (  # noqa: E402
 from tacticalgraph.data.recipient import PASS_LIKE_TYPES  # noqa: E402
 from tacticalgraph.data.spadl_store import read_actions  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("coverage")
 
@@ -166,6 +167,7 @@ def main() -> int:
     }
 
     out = paths.reports / "module5_360_coverage.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     print()

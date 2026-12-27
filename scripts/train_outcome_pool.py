@@ -17,7 +17,11 @@ expected to buy precision rather than accuracy, and that the deliverable is the 
     python scripts/train_outcome_pool.py --corpora confirmation --node-features volume+direction
 
     # the negative control: labels shuffled across matches, everything else identical
-    python scripts/train_outcome_pool.py --permute-labels --tag permuted
+    python scripts/train_outcome_pool.py --permute-labels
+
+    # several seeds on one data load, then the H1/H2/H3 verdicts over all of them
+    python scripts/train_outcome_pool.py --seeds 0 1 2 3 4 5 6 7 8 9 --checkpoint-weights uniform
+    python scripts/aggregate_outcome_pool.py
 """
 
 from __future__ import annotations
@@ -58,6 +62,7 @@ from tacticalgraph.eval.splits import reject_random_split, stratified_report  # 
 from tacticalgraph.features.match_state import match_outcomes  # noqa: E402
 from tacticalgraph.features.xthreat import fit_xthreat  # noqa: E402
 from tacticalgraph.models.outcome_baselines import fit_ladder  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 # Imported from the single-corpus script rather than restated. A third copy of this grid is
 # exactly the drift `tests/test_capacity_pin.py` was written to prevent: two arms that look
@@ -76,6 +81,10 @@ def parse_args() -> argparse.Namespace:
              "which no result-prediction run in this repository has ever touched",
     )
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--seeds", nargs="+", type=int, default=None,
+        help="run several seeds on one data load; overrides --seed",
+    )
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument("--skip-gnn", action="store_true")
     parser.add_argument("--device", default="cpu")
@@ -145,6 +154,20 @@ def main() -> int:
 
     state["fold"] = split.assign(state["game_id"])
     reject_random_split(state["fold"], state["game_id"])
+
+    for seed in args.seeds or [args.seed]:
+        run_seed(
+            args, seed, corpora, state, window_nodes, window_edges, outcomes, goal_checks,
+            (load_monitor, state_monitor),
+        )
+    return 0
+
+
+def run_seed(
+    args, seed, corpora, state, window_nodes, window_edges, outcomes, goal_checks, data_monitors
+) -> None:
+    """Fit, score and write one seed. `state` is shared between seeds and never modified."""
+    log.info("seed %d", seed)
     print()
     print(stratified_report(state).to_string(index=False))
     print()
@@ -155,7 +178,7 @@ def main() -> int:
         # Applied AFTER the fold assignment, so the folds themselves are untouched and the only
         # thing that changed is which match carries which label.
         log.warning("NEGATIVE CONTROL: shuffling outcomes across matches within each league")
-        state = permute_match_labels(state, seed=args.seed)
+        state = permute_match_labels(state, seed=seed)
 
     folds = {name: state[state["fold"] == name].reset_index(drop=True)
              for name in ("train", "val", "test")}
@@ -167,13 +190,14 @@ def main() -> int:
 
     # ------------------------------------------------------------------ ladder
     with ResourceMonitor("ladder") as ladder_monitor:
-        ladder, ladder_diagnostics = fit_ladder(folds["train"], folds, seed=args.seed)
+        ladder, ladder_diagnostics = fit_ladder(folds["train"], folds, seed=seed)
     predictions = {rung: probabilities["test"] for rung, probabilities in ladder.items()}
 
     # ------------------------------------------------------------------ graph model
     gnn_history: dict[str, list[float]] = {}
     gnn_resources = None
     sweep: list[dict] = []
+    cells: list[tuple[dict, float, np.ndarray]] = []  # (config, val loss, test probabilities)
     best_config: dict | None = None
 
     if not args.skip_gnn:
@@ -235,6 +259,15 @@ def main() -> int:
 
         best_model, best_val = None, float("inf")
 
+        def test_probabilities(model) -> np.ndarray:
+            tidy = predict_proba(model, test_sequences, device=args.device)
+            merged = folds["test"][["game_id", "window_index"]].merge(
+                tidy, on=["game_id", "window_index"], how="left"
+            )
+            if merged[["p_home_win", "p_draw", "p_away_win"]].isna().any().any():
+                raise RuntimeError("graph model produced no prediction for some test rows")
+            return merged[["p_home_win", "p_draw", "p_away_win"]].to_numpy()
+
         def try_config(capacity: dict, learning_rate: float, scheme: str) -> float:
             nonlocal best_val, best_config, best_model, gnn_history
             candidate, history = train_outcome_model(
@@ -244,7 +277,7 @@ def main() -> int:
                 state_in_channels=len(SEQUENCE_STATE_FEATURES),
                 epochs=args.epochs,
                 device=args.device,
-                seed=args.seed,
+                seed=seed,
                 batch_size=args.batch_size,
                 baseline_residual=True,
                 checkpoint_weights=weight_schemes[scheme],
@@ -253,6 +286,10 @@ def main() -> int:
             )
             val_loss = evaluate_loss(candidate, val_sequences, device=args.device)
             config = {**capacity, "lr": learning_rate, "weights": scheme}
+            # Stored for every configuration so that `aggregate_outcome_pool.py` can choose one
+            # across seeds on validation and only then read its test predictions.
+            cells.append(({**config, "batch_size": args.batch_size}, val_loss,
+                          test_probabilities(candidate)))
             sweep.append({
                 **config,
                 "batch_size": args.batch_size,
@@ -285,22 +322,16 @@ def main() -> int:
         print("## GNN capacity sweep (selected on validation, never on test)")
         print(pd.DataFrame(sweep).to_string(index=False))
 
-        tidy = predict_proba(best_model, test_sequences, device=args.device)
-        merged = folds["test"][["game_id", "window_index"]].merge(
-            tidy, on=["game_id", "window_index"], how="left"
-        )
-        if merged[["p_home_win", "p_draw", "p_away_win"]].isna().any().any():
-            raise RuntimeError("graph model produced no prediction for some test rows")
-        predictions["gnn_transformer"] = merged[["p_home_win", "p_draw", "p_away_win"]].to_numpy()
+        predictions["gnn_transformer"] = test_probabilities(best_model)
 
     # ------------------------------------------------------------------ scoring
     test = folds["test"]
-    comparison = compare_models(test, predictions, n_boot=args.n_boot, seed=args.seed)
+    comparison = compare_models(test, predictions, n_boot=args.n_boot, seed=seed)
 
     print()
     print("=" * 82)
     print(f"MODULE 4 (brief numbering) -- pooled test comparison "
-          f"({args.corpora}, seed {args.seed}, arm {args.node_features})")
+          f"({args.corpora}, seed {seed}, arm {args.node_features})")
     print(f"{test['game_id'].nunique()} test matches; CI is a 95% bootstrap resampled BY MATCH")
     print("=" * 82)
     print(comparison.to_string(index=False))
@@ -308,7 +339,7 @@ def main() -> int:
     paired = {
         f"vs_{reference}": [
             paired_difference(test, predictions[model], predictions[reference],
-                              n_boot=args.n_boot, seed=args.seed) | {"model": model}
+                              n_boot=args.n_boot, seed=seed) | {"model": model}
             for model in predictions
             if model != reference
         ]
@@ -348,7 +379,7 @@ def main() -> int:
         "open_play": not args.no_open_play,
         "permuted_labels": bool(args.permute_labels),
         "node_features": args.node_features,
-        "seed": args.seed,
+        "seed": seed,
         "n_matches": {
             "train": int(folds["train"]["game_id"].nunique()),
             "val": int(folds["val"]["game_id"].nunique()),
@@ -370,7 +401,7 @@ def main() -> int:
         "gnn_selected_capacity": best_config,
         "resources": [
             monitor.as_dict()
-            for monitor in (load_monitor, state_monitor, ladder_monitor)
+            for monitor in (*data_monitors, ladder_monitor)
         ] + ([gnn_resources] if gnn_resources else []),
     }
 
@@ -379,11 +410,30 @@ def main() -> int:
     paths = Paths.load(corpora[0]).ensure()
     tag = f"_{args.tag}" if args.tag else ""
     arm = "" if args.node_features == "volume" else "_direction"
-    name = f"module4_outcome_{args.corpora}_seed{args.seed}{arm}{tag}.json"
+    # Every switch that changes what was measured is in the filename, so a control or a partial
+    # run can never overwrite the pre-registered report.
+    arm += "_ladder" if args.skip_gnn else ""
+    arm += "_allplay" if args.no_open_play else ""
+    arm += "_permuted" if args.permute_labels else ""
+    name = f"module4_outcome_{args.corpora}_seed{seed}{arm}{tag}.json"
     destination = paths.reports / name
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     log.info("wrote %s", destination)
-    return 0
+
+    if cells:
+        arrays = paths.models / f"module4_pool_{args.corpora}_seed{seed}{arm}{tag}.npz"
+        np.savez_compressed(
+            arrays,
+            game_id=test["game_id"].to_numpy(),
+            window_index=test["window_index"].to_numpy(),
+            outcome_index=test["outcome_index"].to_numpy(),
+            configs=np.array([json.dumps(config, sort_keys=True) for config, _, _ in cells]),
+            val_loss=np.array([loss for _, loss, _ in cells]),
+            test=np.stack([probabilities for _, _, probabilities in cells]),
+            **{f"ladder_{rung}": predictions[rung] for rung in ladder},
+        )
+        log.info("wrote %s", arrays)
 
 
 if __name__ == "__main__":

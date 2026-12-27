@@ -1,5 +1,11 @@
 # Module 3 (brief numbering) — the team playbook, and the multiplicity it survives
 
+> **Superseded figures.** This analysis was written before the final review of version 1. Its counts
+> (290 surviving claims in 70 teams, 198,441 chains) used chains that mixed both teams and tests that
+> treated chains as independent. The current counts are in
+> [RESULTS_V1.md](RESULTS_V1.md#team-playbook). The reasoning about multiple comparisons and the
+> permutation control still holds, with one change: the control is now judged per kind of claim.
+
 The brief asks for pattern usage compared by game state, venue and substitution timing, a
 per-team playbook of recurring patterns, and event timestamps for video review. What makes this
 different from Module 4's existing corpus-level clustering is not the analysis — clustering,
@@ -158,7 +164,8 @@ produced it, the condition and level (for conditional rows), the rate on both si
 comparison, the direction (`over`/`under`), the lift, and the raw and BH-adjusted p-values —
 so a reader can audit the claim rather than take the label on trust.
 
-**Video review.** `module3_pattern_timestamps.parquet` carries `corpus, game_id, team_id,
+**Video review.** `module3_pattern_timestamps.parquet` (built locally, not in the repository)
+carries `corpus, game_id, team_id,
 possession_id, period_id, start_minute, end_minute` for every chain instance behind a surviving
 **signature** claim (conditional and success rows reuse the same instances, so shipping all
 three would triple the table with no new chains). **Stated plainly:** StatsBomb open data ships

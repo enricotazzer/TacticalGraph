@@ -59,6 +59,7 @@ from tacticalgraph.models.pass_policy import (  # noqa: E402
     grouped_softmax,
     smooth,
 )
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("pass_policy")
 
@@ -253,6 +254,9 @@ def main() -> int:
         "imitation": [{"policy": k, **v} for k, v in imitation.items()],
         "imitation_paired": paired,
         "value": value,
+        # Which column of `value` to quote. `dm_value` averages in decisions whose choice is
+        # unknown, where the played policy has only ~epsilon of mass, so it is superseded.
+        "value_headline": "dm_value_identifiable",
         "resources": monitor.as_dict(),
         "caveats": [
             "The chosen action is identifiable for only part of the decisions; imitation is scored "
@@ -266,6 +270,7 @@ def main() -> int:
         ],
     }
     out = out_dir / f"module5_policy_{args.split}_seed{args.seed}.json"
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
 
     # --- Module 6's decision inspector: per-candidate scores for a deterministic slice ---
@@ -314,10 +319,12 @@ def main() -> int:
     print()
     print("CLAIM 2 -- value under OUR OWN reward model. Circular; not a skill claim.")
     print(pd.DataFrame(value)[
-        ["policy", "dm_value", "snips_value", "dr_value", "residual_max_abs", "ess", "ess_share",
-         "clipped_share"]
+        ["policy", "dm_value_identifiable", "dm_value", "snips_value", "dr_value",
+         "residual_max_abs", "ess", "ess_share", "clipped_share"]
     ].to_string(index=False))
     print()
+    print(f"  Quote dm_value_identifiable: every policy on the same {len(per_decision_game)} "
+          "decisions. dm_value and dr_value average all decisions and are superseded.")
     print("  residual_max_abs is 0 by construction: the reward is known for every candidate, so")
     print("  doubly-robust has no unobserved outcome to correct and collapses onto the direct")
     print("  method. That is the finding about off-policy evaluation here, not a bug.")

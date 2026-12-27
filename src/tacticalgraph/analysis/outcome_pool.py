@@ -61,9 +61,11 @@ configuration that wins on validation is *negatively* correlated with test perfo
                     numbers of the first phase were known, and is recorded there as "a mechanism
                     and a hypothesis, not a promotion". It is carried here on La Liga + Ligue 1
                     -- 757 matches never used by any result-prediction run in this repository,
-                    in any form. The README named Serie A's within-season control instead; that
-                    corpus is 380 matches with the same low-power problem H3 exists to expose,
-                    and the deviation is stated in the write-up rather than quietly taken.
+                    in any form. 757 is training + validation + test: H2 is *scored* on the
+                    test fold alone, which is 99 matches. The README named Serie A's within-season
+                    control instead; that corpus is 380 matches with the same low-power problem H3
+                    exists to expose (which a 99-match test fold does not escape either), and the
+                    deviation is stated in the write-up rather than quietly taken.
                     DECISION RULE, copied verbatim from `compare_node_features.py`: promotion
                     requires BOTH a lower mean AND a significant paired difference. Neither is
                     relaxed after seeing the result.
@@ -173,6 +175,7 @@ def load_outcome_pool(
         actions = pool_partition(read_actions(paths).assign(corpus=slug))
         games = read_games(paths)
         games = games[games["season"] == POOL_SEASON].assign(corpus=slug)
+        assert_corpus_complete(slug, paths, games)
         nodes = pool_partition(pd.read_parquet(node_path)).assign(corpus=slug)
         edges = pool_partition(pd.read_parquet(edge_path)).assign(corpus=slug)
 
@@ -191,6 +194,22 @@ def load_outcome_pool(
     window_edges = pd.concat(edge_frames, ignore_index=True)
     assert_pool_provenance(window_nodes)
     return actions, games, window_nodes, window_edges
+
+
+def assert_corpus_complete(slug: str, paths: Paths, games: pd.DataFrame) -> None:
+    """Refuse a partially ingested corpus.
+
+    A truncated season loads and scores without complaint -- Ligue 1 once sat at 107 of 377
+    matches. The expected count is the corpus registry's (380, 380, 380, and 377 for Ligue 1,
+    which StatsBomb released three matches short).
+    """
+    expected = sum(s.n_matches_expected for s in paths.spec.seasons if s.key == POOL_SEASON)
+    found = games["game_id"].nunique()
+    if found != expected:
+        raise RuntimeError(
+            f"{slug}: {found} matches in the {POOL_SEASON} store, the registry expects "
+            f"{expected}. Re-run ingest.py and build_spadl.py for this corpus."
+        )
 
 
 def pooled_split(games: pd.DataFrame):

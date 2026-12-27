@@ -2773,7 +2773,7 @@
         "passes": true,
         "pass_length_mean": false,
         "progressive_pass_share": false,
-        "shots": false,
+        "shots": true,
         "shot_distance_mean": true,
         "box_shot_share": false,
         "set_piece_shot_share": false,
@@ -2898,9 +2898,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 11.9615384615,
-      "ci_low": 10.9805288462,
-      "ci_high": 13.0963942308,
+      "mean": 11.3846153846,
+      "ci_low": 10.5860576923,
+      "ci_high": 12.2223557692,
       "n_team_matches": 104
     },
     {
@@ -2911,9 +2911,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 16.7621501308,
-      "ci_low": 16.1749873547,
-      "ci_high": 17.3785637354,
+      "mean": 16.9616687871,
+      "ci_low": 16.3942234558,
+      "ci_high": 17.5139243465,
       "n_team_matches": 104
     },
     {
@@ -2924,9 +2924,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.641157278,
-      "ci_low": 0.6132269218,
-      "ci_high": 0.6743994732,
+      "mean": 0.6278335824,
+      "ci_low": 0.599859111,
+      "ci_high": 0.6599070711,
       "n_team_matches": 104
     },
     {
@@ -2937,9 +2937,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.4388007655,
-      "ci_low": 0.4024836123,
-      "ci_high": 0.4752754531,
+      "mean": 0.4189040443,
+      "ci_low": 0.3844117651,
+      "ci_high": 0.45828409,
       "n_team_matches": 104
     },
     {
@@ -2963,9 +2963,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.7141607602,
-      "ci_low": 17.3893139489,
-      "ci_high": 18.0505180958,
+      "mean": 17.7240060649,
+      "ci_low": 17.3917799693,
+      "ci_high": 18.0886280922,
       "n_team_matches": 104
     },
     {
@@ -2976,9 +2976,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 15.173787433,
-      "ci_low": 14.9243616705,
-      "ci_high": 15.3880763887,
+      "mean": 15.2000376501,
+      "ci_low": 14.9666712012,
+      "ci_high": 15.4118393701,
       "n_team_matches": 104
     },
     {
@@ -3041,9 +3041,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 12.34375,
-      "ci_low": 11.28125,
-      "ci_high": 13.54765625,
+      "mean": 11.734375,
+      "ci_low": 10.984375,
+      "ci_high": 12.640625,
       "n_team_matches": 64
     },
     {
@@ -3054,9 +3054,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 17.1968655025,
-      "ci_low": 16.5527030516,
-      "ci_high": 17.8642719253,
+      "mean": 17.3996530429,
+      "ci_low": 16.7655127639,
+      "ci_high": 18.0222271641,
       "n_team_matches": 64
     },
     {
@@ -3067,9 +3067,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6207993263,
-      "ci_low": 0.5785599071,
-      "ci_high": 0.6620139075,
+      "mean": 0.6093092465,
+      "ci_low": 0.5586804868,
+      "ci_high": 0.6530060889,
       "n_team_matches": 64
     },
     {
@@ -3080,9 +3080,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.455902523,
-      "ci_low": 0.398446554,
-      "ci_high": 0.5174185796,
+      "mean": 0.4374009631,
+      "ci_low": 0.3857249817,
+      "ci_high": 0.4952295657,
       "n_team_matches": 64
     },
     {
@@ -3106,9 +3106,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.4542332332,
-      "ci_low": 17.0741126901,
-      "ci_high": 17.8794174399,
+      "mean": 17.4905549374,
+      "ci_low": 17.0977891492,
+      "ci_high": 17.9478520878,
       "n_team_matches": 64
     },
     {
@@ -3119,9 +3119,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.8530488509,
-      "ci_low": 14.5754883795,
-      "ci_high": 15.1366633089,
+      "mean": 14.8924925515,
+      "ci_low": 14.6131823252,
+      "ci_high": 15.1785420943,
       "n_team_matches": 64
     },
     {
@@ -3756,9 +3756,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 13.328125,
-      "ci_low": 12.4443359375,
-      "ci_high": 14.1486328125,
+      "mean": 13.0234375,
+      "ci_low": 12.2494140625,
+      "ci_high": 13.7734375,
       "n_team_matches": 128
     },
     {
@@ -3769,9 +3769,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 17.0959892684,
-      "ci_low": 16.6942836696,
-      "ci_high": 17.5000804719,
+      "mean": 17.1919004973,
+      "ci_low": 16.8023228688,
+      "ci_high": 17.5830411535,
       "n_team_matches": 128
     },
     {
@@ -3782,9 +3782,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.619480171,
-      "ci_low": 0.5996480408,
-      "ci_high": 0.6413695767,
+      "mean": 0.6138176943,
+      "ci_low": 0.5949592517,
+      "ci_high": 0.6345249916,
       "n_team_matches": 128
     },
     {
@@ -3795,9 +3795,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.4104854408,
-      "ci_low": 0.3766345437,
-      "ci_high": 0.4410285989,
+      "mean": 0.4016969253,
+      "ci_low": 0.3705976217,
+      "ci_high": 0.4336334002,
       "n_team_matches": 128
     },
     {
@@ -3821,9 +3821,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.7632624359,
-      "ci_low": 17.5219287083,
-      "ci_high": 17.9887903923,
+      "mean": 17.7577536114,
+      "ci_low": 17.5193952898,
+      "ci_high": 17.9840475472,
       "n_team_matches": 128
     },
     {
@@ -3834,9 +3834,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.9192071202,
-      "ci_low": 14.6784047301,
-      "ci_high": 15.1648923139,
+      "mean": 14.9220990783,
+      "ci_low": 14.6821360189,
+      "ci_high": 15.1673396586,
       "n_team_matches": 128
     },
     {
@@ -4042,9 +4042,9 @@
       "format": "league",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 13.4565217391,
-      "ci_low": 12.9692391304,
-      "ci_high": 14.0394565217,
+      "mean": 13.4217391304,
+      "ci_low": 12.9345652174,
+      "ci_high": 14.022173913,
       "n_team_matches": 230
     },
     {
@@ -4055,9 +4055,9 @@
       "format": "league",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 17.537895095,
-      "ci_low": 17.2290287921,
-      "ci_high": 17.8821895275,
+      "mean": 17.5528263468,
+      "ci_low": 17.2440150434,
+      "ci_high": 17.8948321638,
       "n_team_matches": 230
     },
     {
@@ -4068,9 +4068,9 @@
       "format": "league",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6001756054,
-      "ci_low": 0.5785489067,
-      "ci_high": 0.6204432182,
+      "mean": 0.5993267441,
+      "ci_low": 0.5768724057,
+      "ci_high": 0.6204332629,
       "n_team_matches": 230
     },
     {
@@ -4081,9 +4081,9 @@
       "format": "league",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.4103527591,
-      "ci_low": 0.3925037105,
-      "ci_high": 0.4330683038,
+      "mean": 0.409133815,
+      "ci_low": 0.3908249247,
+      "ci_high": 0.4318798333,
       "n_team_matches": 230
     },
     {
@@ -4107,8 +4107,8 @@
       "format": "league",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 18.0013800323,
-      "ci_low": 17.7973903461,
+      "mean": 18.001747338,
+      "ci_low": 17.7977668344,
       "ci_high": 18.1952227939,
       "n_team_matches": 230
     },
@@ -4120,8 +4120,8 @@
       "format": "league",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.6393040212,
-      "ci_low": 14.4780896158,
+      "mean": 14.639690975,
+      "ci_low": 14.4784668957,
       "ci_high": 14.8070846033,
       "n_team_matches": 230
     },
@@ -5186,9 +5186,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 12.637254902,
-      "ci_low": 11.8134803922,
-      "ci_high": 13.7754901961,
+      "mean": 12.2647058824,
+      "ci_low": 11.4411764706,
+      "ci_high": 13.2166666667,
       "n_team_matches": 102
     },
     {
@@ -5199,9 +5199,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 15.7962775315,
-      "ci_low": 15.2929909678,
-      "ci_high": 16.2478602674,
+      "mean": 15.894699968,
+      "ci_low": 15.3834103337,
+      "ci_high": 16.3550280038,
       "n_team_matches": 102
     },
     {
@@ -5212,9 +5212,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6621078343,
-      "ci_low": 0.6306830938,
-      "ci_high": 0.6945687339,
+      "mean": 0.6551984053,
+      "ci_low": 0.6237983849,
+      "ci_high": 0.6859973663,
       "n_team_matches": 102
     },
     {
@@ -5225,9 +5225,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.3980490538,
-      "ci_low": 0.360814081,
-      "ci_high": 0.4368993731,
+      "mean": 0.3872251564,
+      "ci_low": 0.3514876068,
+      "ci_high": 0.423268352,
       "n_team_matches": 102
     },
     {
@@ -5251,9 +5251,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.1005437106,
-      "ci_low": 16.7848812893,
-      "ci_high": 17.3720968801,
+      "mean": 17.1136951483,
+      "ci_low": 16.8141770915,
+      "ci_high": 17.3849121426,
       "n_team_matches": 102
     },
     {
@@ -5264,9 +5264,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 15.0441623123,
-      "ci_low": 14.7254243694,
-      "ci_high": 15.3475277644,
+      "mean": 15.0669846935,
+      "ci_low": 14.7308944417,
+      "ci_high": 15.3709659348,
       "n_team_matches": 102
     },
     {
@@ -5329,9 +5329,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 13.137254902,
-      "ci_low": 12.2350490196,
-      "ci_high": 14.2159313725,
+      "mean": 12.9019607843,
+      "ci_low": 12.1370098039,
+      "ci_high": 13.7654411765,
       "n_team_matches": 102
     },
     {
@@ -5342,9 +5342,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 16.6675956777,
-      "ci_low": 16.0986729911,
-      "ci_high": 17.2699769936,
+      "mean": 16.7593166058,
+      "ci_low": 16.1963554955,
+      "ci_high": 17.3609122899,
       "n_team_matches": 102
     },
     {
@@ -5355,9 +5355,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6331581451,
-      "ci_low": 0.6029583725,
-      "ci_high": 0.6640391799,
+      "mean": 0.6283053909,
+      "ci_low": 0.5978826274,
+      "ci_high": 0.6588043575,
       "n_team_matches": 102
     },
     {
@@ -5368,9 +5368,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.3842590167,
-      "ci_low": 0.3477185348,
-      "ci_high": 0.4205516333,
+      "mean": 0.3765550603,
+      "ci_low": 0.3428736699,
+      "ci_high": 0.4117552473,
       "n_team_matches": 102
     },
     {
@@ -5394,9 +5394,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 16.8803511365,
-      "ci_low": 16.5699197934,
-      "ci_high": 17.2151768216,
+      "mean": 16.8622831236,
+      "ci_low": 16.555760288,
+      "ci_high": 17.2032811565,
       "n_team_matches": 102
     },
     {
@@ -5407,9 +5407,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 15.031139131,
-      "ci_low": 14.7753425271,
-      "ci_high": 15.3079825335,
+      "mean": 15.0505670253,
+      "ci_low": 14.7834485443,
+      "ci_high": 15.324059939,
       "n_team_matches": 102
     },
     {
@@ -5615,9 +5615,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 14.7258064516,
-      "ci_low": 13.5802419355,
-      "ci_high": 15.8552419355,
+      "mean": 14.1290322581,
+      "ci_low": 13.1612903226,
+      "ci_high": 15.0487903226,
       "n_team_matches": 62
     },
     {
@@ -5628,9 +5628,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 15.4288204395,
-      "ci_low": 14.6954405154,
-      "ci_high": 16.1427929144,
+      "mean": 15.5568357663,
+      "ci_low": 14.873466146,
+      "ci_high": 16.2767085576,
       "n_team_matches": 62
     },
     {
@@ -5641,9 +5641,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6925727073,
-      "ci_low": 0.6576320806,
-      "ci_high": 0.7267715102,
+      "mean": 0.6843538564,
+      "ci_low": 0.6489531823,
+      "ci_high": 0.7165629817,
       "n_team_matches": 62
     },
     {
@@ -5654,9 +5654,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.3597332521,
-      "ci_low": 0.3174701225,
-      "ci_high": 0.4037051482,
+      "mean": 0.3376152916,
+      "ci_low": 0.2998340148,
+      "ci_high": 0.3780183639,
       "n_team_matches": 62
     },
     {
@@ -5680,9 +5680,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.0654522272,
-      "ci_low": 16.7303403965,
-      "ci_high": 17.4350591998,
+      "mean": 17.0747084199,
+      "ci_low": 16.7371252727,
+      "ci_high": 17.4519673628,
       "n_team_matches": 62
     },
     {
@@ -5693,9 +5693,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.5581990978,
-      "ci_low": 14.1684852347,
-      "ci_high": 14.8711799055,
+      "mean": 14.5790057967,
+      "ci_low": 14.1893882848,
+      "ci_high": 14.8932205754,
       "n_team_matches": 62
     },
     {
@@ -5758,9 +5758,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 12.6346153846,
+      "mean": 12.5673076923,
       "ci_low": 11.7112980769,
-      "ci_high": 13.6365384615,
+      "ci_high": 13.5,
       "n_team_matches": 104
     },
     {
@@ -5771,9 +5771,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 17.069656831,
-      "ci_low": 16.5464549336,
-      "ci_high": 17.716548532,
+      "mean": 17.0884451861,
+      "ci_low": 16.5603838729,
+      "ci_high": 17.7261979492,
       "n_team_matches": 104
     },
     {
@@ -5784,9 +5784,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6279864091,
-      "ci_low": 0.5948702469,
-      "ci_high": 0.6589140322,
+      "mean": 0.6270051753,
+      "ci_low": 0.5930740144,
+      "ci_high": 0.6579372838,
       "n_team_matches": 104
     },
     {
@@ -5797,9 +5797,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.367970102,
-      "ci_low": 0.3253537109,
-      "ci_high": 0.408255892,
+      "mean": 0.3660086443,
+      "ci_low": 0.3219364986,
+      "ci_high": 0.4069679918,
       "n_team_matches": 104
     },
     {
@@ -5823,9 +5823,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.8318821315,
-      "ci_low": 17.5178926419,
-      "ci_high": 18.1722507938,
+      "mean": 17.8317813819,
+      "ci_low": 17.517794411,
+      "ci_high": 18.1720543322,
       "n_team_matches": 104
     },
     {
@@ -5836,8 +5836,8 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.6695902384,
-      "ci_low": 14.3308814746,
+      "mean": 14.6700542798,
+      "ci_low": 14.3317863553,
       "ci_high": 15.0288569871,
       "n_team_matches": 104
     },
@@ -5901,9 +5901,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 13.109375,
-      "ci_low": 12.0388671875,
-      "ci_high": 14.21875,
+      "mean": 12.7734375,
+      "ci_low": 11.9130859375,
+      "ci_high": 13.6875,
       "n_team_matches": 128
     },
     {
@@ -5914,9 +5914,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 16.0191322022,
-      "ci_low": 15.5552473093,
-      "ci_high": 16.4774240366,
+      "mean": 16.0810270041,
+      "ci_low": 15.6530336483,
+      "ci_high": 16.5293514773,
       "n_team_matches": 126
     },
     {
@@ -5927,9 +5927,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6674880221,
-      "ci_low": 0.6317444352,
-      "ci_high": 0.6976244524,
+      "mean": 0.6632289096,
+      "ci_low": 0.6284966083,
+      "ci_high": 0.6937850455,
       "n_team_matches": 126
     },
     {
@@ -5940,9 +5940,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.3747061004,
-      "ci_low": 0.339406291,
-      "ci_high": 0.4137939209,
+      "mean": 0.3664691438,
+      "ci_low": 0.3356350908,
+      "ci_high": 0.4032504633,
       "n_team_matches": 126
     },
     {
@@ -5966,9 +5966,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.3899302639,
-      "ci_low": 17.0678883596,
-      "ci_high": 17.6938205924,
+      "mean": 17.3882224316,
+      "ci_low": 17.072538148,
+      "ci_high": 17.7272175486,
       "n_team_matches": 128
     },
     {
@@ -5979,9 +5979,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 14.8021908839,
-      "ci_low": 14.4566507923,
-      "ci_high": 15.1204846803,
+      "mean": 14.8360298224,
+      "ci_low": 14.4773397949,
+      "ci_high": 15.1607549883,
       "n_team_matches": 128
     },
     {
@@ -6044,9 +6044,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shots",
-      "mean": 11.671875,
-      "ci_low": 10.812109375,
-      "ci_high": 12.4533203125,
+      "mean": 11.3515625,
+      "ci_low": 10.5779296875,
+      "ci_high": 11.9845703125,
       "n_team_matches": 128
     },
     {
@@ -6057,9 +6057,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "shot_distance_mean",
-      "mean": 16.0801924444,
-      "ci_low": 15.6328864434,
-      "ci_high": 16.4791105845,
+      "mean": 16.2157926627,
+      "ci_low": 15.8123378503,
+      "ci_high": 16.6335310887,
       "n_team_matches": 127
     },
     {
@@ -6070,9 +6070,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "box_shot_share",
-      "mean": 0.6468972111,
-      "ci_low": 0.6181970622,
-      "ci_high": 0.6743646981,
+      "mean": 0.6392538598,
+      "ci_low": 0.6090223459,
+      "ci_high": 0.6665377622,
       "n_team_matches": 127
     },
     {
@@ -6083,9 +6083,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "set_piece_shot_share",
-      "mean": 0.3914602678,
-      "ci_low": 0.363457845,
-      "ci_high": 0.4229958661,
+      "mean": 0.3800951451,
+      "ci_low": 0.3545235185,
+      "ci_high": 0.4082219027,
       "n_team_matches": 127
     },
     {
@@ -6109,9 +6109,9 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_x",
-      "mean": 17.1219308686,
-      "ci_low": 16.8640188996,
-      "ci_high": 17.349721534,
+      "mean": 17.0793503851,
+      "ci_low": 16.8205066069,
+      "ci_high": 17.3046445645,
       "n_team_matches": 128
     },
     {
@@ -6122,26 +6122,30 @@
       "format": "tournament",
       "coverage": "complete",
       "metric": "positional_spread_y",
-      "mean": 15.2030977271,
-      "ci_low": 14.9256523498,
-      "ci_high": 15.4590327209,
+      "mean": 15.2170327373,
+      "ci_low": 14.9359644725,
+      "ci_high": 15.4687273617,
       "n_team_matches": 128
     }
   ],
   "resources": [
     {
       "name": "module0-per-team-match",
-      "seconds": 5.0,
-      "peak_rss_mb": 1640.8,
-      "gpu_peak_mb": 0.0,
-      "device": "mps (Apple Silicon)"
+      "seconds": 22.9,
+      "peak_rss_mb": 799.4,
+      "gpu_peak_mb": null,
+      "device": "cpu"
     },
     {
       "name": "module0-bootstrap",
-      "seconds": 2.95,
-      "peak_rss_mb": 1353.7,
-      "gpu_peak_mb": 0.0,
-      "device": "mps (Apple Silicon)"
+      "seconds": 11.68,
+      "peak_rss_mb": 330.4,
+      "gpu_peak_mb": null,
+      "device": "cpu"
     }
-  ]
+  ],
+  "provenance": {
+    "generated_at": "2026-12-23T19:44:22+00:00",
+    "git_sha": "bac2c16-dirty"
+  }
 }

@@ -24,30 +24,30 @@
     "volume": {
       "arm": "volume",
       "n_seeds": 10,
-      "mean": 0.7989,
-      "std": 0.0236,
-      "median": 0.7923,
-      "min": 0.771,
-      "max": 0.8436,
+      "mean": 0.8054,
+      "std": 0.0273,
+      "median": 0.8117,
+      "min": 0.7532,
+      "max": 0.8514,
       "per_seed": {
         "0": {
-          "log_loss": 0.7827,
-          "accuracy": 0.6525,
-          "best_val": 0.8524,
+          "log_loss": 0.8121,
+          "accuracy": 0.6763,
+          "best_val": 0.8412,
           "selected": {
-            "graph_out": 16,
-            "d_model": 32,
-            "n_heads": 2,
-            "n_layers": 1,
-            "dropout": 0.3,
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
             "lr": 0.003,
             "weights": "uniform"
           }
         },
         "1": {
-          "log_loss": 0.771,
-          "accuracy": 0.6538,
-          "best_val": 0.8496,
+          "log_loss": 0.7865,
+          "accuracy": 0.6412,
+          "best_val": 0.8552,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -59,9 +59,9 @@
           }
         },
         "2": {
-          "log_loss": 0.7812,
-          "accuracy": 0.6613,
-          "best_val": 0.8514,
+          "log_loss": 0.7794,
+          "accuracy": 0.6837,
+          "best_val": 0.85,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -69,13 +69,13 @@
             "n_layers": 2,
             "dropout": 0.2,
             "lr": 0.003,
-            "weights": "b0_signal"
+            "weights": "uniform"
           }
         },
         "3": {
-          "log_loss": 0.7768,
-          "accuracy": 0.6587,
-          "best_val": 0.8509,
+          "log_loss": 0.799,
+          "accuracy": 0.655,
+          "best_val": 0.8522,
           "selected": {
             "graph_out": 8,
             "d_model": 16,
@@ -87,9 +87,23 @@
           }
         },
         "4": {
-          "log_loss": 0.7945,
-          "accuracy": 0.6388,
-          "best_val": 0.8615,
+          "log_loss": 0.8514,
+          "accuracy": 0.6162,
+          "best_val": 0.8459,
+          "selected": {
+            "graph_out": 32,
+            "d_model": 64,
+            "n_heads": 4,
+            "n_layers": 2,
+            "dropout": 0.2,
+            "lr": 0.003,
+            "weights": "linear"
+          }
+        },
+        "5": {
+          "log_loss": 0.8199,
+          "accuracy": 0.63,
+          "best_val": 0.8494,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -100,10 +114,10 @@
             "weights": "uniform"
           }
         },
-        "5": {
-          "log_loss": 0.8107,
-          "accuracy": 0.6587,
-          "best_val": 0.8377,
+        "6": {
+          "log_loss": 0.8113,
+          "accuracy": 0.65,
+          "best_val": 0.8296,
           "selected": {
             "graph_out": 16,
             "d_model": 32,
@@ -111,27 +125,13 @@
             "n_layers": 1,
             "dropout": 0.3,
             "lr": 0.003,
-            "weights": "uniform"
-          }
-        },
-        "6": {
-          "log_loss": 0.8436,
-          "accuracy": 0.61,
-          "best_val": 0.8256,
-          "selected": {
-            "graph_out": 32,
-            "d_model": 64,
-            "n_heads": 4,
-            "n_layers": 2,
-            "dropout": 0.2,
-            "lr": 0.001,
-            "weights": "uniform"
+            "weights": "b0_signal"
           }
         },
         "7": {
-          "log_loss": 0.811,
-          "accuracy": 0.6512,
-          "best_val": 0.8187,
+          "log_loss": 0.8168,
+          "accuracy": 0.6388,
+          "best_val": 0.8014,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -143,9 +143,9 @@
           }
         },
         "8": {
-          "log_loss": 0.8273,
-          "accuracy": 0.6375,
-          "best_val": 0.8588,
+          "log_loss": 0.8241,
+          "accuracy": 0.6362,
+          "best_val": 0.8305,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -153,13 +153,13 @@
             "n_layers": 2,
             "dropout": 0.2,
             "lr": 0.003,
-            "weights": "uniform"
+            "weights": "b0_signal"
           }
         },
         "9": {
-          "log_loss": 0.7901,
-          "accuracy": 0.6362,
-          "best_val": 0.8273,
+          "log_loss": 0.7532,
+          "accuracy": 0.6825,
+          "best_val": 0.8474,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -175,30 +175,30 @@
     "volume+direction": {
       "arm": "volume+direction",
       "n_seeds": 10,
-      "mean": 0.7984,
-      "std": 0.0507,
-      "median": 0.7759,
-      "min": 0.7568,
-      "max": 0.8981,
+      "mean": 0.7845,
+      "std": 0.0206,
+      "median": 0.7757,
+      "min": 0.7607,
+      "max": 0.8183,
       "per_seed": {
         "0": {
-          "log_loss": 0.8981,
-          "accuracy": 0.5925,
-          "best_val": 0.8544,
+          "log_loss": 0.7796,
+          "accuracy": 0.6787,
+          "best_val": 0.8493,
           "selected": {
-            "graph_out": 8,
-            "d_model": 16,
+            "graph_out": 16,
+            "d_model": 32,
             "n_heads": 2,
             "n_layers": 1,
-            "dropout": 0.4,
-            "lr": 0.001,
+            "dropout": 0.3,
+            "lr": 0.003,
             "weights": "uniform"
           }
         },
         "1": {
-          "log_loss": 0.7568,
-          "accuracy": 0.6575,
-          "best_val": 0.849,
+          "log_loss": 0.7644,
+          "accuracy": 0.6462,
+          "best_val": 0.8142,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -210,23 +210,23 @@
           }
         },
         "2": {
-          "log_loss": 0.7863,
-          "accuracy": 0.6362,
-          "best_val": 0.8516,
+          "log_loss": 0.7718,
+          "accuracy": 0.6562,
+          "best_val": 0.8458,
           "selected": {
-            "graph_out": 32,
-            "d_model": 64,
-            "n_heads": 4,
-            "n_layers": 2,
-            "dropout": 0.2,
+            "graph_out": 16,
+            "d_model": 32,
+            "n_heads": 2,
+            "n_layers": 1,
+            "dropout": 0.3,
             "lr": 0.003,
             "weights": "uniform"
           }
         },
         "3": {
-          "log_loss": 0.7583,
-          "accuracy": 0.6737,
-          "best_val": 0.8513,
+          "log_loss": 0.7607,
+          "accuracy": 0.665,
+          "best_val": 0.8491,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -238,9 +238,9 @@
           }
         },
         "4": {
-          "log_loss": 0.7622,
-          "accuracy": 0.6462,
-          "best_val": 0.8507,
+          "log_loss": 0.7977,
+          "accuracy": 0.6713,
+          "best_val": 0.8472,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -248,13 +248,13 @@
             "n_layers": 2,
             "dropout": 0.2,
             "lr": 0.003,
-            "weights": "uniform"
+            "weights": "b0_signal"
           }
         },
         "5": {
-          "log_loss": 0.8136,
-          "accuracy": 0.635,
-          "best_val": 0.8567,
+          "log_loss": 0.8127,
+          "accuracy": 0.64,
+          "best_val": 0.8612,
           "selected": {
             "graph_out": 16,
             "d_model": 32,
@@ -266,9 +266,9 @@
           }
         },
         "6": {
-          "log_loss": 0.8747,
-          "accuracy": 0.6375,
-          "best_val": 0.8198,
+          "log_loss": 0.7699,
+          "accuracy": 0.6713,
+          "best_val": 0.8522,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -280,23 +280,23 @@
           }
         },
         "7": {
-          "log_loss": 0.8051,
-          "accuracy": 0.64,
-          "best_val": 0.8592,
+          "log_loss": 0.7719,
+          "accuracy": 0.655,
+          "best_val": 0.8514,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
             "n_heads": 4,
             "n_layers": 2,
             "dropout": 0.2,
-            "lr": 0.001,
-            "weights": "uniform"
+            "lr": 0.003,
+            "weights": "linear"
           }
         },
         "8": {
-          "log_loss": 0.7655,
-          "accuracy": 0.6687,
-          "best_val": 0.8646,
+          "log_loss": 0.8183,
+          "accuracy": 0.6837,
+          "best_val": 0.8457,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -308,9 +308,9 @@
           }
         },
         "9": {
-          "log_loss": 0.7638,
-          "accuracy": 0.68,
-          "best_val": 0.8519,
+          "log_loss": 0.7981,
+          "accuracy": 0.6375,
+          "best_val": 0.8533,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -326,11 +326,11 @@
   },
   "paired_test": {
     "n": 10,
-    "mean_delta": -0.0005,
-    "median_delta": -0.0101,
-    "seeds_direction_better": 6,
-    "wilcoxon_stat": 20.0,
-    "p_value": 0.4922
+    "mean_delta": -0.0209,
+    "median_delta": -0.0273,
+    "seeds_direction_better": 9,
+    "wilcoxon_stat": 9.0,
+    "p_value": 0.0645
   },
   "checks": {
     "lower_mean": true,
@@ -339,23 +339,23 @@
   },
   "selection_overfitting": {
     "n": 20,
-    "correlation": -0.359,
+    "correlation": -0.147,
     "note": "negative => the config that wins on validation tends to lose on test"
   },
   "secondary_arms": {
     "volume (pooled)": {
       "arm": "volume (pooled)",
       "n_seeds": 10,
-      "mean": 0.7889,
-      "std": 0.0204,
-      "median": 0.7842,
-      "min": 0.7619,
-      "max": 0.8273,
+      "mean": 0.7985,
+      "std": 0.0298,
+      "median": 0.7977,
+      "min": 0.7628,
+      "max": 0.8614,
       "per_seed": {
         "0": {
-          "log_loss": 0.7862,
-          "accuracy": 0.6687,
-          "best_val": 0.872,
+          "log_loss": 0.8121,
+          "accuracy": 0.6763,
+          "best_val": 0.8412,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -367,9 +367,9 @@
           }
         },
         "1": {
-          "log_loss": 0.7941,
-          "accuracy": 0.6525,
-          "best_val": 0.862,
+          "log_loss": 0.7882,
+          "accuracy": 0.6675,
+          "best_val": 0.8662,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -381,9 +381,9 @@
           }
         },
         "2": {
-          "log_loss": 0.7815,
-          "accuracy": 0.68,
-          "best_val": 0.8521,
+          "log_loss": 0.7794,
+          "accuracy": 0.6837,
+          "best_val": 0.85,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -395,9 +395,9 @@
           }
         },
         "3": {
-          "log_loss": 0.7619,
-          "accuracy": 0.6713,
-          "best_val": 0.8559,
+          "log_loss": 0.7628,
+          "accuracy": 0.67,
+          "best_val": 0.8539,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -409,9 +409,9 @@
           }
         },
         "4": {
-          "log_loss": 0.7945,
-          "accuracy": 0.6388,
-          "best_val": 0.8615,
+          "log_loss": 0.8072,
+          "accuracy": 0.6787,
+          "best_val": 0.8468,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -423,9 +423,9 @@
           }
         },
         "5": {
-          "log_loss": 0.8157,
-          "accuracy": 0.6288,
-          "best_val": 0.8524,
+          "log_loss": 0.8199,
+          "accuracy": 0.63,
+          "best_val": 0.8494,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -437,9 +437,9 @@
           }
         },
         "6": {
-          "log_loss": 0.7813,
-          "accuracy": 0.6325,
-          "best_val": 0.8536,
+          "log_loss": 0.7637,
+          "accuracy": 0.6713,
+          "best_val": 0.8454,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -451,9 +451,9 @@
           }
         },
         "7": {
-          "log_loss": 0.7645,
-          "accuracy": 0.6763,
-          "best_val": 0.8492,
+          "log_loss": 0.8614,
+          "accuracy": 0.6262,
+          "best_val": 0.8284,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -465,9 +465,9 @@
           }
         },
         "8": {
-          "log_loss": 0.8273,
-          "accuracy": 0.6375,
-          "best_val": 0.8588,
+          "log_loss": 0.7827,
+          "accuracy": 0.6663,
+          "best_val": 0.8639,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -479,9 +479,9 @@
           }
         },
         "9": {
-          "log_loss": 0.7821,
-          "accuracy": 0.6625,
-          "best_val": 0.8632,
+          "log_loss": 0.8081,
+          "accuracy": 0.6613,
+          "best_val": 0.8476,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -497,16 +497,16 @@
     "volume+direction (pooled)": {
       "arm": "volume+direction (pooled)",
       "n_seeds": 10,
-      "mean": 0.779,
-      "std": 0.0148,
-      "median": 0.7818,
-      "min": 0.7583,
-      "max": 0.8074,
+      "mean": 0.7789,
+      "std": 0.01,
+      "median": 0.7819,
+      "min": 0.7607,
+      "max": 0.7877,
       "per_seed": {
         "0": {
-          "log_loss": 0.7817,
+          "log_loss": 0.7812,
           "accuracy": 0.6737,
-          "best_val": 0.8691,
+          "best_val": 0.8656,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -518,9 +518,9 @@
           }
         },
         "1": {
-          "log_loss": 0.7652,
-          "accuracy": 0.685,
-          "best_val": 0.8491,
+          "log_loss": 0.7864,
+          "accuracy": 0.6575,
+          "best_val": 0.8578,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -532,9 +532,9 @@
           }
         },
         "2": {
-          "log_loss": 0.7863,
-          "accuracy": 0.6362,
-          "best_val": 0.8516,
+          "log_loss": 0.7792,
+          "accuracy": 0.6575,
+          "best_val": 0.8466,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -546,9 +546,9 @@
           }
         },
         "3": {
-          "log_loss": 0.7583,
-          "accuracy": 0.6737,
-          "best_val": 0.8513,
+          "log_loss": 0.7607,
+          "accuracy": 0.665,
+          "best_val": 0.8491,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -560,9 +560,9 @@
           }
         },
         "4": {
-          "log_loss": 0.7622,
-          "accuracy": 0.6462,
-          "best_val": 0.8507,
+          "log_loss": 0.7877,
+          "accuracy": 0.6613,
+          "best_val": 0.856,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -574,9 +574,9 @@
           }
         },
         "5": {
-          "log_loss": 0.7913,
-          "accuracy": 0.67,
-          "best_val": 0.8763,
+          "log_loss": 0.7874,
+          "accuracy": 0.6675,
+          "best_val": 0.8642,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -588,8 +588,8 @@
           }
         },
         "6": {
-          "log_loss": 0.7739,
-          "accuracy": 0.6887,
+          "log_loss": 0.7866,
+          "accuracy": 0.6375,
           "best_val": 0.8545,
           "selected": {
             "graph_out": 32,
@@ -602,9 +602,9 @@
           }
         },
         "7": {
-          "log_loss": 0.7821,
-          "accuracy": 0.6613,
-          "best_val": 0.8602,
+          "log_loss": 0.7827,
+          "accuracy": 0.6587,
+          "best_val": 0.8578,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -616,9 +616,9 @@
           }
         },
         "8": {
-          "log_loss": 0.7819,
-          "accuracy": 0.6725,
-          "best_val": 0.8662,
+          "log_loss": 0.7626,
+          "accuracy": 0.6687,
+          "best_val": 0.8639,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -630,9 +630,9 @@
           }
         },
         "9": {
-          "log_loss": 0.8074,
-          "accuracy": 0.6388,
-          "best_val": 0.857,
+          "log_loss": 0.7748,
+          "accuracy": 0.6587,
+          "best_val": 0.8603,
           "selected": {
             "graph_out": 32,
             "d_model": 64,
@@ -647,5 +647,9 @@
     }
   },
   "secondary_arms_note": "Configuration pinned once per arm on validation pooled across seeds. Designed after Phase 1's test numbers were known, so reported but never decisive.",
-  "verdict": "promising, under-powered -- volume stays the default"
+  "verdict": "promising, under-powered -- volume stays the default",
+  "provenance": {
+    "generated_at": "2026-12-23T20:32:39+00:00",
+    "git_sha": "bac2c16-dirty"
+  }
 }

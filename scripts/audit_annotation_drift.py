@@ -39,6 +39,7 @@ from tacticalgraph.analysis.league_baseline import (  # noqa: E402
     metric_verdicts,
 )
 from tacticalgraph.config import CORPORA, MODULE0_CORPORA, Paths  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("audit_annotation_drift")
 
@@ -108,6 +109,7 @@ def main() -> int:
         Path(args.out) if args.out
         else Paths.load(args.report_corpus).reports / "annotation_drift.json"
     )
+    report["provenance"] = stamp()
     out.write_text(json.dumps(report, indent=2))
     log.info("wrote %s", out)
     return 0

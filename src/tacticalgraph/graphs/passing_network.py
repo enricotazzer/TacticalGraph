@@ -54,6 +54,9 @@ WINDOW_MINUTES = 15.0
 STRIDE_MINUTES = 5.0
 MATCH_MINUTES = 90.0
 
+# How far below a period's nominal end `match_clock` pins that period's stoppage time.
+CLOCK_EPSILON = 1e-6
+
 
 @dataclass(frozen=True)
 class TeamNetwork:
@@ -85,6 +88,25 @@ def _minutes(actions: pd.DataFrame) -> pd.Series:
     period_offset = {1: 0.0, 2: 45.0, 3: 90.0, 4: 105.0, 5: 120.0}
     offsets = actions["period_id"].map(period_offset).fillna(0.0)
     return offsets + actions["time_seconds"] / 60.0
+
+
+def match_clock(actions: pd.DataFrame) -> pd.Series:
+    """Match minute for deciding which checkpoint or window an action belongs to.
+
+    The raw offset clock overlaps periods: first-half stoppage runs to minute 45-50, where the
+    second half also lives. A goal at 45+2' would then be missing from the half-time state, and
+    a 45-50 window would mix both halves. So stoppage is pinned just below the period's nominal
+    end. Second-half stoppage is pinned below 90 only when that game has extra time, because
+    nothing else follows it.
+
+    For membership tests only, never for durations: pinned actions share one value. Player
+    minutes (node eligibility) deliberately stay on the unpinned clock.
+    """
+    extra_time = actions["period_id"].isin((3, 4)).groupby(actions["game_id"]).transform("any")
+    end = actions["period_id"].map({1: 45.0, 3: 105.0, 4: 120.0})
+    end = end.mask((actions["period_id"] == 2) & extra_time, MATCH_MINUTES)
+    minutes = _minutes(actions)
+    return minutes.where(end.isna(), np.minimum(minutes, end - CLOCK_EPSILON))
 
 
 def player_minutes_from_actions(actions: pd.DataFrame) -> pd.DataFrame:
@@ -302,7 +324,7 @@ def build_windowed_networks(
     for (game_id, season, provider), game_actions in actions.groupby(
         ["game_id", "season", "provider"], sort=False
     ):
-        minutes = _minutes(game_actions)
+        minutes = match_clock(game_actions)
         for window_index, (low, high) in enumerate(bounds):
             mask = (minutes >= low) & (minutes < high)
             window_actions = game_actions[mask.to_numpy()]

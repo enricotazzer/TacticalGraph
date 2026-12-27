@@ -39,6 +39,7 @@ from tacticalgraph.analysis.team_roles import POOL_PROVIDER  # noqa: E402
 from tacticalgraph.config import Paths  # noqa: E402
 from tacticalgraph.eval.resources import ResourceMonitor  # noqa: E402
 from tacticalgraph.features.chains import cluster_profiles  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("build_playbook")
 
@@ -79,6 +80,12 @@ def main() -> int:
         family = pb.build_family(chains, k=args.k, min_cell=args.min_cell)
         corrected = pb.correct_family(family, q=args.fdr_q)
 
+    # What the pooled z-test (chains as independent) would have claimed, for the record.
+    naive = pb.correct_family(family.assign(p_value=family["p_value_naive"]), q=args.fdr_q)
+    naive_by_block = naive[naive["surviving"]].groupby("block").size().to_dict()
+    log.info("naive (non cluster-robust) survivors would have been %d: %s",
+             int(naive["surviving"].sum()), naive_by_block)
+
     # ---------------------------------------------------------------- negative control
     with ResourceMonitor("module3-permutation") as permutation_monitor:
         started = time.perf_counter()
@@ -100,6 +107,11 @@ def main() -> int:
         real_surviving, control["mean_surviving_count"], control["max_surviving_count"],
         control_verdict,
     )
+    verdicts = pb.block_verdicts(corrected, control)
+    for block, v in verdicts.items():
+        log.info("control [%s]: real %d vs permuted mean %.1f (max %d) -- %s",
+                 block, v["real"], v["permuted_mean"], v["permuted_max"],
+                 "passed" if v["passed"] else "FAILED, not supported")
 
     # ---------------------------------------------------------------- coherence
     with ResourceMonitor("module3-coherence") as coherence_monitor:
@@ -111,7 +123,9 @@ def main() -> int:
     # ---------------------------------------------------------------- the deliverable
     playbook_table = pb.build_playbook_table(corrected, chains, labels)
     top_signatures = pb.top_n_signatures(playbook_table, n=args.top_n)
-    timestamps = pb.pattern_timestamps(chains, labels, playbook_table)
+    timestamps = pb.pattern_timestamps(
+        chains, labels, playbook_table, games=games, names=pb.team_names()
+    )
 
     profile = cluster_profiles(chains, labels)
 
@@ -141,8 +155,14 @@ def main() -> int:
             "surviving_fraction_of_family": round(real_surviving / len(family), 4),
             "surviving_by_block": corrected[corrected["surviving"]]
             .groupby("block").size().to_dict(),
+            "n_surviving_naive": int(naive["surviving"].sum()),
+            "surviving_naive_by_block": naive_by_block,
+            "n_team_specific": int(corrected["team_specific"].sum()),
         },
-        "negative_control": {**control, "real_surviving": real_surviving, "verdict": control_verdict},
+        "negative_control": {
+            **control, "real_surviving": real_surviving, "verdict": control_verdict,
+            "block_verdicts": verdicts,
+        },
         "coherence": coherence,
         "resources": [
             pool_monitor.as_dict(), family_monitor.as_dict(),
@@ -151,6 +171,7 @@ def main() -> int:
     }
 
     destination = out_paths.reports / "module3_playbook.json"
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     log.info("wrote %s", destination)
 
@@ -174,6 +195,9 @@ def main() -> int:
     print("=" * 86)
     print(f"family: {len(family):,} tests declared, {real_surviving} surviving at q={args.fdr_q}")
     print(f"negative control: {control_verdict}")
+    for block, v in verdicts.items():
+        print(f"  {block}: real {v['real']}, permuted max {v['permuted_max']} -- "
+              f"{'passed' if v['passed'] else 'not supported'}")
     print(f"coherence lift: {coherence['lift']} (p={coherence['p_value']:.4f})")
     print()
     print("top over-used signature patterns (first 5 teams):")

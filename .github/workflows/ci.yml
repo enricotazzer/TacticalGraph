@@ -6,7 +6,7 @@
 # tests do not; a green badge that implied otherwise would be worth less than no badge.
 #
 # What *is* checkable without the drive, and is checked: lint, the full test suite, and every app
-# page rendering from the ~7.7 MB `demo_data/` bundle committed to this repo. All three were
+# page rendering from the `demo_data/` bundle committed to this repo. All three were
 # verified locally with DATA_ROOT pointing at an unmounted volume before this workflow was written.
 
 name: CI
@@ -79,3 +79,21 @@ jobs:
         env:
           DATA_ROOT: /nonexistent/tacticalgraph
         run: python scripts/check_app_pages.py --allow-st-error
+
+  # Installs only what app/requirements.txt names, which is what a hosting service would do. The
+  # conda job above cannot notice a missing requirement: its environment has everything.
+  app-slim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+      - run: python -m pip install -r app/requirements.txt
+      - name: App pages render without the pipeline dependencies
+        env:
+          DATA_ROOT: /nonexistent/tacticalgraph
+        run: python scripts/check_app_pages.py --slim --allow-st-error

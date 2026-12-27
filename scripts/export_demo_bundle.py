@@ -20,9 +20,7 @@ import argparse
 import json
 import logging
 import shutil
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -31,6 +29,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from tacticalgraph.config import CORPORA, DEFAULT_CORPUS, Paths  # noqa: E402
+from tacticalgraph.demo.bundle import TEAM_NAMES, collect_team_names  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("export_demo_bundle")
 
@@ -90,19 +90,6 @@ COPY_FILES: tuple[tuple[str, str], ...] = (
 # Review sheets are CSV so a human can open them in a spreadsheet; carried in the bundle so the
 # app can report the review status without needing DATA_ROOT.
 COPY_CSV_GLOB = "pattern_review_sheet_*.csv"
-
-
-def _git_sha() -> str | None:
-    try:
-        return (
-            subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, stderr=subprocess.DEVNULL
-            )
-            .decode()
-            .strip()
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return None  # no commits yet, or git unavailable
 
 
 def _subsample_windowed(paths: Paths, n_matches: int) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -177,9 +164,8 @@ def main() -> int:
     (BUNDLE_DIR / "reports").mkdir(parents=True, exist_ok=True)
 
     manifest: dict[str, object] = {
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "git_sha": _git_sha(),
-        "source": str(paths.derived),
+        **stamp(),
+        "source": f"corpora/{paths.corpus}",  # under DATA_ROOT; no local path is published
         # Named explicitly: Serie A 2015/16 and Premier League 2015/16 share both a season
         # key and a provider, so without this the app cannot tell which league it is showing.
         "corpus": paths.corpus,
@@ -207,6 +193,28 @@ def main() -> int:
             "source": source_rel,
         }
         log.info("%-38s %7d rows  %8.1f KB", dest_name, len(frame), dest.stat().st_size / 1e3)
+
+    # The fingerprint covers teams pooled from several corpora, while `teams.parquet` above
+    # names only the exported one. A separate table, so no reader of `teams.parquet` suddenly
+    # sees other leagues' teams.
+    mix_source = paths.derived / "models" / "module2_team_mix.parquet"
+    if mix_source.exists():
+
+        def _read_teams(slug: str) -> pd.DataFrame | None:
+            source = Paths.load(slug).derived / "spadl" / "teams.parquet"
+            return pd.read_parquet(source) if source.exists() else None
+
+        names, unnamed = collect_team_names(pd.read_parquet(mix_source), _read_teams)
+        missing.extend(f"{slug}/spadl/teams.parquet" for slug in unnamed)
+        dest = BUNDLE_DIR / TEAM_NAMES
+        names.to_parquet(dest, index=False)
+        manifest["tables"][TEAM_NAMES] = {
+            "rows": int(len(names)),
+            "columns": int(names.shape[1]),
+            "size_kb": round(dest.stat().st_size / 1e3, 1),
+            "source": "<pooled corpus>/spadl/teams.parquet",
+        }
+        log.info("%-38s %7d rows  %8.1f KB", TEAM_NAMES, len(names), dest.stat().st_size / 1e3)
 
     for source_rel, dest_name in COPY_FILES:
         source = paths.derived / source_rel
@@ -314,6 +322,17 @@ def main() -> int:
             }
             log.info("%-38s %7d rows  %8.1f KB (module 6, from %s)",
                      source.name, len(frame), dest.stat().st_size / 1e3, slug)
+
+    # Module 3 is reported on Serie A as well, as the cross-provider check. Its reports have the
+    # same file names in every corpus, so the second one gets a subdirectory. Only the canonical
+    # runs: the documents quote no tagged variant from there.
+    if paths.corpus == "premier_league":
+        other_reports = Paths.load("serie_a").reports
+        for report in sorted(other_reports.glob("module3_outcome_*_seed[0-9].json")):
+            dest = BUNDLE_DIR / "reports" / "serie_a" / report.name
+            dest.parent.mkdir(exist_ok=True)
+            shutil.copy2(report, dest)
+            manifest["reports"].append(f"serie_a/{report.name}")
 
     # Module 4 human-review sheets (blank verdict column until a person fills them in).
     for sheet in sorted(paths.reports.glob(COPY_CSV_GLOB)):

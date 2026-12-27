@@ -7,6 +7,7 @@ reported results can drift apart.
 
 from __future__ import annotations
 
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -62,7 +63,7 @@ PHASES: tuple[Phase, ...] = (
     # figure quoted here (760 matches, 4.8x lift) would be wrong on the other corpus. Exact
     # numbers belong on the module pages, which read them from that bundle's own reports.
     Phase(0, "League-wide baseline", True,
-          "What the open corpus can and cannot say about modern football. Twenty-two complete "
+          "What the open corpus can and cannot say about modern football. {complete} complete "
           "competition-seasons, audited before use: four men's leagues that all share 2015/16, "
           "and the FA WSL's four seasons -- the only genuine season panel in the data."),
     Phase(1, "Data ingestion & graph representation", True,
@@ -71,16 +72,16 @@ PHASES: tuple[Phase, ...] = (
     Phase(2, "Player centrality, functional role & team fingerprint", True,
           "Classical centrality baseline plus GraphSAGE role embeddings, with ablations -- and "
           "the team-level extension across four leagues. Two of its three deliverables did not "
-          "survive their own tests: the role vocabulary is 87% the label it was supervised on, "
+          "survive their own tests: the role vocabulary "
+          "is {purity} the label it was supervised on, "
           "and nothing measured predicts how a team plays without a given player."),
     Phase(3, "Match result prediction (GNN + Transformer)", True,
-          "Baseline ladder built. The graph model starts as a frozen B1 and learns a correction; "
-          "at ten seeds it is statistically indistinguishable from B1 on the primary corpus "
-          "(0/10 significant) with the point estimate slightly against it."),
+          "Baseline ladder built. The graph model starts as a frozen B1 and learns a correction. "
+          "{m3}"),
     Phase(4, "Recurring tactical patterns & team playbook", True,
-          "Chains clustered two ways; the interpretable baseline beats the learned encoder. "
-          "Extended to a per-team playbook across four leagues: 290 of 5,760 declared "
-          "comparisons survive Benjamini-Hochberg correction, verified against a team-label "
+          "Chains clustered two ways; {m4}. "
+          "Extended to a per-team playbook across four leagues: {playbook} declared "
+          "comparisons survive Benjamini-Hochberg correction, checked against a team-label "
           "permutation control. Human review of the clusters themselves is pending; an "
           "automated action-grammar coherence check finds a small, statistically real effect."),
     Phase(5, "Pass completion & pass choice (360)", True,
@@ -93,6 +94,80 @@ PHASES: tuple[Phase, ...] = (
           "produced it. Video deep links are dropped -- the open data ships no footage -- and "
           "that omission is stated on the page rather than left as a gap."),
 )
+
+
+#: Canonical Module 3 report names. Tagged ablation runs (`..._seed0_batch1`) share a split
+#: with the canonical run and must not be averaged into it.
+CANONICAL_M3 = re.compile(r"^module3_outcome_[a-z_]+_seed\d+$")
+
+
+def m3_against_b1(all_reports: dict) -> dict | None:
+    """Seeds, significant seeds and mean paired delta of the graph model against B1."""
+    rows = [
+        row
+        for name, payload in all_reports.items()
+        if CANONICAL_M3.match(name) and payload["split"]["kind"] != "cross_season"
+        for row in payload.get("paired_vs_b1", [])
+        if row["model"] == "gnn_transformer"
+    ]
+    if not rows:
+        return None
+    return {
+        "n_runs": len(rows),
+        "n_significant": sum(bool(r["significant"]) for r in rows),
+        "delta": sum(r["delta_log_loss"] for r in rows) / len(rows),
+    }
+
+
+def phase_blurb(phase: Phase, all_reports: dict) -> str:
+    """Fill a blurb's figures from the bundle's reports, so a regenerated run cannot strand them.
+
+    A missing report yields "n/a" rather than a remembered number.
+    """
+    totals = all_reports.get("coverage_audit", {}).get("totals", {})
+    complete = totals.get("by_verdict", {}).get("complete", "n/a")
+
+    validations = all_reports.get("module2_team_roles", {}).get("validations", {})
+    purity = validations.get("position_refinement", {}).get("coarse_purity")
+
+    m3 = m3_against_b1(all_reports)
+    if m3 is None:
+        m3_text = "No comparison against B1 is in this bundle."
+    else:
+        side = "against" if m3["delta"] > 0 else "in favour of"
+        verdict = "" if m3["n_significant"] else "statistically indistinguishable from B1: "
+        m3_text = (
+            f"Over {m3['n_runs']} seed(s) it is {verdict}{m3['n_significant']}/{m3['n_runs']} "
+            f"runs differ significantly, mean paired delta {m3['delta']:+.4f} log-loss "
+            f"({side} the graph model)."
+        )
+
+    best: dict[str, float] = {}
+    for name, payload in sorted(all_reports.items()):
+        if name.startswith("module4_patterns_"):
+            best = {
+                rep: max(c["lift"] for c in body["shot_lift_test"])
+                for rep, body in payload["clusterings"].items()
+            }
+    if not best:
+        m4_text = "no comparison of the two is in this bundle"
+    elif max(best, key=best.get) == "hand-crafted":
+        m4_text = "the interpretable baseline beats the learned encoder at the published k"
+    else:
+        m4_text = "the learned encoder beats the interpretable baseline at the published k"
+
+    family = all_reports.get("module3_playbook", {}).get("family", {})
+    playbook = (
+        f"{family['n_surviving']:,} of {family['declared_size']:,}" if family else "n/a of the"
+    )
+
+    return phase.blurb.format(
+        complete=complete,
+        purity="n/a" if purity is None else f"{purity:.0%}",
+        m3=m3_text,
+        m4=m4_text,
+        playbook=playbook,
+    )
 
 
 # Which corpus the app is showing. Held in session state rather than passed around, because the
@@ -209,6 +284,51 @@ def sidebar_provenance() -> None:
                 "Bundle does not match its manifest — the numbers below may be stale:\n\n"
                 + "\n".join(f"- {p}" for p in problems)
             )
+        st.caption(
+            "Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data) and the "
+            "Wyscout public dataset (Pappalardo et al. 2019, CC BY 4.0). "
+            "See ATTRIBUTION.md."
+        )
+
+
+#: Plain-language definitions, shared so two pages cannot define one word two ways.
+GLOSSARY: dict[str, str] = {
+    "log-loss": "Error score for predicted probabilities. Lower is better; confident and wrong "
+                "is penalised hardest.",
+    "base rate": "How often something happens across all cases, before knowing anything else.",
+    "lift": "A group's rate divided by the base rate. 2× means twice as often as usual. In the "
+            "player-similarity tables it is instead the gap between two similarity scores.",
+    "confidence interval": "The range of values the data is compatible with. A difference whose "
+                           "interval includes zero may be chance.",
+    "SPADL": "A common format for on-ball actions, so data from different providers can be "
+             "compared.",
+    "xT": "Expected threat: how much an action raised the chance of scoring by moving the ball "
+          "to a better area.",
+    "chain": "One possession: the consecutive actions of a team until it loses the ball or play "
+             "restarts.",
+    "cluster": "A group of similar items found automatically, without predefined labels.",
+    "embedding": "A list of numbers a model learns to describe a player or possession; similar "
+                 "ones get similar numbers.",
+    "survives correction": "Still significant after accounting for how many tests were run, so "
+                           "it is less likely to be a lucky hit.",
+}
+
+
+def glossary(*terms: str) -> None:
+    """A collapsed glossary of the terms a page actually uses (all of them if none given)."""
+    with st.expander("Glossary — the terms on this page, in plain language"):
+        st.markdown("\n".join(f"- **{t}**: {GLOSSARY[t]}" for t in (terms or GLOSSARY)))
+
+
+def csv_download(frame: pd.DataFrame, file_name: str, label: str = "Download CSV") -> None:
+    """Offer a table as CSV. BOM included so Excel reads accented names correctly."""
+    st.download_button(
+        label,
+        frame.to_csv(index=False).encode("utf-8-sig"),
+        file_name=file_name,
+        mime="text/csv",
+        key=f"csv_{file_name}",
+    )
 
 
 def status_banner(phase_number: int) -> None:
@@ -218,15 +338,16 @@ def status_banner(phase_number: int) -> None:
     design sketch for a result.
     """
     phase = next(p for p in PHASES if p.number == phase_number)
+    blurb = phase_blurb(phase, reports())
     if phase.built:
         st.success(
             f"**Module {phase.number} — implemented.** Everything below is computed from the "
-            "real corpus. {}".format(phase.blurb)
+            "real corpus. {}".format(blurb)
         )
     else:
         st.warning(
             f"**Module {phase.number} — NOT IMPLEMENTED.** This page is a specification, not "
-            f"a result. No model has been trained. {phase.blurb} Any numbers shown are "
+            f"a result. No model has been trained. {blurb} Any numbers shown are "
             "properties of the *existing inputs*, never predictions."
         )
 
@@ -345,6 +466,13 @@ def _cached_player_names(corpus: str | None) -> dict[tuple[str, int], str]:
 
 def player_names() -> dict[tuple[str, int], str]:
     return _cached_player_names(selected_corpus())
+
+
+def scoreline(home: float, away: float) -> str:
+    """"2-1", or "v" when the provider's games table carries no score (Wyscout rows)."""
+    if pd.isna(home) or pd.isna(away):
+        return "v"
+    return f"{int(home)}-{int(away)}"
 
 
 def page_header(title: str, subtitle: str) -> None:

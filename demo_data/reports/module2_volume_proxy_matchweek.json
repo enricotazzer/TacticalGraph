@@ -187,5 +187,9 @@
   },
   "shot_conversion_vs_degree_total": -0.0944,
   "shot_involvement_vs_degree_total": 0.7169,
-  "xt_generated_vs_degree_total": 0.4569
+  "xt_generated_vs_degree_total": 0.4569,
+  "provenance": {
+    "generated_at": "2026-12-23T19:15:21+00:00",
+    "git_sha": "bac2c16-dirty"
+  }
 }

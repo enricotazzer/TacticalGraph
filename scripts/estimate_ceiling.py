@@ -59,6 +59,7 @@ from tacticalgraph.features.match_state import (  # noqa: E402
 )
 from tacticalgraph.features.xthreat import fit_xthreat  # noqa: E402
 from tacticalgraph.models.outcome_baselines import make_model  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("estimate_ceiling")
 
@@ -366,6 +367,7 @@ def main() -> int:
         )
 
     destination = Paths.load(args.corpora[0]).reports / "module3_ceiling.json"
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     log.info("wrote %s", destination)
     return 0

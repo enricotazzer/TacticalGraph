@@ -17,7 +17,14 @@ import pandas as pd
 import streamlit as st
 from mplsoccer import Pitch
 
-from _shared import decision_inspector, page_header, sidebar_provenance, status_banner
+from _shared import (
+    decision_inspector,
+    page_header,
+    player_names,
+    reports,
+    sidebar_provenance,
+    status_banner,
+)
 from tacticalgraph.viz.pitch import PITCH_KWARGS
 
 st.set_page_config(page_title="M6 · Decision Inspector", page_icon="🔍", layout="wide")
@@ -34,7 +41,8 @@ DATA = decision_inspector()
 
 if DATA is None:
     st.error(
-        "No decision sample in this bundle. It is produced by "
+        "No decision sample in this bundle. It is not in the public repository, because "
+        "StatsBomb's data may not be redistributed. It is produced locally by "
         "`python scripts/build_pass_options.py --corpus world_cup_2022` (the freeze frames) and "
         "`python scripts/train_pass_policy.py --split group_stage --seed 0` (the scores), then "
         "picked up by `python scripts/export_demo_bundle.py`."
@@ -55,8 +63,31 @@ st.warning(
 POLICY_COLUMNS = [c for c in SCORED.columns if c.startswith("p_")]
 MODEL = "p_imitation event+360"
 
+# StatsBomb player ids are global, so the bundle's own players table can name a passer who also
+# appears in it. A frame sample that carries `player_name` covers everyone.
+try:
+    BUNDLE_NAMES = {
+        player_id: name
+        for (provider, player_id), name in player_names().items()
+        if provider == "statsbomb"
+    }
+except Exception:  # noqa: BLE001 - names are decoration, the page works without them
+    BUNDLE_NAMES = {}
+
+
+def passer_name(row) -> str:
+    name = getattr(row, "player_name", None)
+    if isinstance(name, str) and name:
+        return name
+    if pd.isna(row.player_id):
+        return "unknown passer"
+    return BUNDLE_NAMES.get(int(row.player_id), f"player {int(row.player_id)}")
+
+
 index = (
-    FRAMES[["game_id", "original_event_id", "fixture", "team_name", "period_id", "time_seconds"]]
+    FRAMES[[c for c in (
+        "game_id", "original_event_id", "fixture", "team_name", "period_id", "time_seconds",
+        "player_id", "player_name") if c in FRAMES.columns]]
     .drop_duplicates("original_event_id")
     .sort_values(["fixture", "period_id", "time_seconds"])
     .reset_index(drop=True)
@@ -65,7 +96,7 @@ index["clock"] = [
     f"{int(t // 60):02d}:{int(t % 60):02d}" for t in index["time_seconds"]
 ]
 index["label"] = [
-    f"{r.fixture} · {r.team_name} in possession · H{r.period_id} {r.clock}"
+    f"{r.fixture} · {passer_name(r)} ({r.team_name}) · H{r.period_id} {r.clock}"
     for r in index.itertuples(index=False)
 ]
 
@@ -83,6 +114,9 @@ frame = FRAMES[FRAMES["original_event_id"] == choice]
 candidates = SCORED[SCORED["original_event_id"] == choice].sort_values(MODEL, ascending=False)
 meta = frame.iloc[0]
 
+PASSER = passer_name(next(frame.head(1).itertuples(index=False)))
+st.markdown(f"**Passer:** {PASSER} · **Team:** {meta['team_name']}")
+
 # --------------------------------------------------------------------------- the picture
 mates = frame[frame["teammate"] & ~frame["actor"]]
 opponents = frame[~frame["teammate"]]
@@ -97,7 +131,7 @@ pitch.scatter(mates["x"], mates["y"], ax=ax, s=170, c="#3d5a80", edgecolors="whi
               linewidth=1.2, zorder=3, label=f"team-mate ({len(mates)} visible)")
 if len(actor):
     pitch.scatter(actor["x"], actor["y"], ax=ax, s=420, c="#f0a202", marker="*",
-                  edgecolors="black", linewidth=1.0, zorder=6, label="passer")
+                  edgecolors="black", linewidth=1.0, zorder=6, label=f"passer: {PASSER}")
 
 # Candidates, sized by the model's probability. Colour is not doubled up on the same variable:
 # the ring marks the model's pick, size carries the distribution.
@@ -199,14 +233,28 @@ st.caption(
     "the Module 5 page. Ties share credit, so `B3 uniform` scores 1/k rather than 1."
 )
 
+# Read from the policy reports of the same split, so the figures move with a retrain.
+ACCURACY: dict[str, list[float]] = {}
+for name, report in reports().items():
+    if name.startswith("module5_policy_") and report.get("split") == SPLIT:
+        for row in report["imitation"]:
+            ACCURACY.setdefault(row["policy"], []).append(row["top1_accuracy"])
+NUMBERS = ""
+if "greedy value (agent)" in ACCURACY and "B3 uniform" in ACCURACY:
+    greedy = sum(ACCURACY["greedy value (agent)"]) / len(ACCURACY["greedy value (agent)"])
+    uniform = sum(ACCURACY["B3 uniform"]) / len(ACCURACY["B3 uniform"])
+    NUMBERS = (
+        f"On the full test fold that greedy policy predicts human choice at **{greedy:.3f}** "
+        f"against **{uniform:.3f}** for guessing. "
+    )
+
 st.info(
     "**Why there is no 'the agent would have done better' verdict here.** The reward is "
     "`P(complete) × xT(end) − xT(start)`, and both halves are models this project fitted. A "
     "policy that maximises it necessarily tops any table scored by it, which is arithmetic "
     "rather than football — so the greedy column is shown as *a* view, never as the right "
-    "answer. On the full test fold that greedy policy predicts human choice at **0.368** against "
-    "**0.323** for guessing, so it is also a poor description of how these players actually "
-    "played. The disagreements above are worth looking at; the ranking is not a verdict."
+    f"answer. {NUMBERS}It is a description of our reward, not of how these players decide. "
+    "The disagreements above are worth looking at; the ranking is not a verdict."
 )
 
 st.divider()
@@ -215,8 +263,12 @@ st.markdown(
     "- **No video deep links.** The original Module 6 specification called for a timestamp link "
     "into match footage. StatsBomb open data ships no video and no broadcast timecode, so the "
     "link has nowhere to point. It is dropped rather than faked with a stadium-clock guess.\n"
-    "- **No player names on the frame.** 360 objects carry `teammate`/`actor`/`keeper` flags and "
-    "nothing else — the identities genuinely are not in the data.\n"
+    "- **Only the passer can be named.** The name comes from the event, not the frame: other 360 "
+    "objects carry `teammate`/`actor`/`keeper` flags and nothing else, so team-mates and "
+    "opponents stay anonymous.\n"
+    "- **P(complete) is extrapolated for candidates.** The completion model is trained on real "
+    "pass end points, including where passes were intercepted, and applied to team-mates' "
+    "positions, which are never interception points.\n"
     "- **One corpus.** These decisions are World Cup 2022; the other pages are whichever league "
     "corpus was exported. The sidebar names both so they cannot be confused."
 )

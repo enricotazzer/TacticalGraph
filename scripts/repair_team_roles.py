@@ -47,6 +47,7 @@ from tacticalgraph.models.role_gnn import (  # noqa: E402
     extract_embeddings,
     load_checkpoint,
 )
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("repair_team_roles")
 
@@ -289,6 +290,7 @@ def main() -> int:
     report["resources"] = [monitor.as_dict(), contrastive_monitor.as_dict()]
 
     destination = out_paths.reports / "module2_repairs.json"
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     effects.to_parquet(out_paths.models / "module2_substitution_effects.parquet", index=False)
     frontier.to_parquet(out_paths.models / "module2_frontier.parquet", index=False)

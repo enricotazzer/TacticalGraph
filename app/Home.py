@@ -8,7 +8,18 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from _shared import PHASES, get_bundle, page_header, reports, sidebar_provenance, table
+from _shared import (
+    PHASES,
+    get_bundle,
+    is_multi_provider,
+    page_header,
+    phase_blurb,
+    reports,
+    sidebar_provenance,
+    table,
+)
+from tacticalgraph.config import CORPORA
+from tacticalgraph.provenance import git_revision
 
 st.set_page_config(page_title="TacticalGraph", page_icon="⚽", layout="wide")
 
@@ -18,6 +29,11 @@ page_header(
     "reinforcement learning, sized to train inside Kaggle's free tier.",
 )
 sidebar_provenance()
+_manifest = get_bundle().manifest
+st.caption(
+    f"Demo data built {_manifest.get('generated_at', 'unknown')} from revision "
+    f"`{_manifest.get('git_sha') or 'unknown'}` · app code at revision `{git_revision()}`."
+)
 
 # Which competition this bundle holds, stated before any number is shown. Two corpora in this
 # project share a season key *and* a provider (Serie A 2015/16 and Premier League 2015/16 are
@@ -27,9 +43,11 @@ _is_premier_league = _bundle.manifest.get("corpus") == "premier_league"
 st.info(
     f"**This demo shows the `{_bundle.manifest.get('corpus', 'unknown')}` corpus — "
     f"{_bundle.corpus_label()}.** The project runs Modules 1–4 on two corpora: the "
-    "**Premier League 2015/16** (380 matches, one provider, split by matchweek 1-26 / 27-33 / "
+    f"**Premier League 2015/16** ({CORPORA['premier_league'].n_matches_expected} matches, "
+    "one provider, split by matchweek 1-26 / 27-33 / "
     "34-38) is the primary one because it carries no provider confound, and **Serie A 2015/16 + "
-    "2017/18** (760 matches, two providers) is kept as a cross-provider generalisation study."
+    f"2017/18** ({CORPORA['serie_a'].n_matches_expected} matches, two providers) is kept as a "
+    "cross-provider generalisation study."
     + (
         "\n\nBecause this bundle has a single provider, the Module 1 harmonisation sections "
         "are hidden rather than shown empty — there is no second annotation convention to "
@@ -51,7 +69,7 @@ status = pd.DataFrame(
             "Module": f"M{p.number}",
             "Phase": p.name,
             "Status": "✅ implemented" if p.built else "⬜ not implemented",
-            "Notes": p.blurb,
+            "Notes": phase_blurb(p, reports()),
         }
         for p in PHASES
     ]
@@ -103,17 +121,23 @@ with right:
 st.divider()
 st.subheader("Read this before the numbers")
 
-st.warning(
-    "**The two seasons come from different providers, and that is a confound.**\n\n"
-    "StatsBomb open data contains only *one* usable Serie A season (2015/16). The second "
-    "season (2017/18) comes from the Wyscout public dataset. Training on 2015/16 and testing "
-    "on 2017/18 is therefore the strongest available anti-leakage split *and* it changes the "
-    "data provider at the same moment it changes the season — so a performance drop cannot be "
-    "attributed to football alone.\n\n"
-    "This was a deliberate choice. The project's response is to **measure** the confound "
-    "rather than hide it: Module 1's page quantifies the provider shift, and every headline "
-    "metric is reported next to an unconfounded within-season control."
-)
+if is_multi_provider():
+    st.warning(
+        "**The two seasons come from different providers, and that is a confound.**\n\n"
+        "StatsBomb open data contains only *one* usable Serie A season (2015/16). The second "
+        "season (2017/18) comes from the Wyscout public dataset. Training on 2015/16 and testing "
+        "on 2017/18 is therefore the strongest available anti-leakage split *and* it changes the "
+        "data provider at the same moment it changes the season — so a performance drop cannot be "
+        "attributed to football alone.\n\n"
+        "This was a deliberate choice. The project's response is to **measure** the confound "
+        "rather than hide it: Module 1's page quantifies the provider shift, and every headline "
+        "metric is reported next to an unconfounded within-season control."
+    )
+else:
+    st.warning(
+        "**One league, one season, one provider.** There is no provider confound here, and "
+        "equally no evidence that any result carries over to another league or season."
+    )
 
 harmonisation = reports().get("harmonization_report", {})
 if harmonisation:
@@ -140,7 +164,7 @@ if harmonisation:
 
 st.divider()
 st.caption(
-    "Navigate with the sidebar. Module 1 and Module 2 contain interactive demos computed from "
-    "the real corpus; Modules 3–5 are specifications. Source: "
-    "`github.com/…/TacticalGraph` — see README.md for full results, baselines and limitations."
+    "Navigate with the sidebar. Every module page is computed from the real corpus. Source: "
+    "`github.com/enricotazzer/TacticalGraph` — see README.md for full results, "
+    "baselines and limitations."
 )

@@ -48,6 +48,7 @@ from tacticalgraph.features.match_state import (  # noqa: E402
 )
 from tacticalgraph.features.xthreat import fit_xthreat  # noqa: E402
 from tacticalgraph.models.outcome_baselines import feature_importance, fit_ladder  # noqa: E402
+from tacticalgraph.provenance import stamp  # noqa: E402
 
 log = logging.getLogger("train_outcome")
 
@@ -494,6 +495,7 @@ def main() -> int:
     destination = (
         paths.reports / f"module3_outcome_{args.split}_seed{args.seed}{suffix}.json"
     )
+    report["provenance"] = stamp()
     destination.write_text(json.dumps(report, indent=2, default=str))
     print(f"\nwrote {destination}")
 

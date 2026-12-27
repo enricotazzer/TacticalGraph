@@ -100,6 +100,13 @@ def module0_partition(paths: Paths) -> tuple[str, str]:
     return season.key, season.provider
 
 
+def _without_shootouts(actions: pd.DataFrame) -> pd.DataFrame:
+    """Drop period 5. Shootout kicks are stored as shots and are not part of the match played;
+    leaving them in inflates shots, box share and set-piece share in knockout tournaments only.
+    """
+    return actions[actions["period_id"] != 5]
+
+
 def per_team_match(paths: Paths) -> pd.DataFrame:
     """One row per team-match, with every Module 0 metric on it.
 
@@ -110,6 +117,7 @@ def per_team_match(paths: Paths) -> pd.DataFrame:
     actions = read_actions(paths, season=season, provider=provider)
     if actions.empty:
         raise AssertionError(f"{paths.spec.slug}: empty action store; run build_spadl first")
+    actions = _without_shootouts(actions)
     games = read_games(paths, season=season)
 
     key = ["game_id", "team_id"]
@@ -240,7 +248,7 @@ COMPARABLE_BAND = 1.33
 def action_rates(paths: Paths) -> pd.Series:
     """Per-match rate of every action type in one corpus's Module 0 partition."""
     season, provider = module0_partition(paths)
-    actions = read_actions(paths, season=season, provider=provider)
+    actions = _without_shootouts(read_actions(paths, season=season, provider=provider))
     n_games = read_games(paths, season=season)["game_id"].nunique()
     if not n_games:
         raise AssertionError(f"{paths.spec.slug}: no games in the store; run build_spadl first")

@@ -728,8 +728,9 @@ def style_row(nodes: pd.DataFrame, edges: pd.DataFrame) -> dict[str, float]:
         return {**row, **blank}
 
     # Freeman centralisation on total degree: 0 = every player equally connected, 1 = one
-    # player is the sole hub. Matches `centrality.team_metrics`.
-    denominator = (n - 1) * (n - 2)
+    # player is the sole hub. The degree is in + out, so a star reaches 2(n-1)(n-2), not
+    # (n-1)(n-2). Matches `centrality.team_metrics`.
+    denominator = 2 * (n - 1) * (n - 2)
     inside = edges["source"].isin(index) & edges["target"].isin(index)
     return {
         **row,
@@ -1670,7 +1671,7 @@ def _did(team: tuple, opponent: tuple) -> float | None:
 #: STYLE_METRICS gained a member, and every effect would still look plausible.
 STYLE_SCALE: dict[str, float] = {
     "team_density": 0.076,
-    "team_centralization": 0.124,
+    "team_centralization": 0.062,
     "team_efficiency": 1.126,
     "team_mean_pass_length": 1.265,
     "team_progressive_share": 0.060,

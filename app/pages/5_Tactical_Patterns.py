@@ -15,6 +15,8 @@ from _shared import (
     selected_corpus,
     SPLIT_LABELS,
     club_label,
+    csv_download,
+    glossary,
     get_bundle,
     page_header,
     sidebar_provenance,
@@ -31,6 +33,7 @@ page_header(
 )
 sidebar_provenance()
 status_banner(4)
+glossary("chain", "cluster", "base rate", "lift", "confidence interval", "embedding")
 
 
 @st.cache_data(show_spinner=False)
@@ -99,14 +102,32 @@ if len(_by_representation) > 1:
         if _best == "hand-crafted"
         else "**The learned encoder beats the interpretable baseline here.**"
     )
-    st.warning(
+    _text = (
         f"{_verdict} `{_best}` reaches a **{_by_representation[_best]:.2f}×** max lift on the "
-        f"test fold against `{_worst}`'s {_by_representation[_worst]:.2f}×. Where the "
-        "autoencoder loses, inspecting its latent clusters shows why: several are almost purely "
-        "set-piece-initiated, so it largely clusters *how a possession started* — the "
-        "action-type one-hot dominates its reconstruction loss — rather than how it developed. "
-        "Check the `set-piece share` column below against the cluster profiles."
+        f"test fold against `{_worst}`'s {_by_representation[_worst]:.2f}×."
     )
+    # The verdict above is for the k this page shows. The sweep can disagree at other sizes.
+    _sweep: dict[int, dict[str, float]] = {}
+    for _row in report.get("k_sweep", []):
+        _name = "encoder" if "GRU" in _row["representation"] else "hand-crafted"
+        _sweep.setdefault(_row["k"], {})[_name] = _row["max_lift_test"]
+    _encoder_ahead = [
+        k for k, v in sorted(_sweep.items()) if v.get("encoder", 0) > v.get("hand-crafted", 0)
+    ]
+    if _sweep:
+        _text += (
+            f" Across the sweep of k = {', '.join(map(str, sorted(_sweep)))}, the encoder is ahead "
+            + (f"at k = {', '.join(map(str, _encoder_ahead))}." if _encoder_ahead else "at none.")
+        )
+    _encoder = report["clusterings"].get("gru-autoencoder", {}).get("profiles", [])
+    _set_piece = sum(p["set_piece"] >= 0.9 for p in _encoder)
+    if _best == "hand-crafted" and _set_piece:
+        _text += (
+            f" {_set_piece} of the autoencoder's {len(_encoder)} clusters are at least 90% "
+            "set-piece-initiated, so it partly clusters *how a possession started* rather than "
+            "how it developed. Check the `set-piece share` column below."
+        )
+    st.warning(_text)
 
 # ============================================================== base rate note
 with st.expander(f"What the {_base:.1%} base rate is measured over"):
@@ -118,11 +139,10 @@ with st.expander(f"What the {_base:.1%} base rate is measured over"):
         "against the filtered rate; using the unfiltered one would inflate them.\n\n"
         "The 3-action minimum exists because a one- or two-action possession has no sequence "
         "structure to model. The comparable-types filter exists so that on a two-provider "
-        "corpus the clustering is not partly clustering the *provider* — raw chain length "
-        "differs by 1.44× between StatsBomb and Wyscout because StatsBomb logs carries as "
-        "dribbles, and filtering brings that to 0.90×.\n\n"
+        "corpus the clustering is not partly clustering the *provider*: raw chain length "
+        "differs between StatsBomb and Wyscout because StatsBomb logs carries as dribbles.\n\n"
         "**On a single-provider corpus that filter is no longer necessary**, and keeping it is a "
-        "deliberate conservatism: it discards dribbles (~790 per match in StatsBomb) so that "
+        "deliberate conservatism: it discards StatsBomb's many dribbles so that "
         "results stay comparable across the two corpora. A single-corpus run could use the "
         "richer action vocabulary and would likely find more structure."
     )
@@ -175,6 +195,7 @@ st.dataframe(
     hide_index=True,
     width="stretch",
 )
+csv_download(profiles.assign(representation=representation), "pattern_profiles.csv")
 st.caption(
     "Names are generated from the same profile numbers shown beside them, ranked relative to "
     "the other clusters. They are a reading aid, **not** validation — see the review section."
@@ -208,6 +229,7 @@ st.dataframe(
     hide_index=True,
     width="stretch",
 )
+csv_download(lift.assign(representation=representation), "pattern_shot_lift.csv")
 
 # ============================================================== stability
 st.subheader("Held-out stability")
@@ -222,10 +244,9 @@ st.dataframe(stability, hide_index=True, width="stretch")
 if split_choice == "cross_season":
     st.info(
         f"**{stable} of {len(stability)} clusters keep a statistically indistinguishable shot "
-        "rate across the provider change.** Compare with the within-season control, where the "
-        "same clustering is stable throughout — so instability here is attributable to the "
-        "season/provider shift rather than to the clustering being arbitrary. This is exactly "
-        "what the control split is for."
+        "rate across the provider change.** Compare with the within-season control: "
+        "instability that appears only here is attributable to the season/provider shift "
+        "rather than to the clustering being arbitrary. This is what the control split is for."
     )
 else:
     st.success(
@@ -245,7 +266,11 @@ except Exception:
 
 column = f"cluster_{representation}"
 if chains.empty or column not in chains.columns:
-    st.caption(f"No sampled chains for {representation} in this bundle.")
+    st.info(
+        f"No sampled chains for {representation} in this bundle. Single possessions are not in "
+        "the public repository, because StatsBomb's data may not be redistributed. Build them "
+        "locally: `docs/REPRODUCE.md`."
+    )
 else:
     labels = dict(zip(profiles["cluster"], profiles["label"]))
     cluster_pick = st.selectbox(
