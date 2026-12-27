@@ -43,7 +43,7 @@ dependencies:
       # Demo app. Verified not to disturb the pins above (numpy/pandas/pandera/torch/sklearn
       # are untouched), but it *does* try to downgrade pyarrow, hence the explicit floor.
       - streamlit>=1.40
-      - pyarrow>=25
+      - pyarrow>=25,<26   # 26 refuses to import with numpy <2
 
 # NOTE on this machine: a system Python 3.13 framework pip shadows the env on PATH.
 # Always install with `python -m pip`, never bare `pip`, or you get cp313 wheels and
