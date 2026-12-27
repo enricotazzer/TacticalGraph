@@ -35,6 +35,19 @@ def _peak_rss_mb() -> float:
         return raw / 1e6 if sys.platform == "darwin" else raw / 1e3
 
 
+def peak_memory_mb() -> float:
+    """Maximum resident set size the process has reached so far, in MB.
+
+    Unlike `_peak_rss_mb`, which with psutil reads the memory in use at the moment of the
+    call, this is a high-water mark: memory already released still counts.
+    """
+    import resource  # Unix only, so not imported at module level
+    import sys
+
+    raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return raw / 1e6 if sys.platform == "darwin" else raw * 1024 / 1e6
+
+
 def _gpu_peak_mb() -> float | None:
     """Peak GPU allocation in MB, or None when training on CPU/MPS.
 

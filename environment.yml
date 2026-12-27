@@ -44,6 +44,10 @@ dependencies:
       # are untouched), but it *does* try to downgrade pyarrow, hence the explicit floor.
       - streamlit>=1.40
       - pyarrow>=25,<26   # 26 refuses to import with numpy <2
+      # Tracking data: an independent check of our IDSSE reader
+      # (scripts/check_tracking_reader.py). Not imported by src/. The `query` extra stays out:
+      # it requires networkx<3, and this project needs networkx>=3.2.
+      - kloppy==3.19.1
 
 # NOTE on this machine: a system Python 3.13 framework pip shadows the env on PATH.
 # Always install with `python -m pip`, never bare `pip`, or you get cp313 wheels and
