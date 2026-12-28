@@ -10,11 +10,15 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 log = logging.getLogger(__name__)
+
+_PROC_STATUS = Path("/proc/self/status")  # Linux only
 
 
 def _peak_rss_mb() -> float:
@@ -41,8 +45,15 @@ def peak_memory_mb() -> float:
     Unlike `_peak_rss_mb`, which with psutil reads the memory in use at the moment of the
     call, this is a high-water mark: memory already released still counts.
     """
+    if sys.platform == "linux":
+        # Not ru_maxrss: Linux keeps it across exec, so a process started by a larger one
+        # would report the launcher's peak. VmHWM belongs to this program's memory only.
+        for line in _PROC_STATUS.read_text().splitlines():
+            if line.startswith("VmHWM:"):
+                return int(line.split()[1]) * 1024 / 1e6  # the "kB" there is 1024 bytes
+        raise RuntimeError(f"no VmHWM line in {_PROC_STATUS}")
+
     import resource  # Unix only, so not imported at module level
-    import sys
 
     raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return raw / 1e6 if sys.platform == "darwin" else raw * 1024 / 1e6
