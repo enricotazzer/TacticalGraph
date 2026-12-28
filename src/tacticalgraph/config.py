@@ -41,7 +41,8 @@ def _load_dotenv() -> None:
 
 def data_root() -> Path:
     """Resolve DATA_ROOT, verifying the external drive is actually mounted."""
-    _load_dotenv()
+    if not os.environ.get("DATA_ROOT"):
+        _load_dotenv()
     raw = os.environ.get("DATA_ROOT")
     if not raw:
         raise RuntimeError(

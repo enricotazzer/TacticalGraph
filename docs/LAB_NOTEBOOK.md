@@ -1541,3 +1541,50 @@ tests/                 187 tests
   competitions*, Sci Data 6:236 — the Wyscout open dataset.
 - Hamilton et al. (2017), *Inductive Representation Learning on Large Graphs* — GraphSAGE.
 - StatsBomb Open Data — <https://github.com/statsbomb/open-data>.
+
+---
+
+# Version 2 notes
+
+Everything above belongs to version 1 and is left as it was. Entries below are dated.
+
+## Decisions
+
+### Version 2 is post-match analysis of the coach's own team (2026-12-27)
+
+Version 2 supports a coach after a match, on their own team. Opponent scouting before a match moves
+to version 3, and so does comparing different teams. The demo therefore follows one team over three
+or four matches. Rejected: doing both uses at once, because one clear use comes first.
+
+### Our own tracking readers, with kloppy only as a check (2026-12-27)
+
+The IDSSE and SkillCorner files are read by our own code into one common format. `kloppy` 3.19.1 is
+used only by `scripts/check_tracking_reader.py`, as an independent reading of the IDSSE files.
+Rejected: `kloppy` as the main reader, because it drops SkillCorner's `is_detected` flag and the
+filmed area. A quality audit needs to know which positions were seen and which were estimated.
+
+## Results
+
+### All 27 open tracking matches are readable (2026-12-27)
+
+7 IDSSE and 20 SkillCorner matches were built, with none excluded. The tables equal the raw files on
+all 27. Against `kloppy`, the largest position difference was 0.0000 m over 115,000 positions (the
+first 5,000 frames of the first half of J03WOH). This shows that both readers read the file the same
+way. It does not show that the provider's positions are accurate.
+
+### Only 59.3% of positions in SkillCorner 1886347 are observed (2026-12-27)
+
+The other 40.7% are estimated by the provider. The share is over all player rows with a period, in
+play or not, read from `is_detected`. It describes one match, not the source.
+
+## Known traps
+
+### SkillCorner phases can run past half-time (2026-12-27)
+
+In 16 of 20 matches the frame range of the last first-half phase reaches into the second half's
+frames. A stretch of play must be split where `period` changes, not only where play stops.
+
+### IDSSE events are about 5 s off the tracking in two matches (2026-12-27)
+
+This was seen in J03WN1 and J03WMX. Version 2 does not use the events yet. Any later work that joins
+events to positions must measure and correct the offset first.
