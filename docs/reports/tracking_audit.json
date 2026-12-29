@@ -1,0 +1,1657 @@
+{
+  "generated_at": "2026-12-28T13:55:17+00:00",
+  "git_sha": "580dc55-dirty",
+  "thresholds": {
+    "EXPECTED_BLOCK_S": 300,
+    "MAX_MISSING_SHAPE": 2,
+    "MAX_MISSING_DISTANCES": 1,
+    "TRANSITION_WINDOW_S": 10,
+    "TRANSITION_MIN_WINDOW_S": 3,
+    "TRANSITION_MIN_USABLE": 0.9,
+    "TRANSITION_MIN_HOLD_S": 1,
+    "RELIABLE_SHARE": 0.8,
+    "LIMITED_SHARE": 0.5,
+    "MIN_COMPLETENESS": 0.95,
+    "SPEED_LAG_S": 0.2,
+    "MAX_SPEED_MS": 12.0,
+    "MAX_VIOLATION_SHARE": 0.01,
+    "SOURCE_MIN_MATCH_SHARE": 0.8,
+    "DEMO_MIN_MATCHES": 3,
+    "DEMO_MAX_MATCHES": 4,
+    "MIN_BLACKOUT_S": 1,
+    "GRID_M": 1.0
+  },
+  "n_matches": 27,
+  "excluded": [],
+  "sources": {
+    "idsse": {
+      "n_matches": 7,
+      "analyses": {
+        "shape": {
+          "verdict": "reliable",
+          "n_reliable": 7,
+          "n_limited": 0,
+          "n_excluded": 0,
+          "share": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "share_with_estimated": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        },
+        "distances": {
+          "verdict": "reliable",
+          "n_reliable": 7,
+          "n_limited": 0,
+          "n_excluded": 0,
+          "share": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "share_with_estimated": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        },
+        "transitions": {
+          "verdict": "reliable",
+          "n_reliable": 7,
+          "n_limited": 0,
+          "n_excluded": 0,
+          "share": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "share_with_estimated": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        },
+        "phases": {
+          "verdict": "reliable",
+          "n_reliable": 7,
+          "n_limited": 0,
+          "n_excluded": 0,
+          "share": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "share_with_estimated": {
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        }
+      },
+      "quality": {
+        "frame_completeness": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "in_play_minutes": {
+          "median": 54.306666666666665,
+          "min": 45.584666666666664,
+          "max": 56.912666666666674
+        },
+        "ball_present_share": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "possession_known_share": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "speed_violation_share": {
+          "median": 0.00012571352488647853,
+          "min": 0.0,
+          "max": 0.00013748833005680422
+        },
+        "observed_share": {
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "skillcorner": {
+      "n_matches": 20,
+      "analyses": {
+        "shape": {
+          "verdict": "excluded",
+          "n_reliable": 0,
+          "n_limited": 1,
+          "n_excluded": 19,
+          "share": {
+            "median": 0.26576442215175944,
+            "min": 0.09931013337421432,
+            "max": 0.5287334887334887
+          },
+          "share_with_estimated": {
+            "median": 0.9841176046317894,
+            "min": 0.9581120384420839,
+            "max": 0.9973752310536045
+          }
+        },
+        "distances": {
+          "verdict": "excluded",
+          "n_reliable": 0,
+          "n_limited": 0,
+          "n_excluded": 20,
+          "share": {
+            "median": 0.10783888758424208,
+            "min": 0.022443660892227504,
+            "max": 0.30707070707070705
+          },
+          "share_with_estimated": {
+            "median": 0.9841176046317894,
+            "min": 0.9581120384420839,
+            "max": 0.9973752310536045
+          }
+        },
+        "transitions": {
+          "verdict": "excluded",
+          "n_reliable": 0,
+          "n_limited": 0,
+          "n_excluded": 20,
+          "share": {
+            "median": 0.03369728915662651,
+            "min": 0.0,
+            "max": 0.265625
+          },
+          "share_with_estimated": {
+            "median": 0.9881656804733728,
+            "min": 0.95625,
+            "max": 1.0
+          }
+        },
+        "phases": {
+          "verdict": "excluded",
+          "n_reliable": 0,
+          "n_limited": 1,
+          "n_excluded": 19,
+          "share": {
+            "median": 0.2583078059269468,
+            "min": 0.09673463130461445,
+            "max": 0.5133488733488734
+          },
+          "share_with_estimated": {
+            "median": 0.9802810834080633,
+            "min": 0.9538758219524532,
+            "max": 0.9920887245841035
+          }
+        }
+      },
+      "quality": {
+        "frame_completeness": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "in_play_minutes": {
+          "median": 53.490833333333335,
+          "min": 45.083333333333336,
+          "max": 61.934999999999995
+        },
+        "ball_present_share": {
+          "median": 0.9324109908170091,
+          "min": 0.8959914011127972,
+          "max": 0.9505016946877411
+        },
+        "possession_known_share": {
+          "median": 0.9953217055290795,
+          "min": 0.9788026941092003,
+          "max": 0.9985345575260939
+        },
+        "speed_violation_share": {
+          "median": 1.5533549681103378e-05,
+          "min": 0.0,
+          "max": 0.00012027577192082677
+        },
+        "observed_share": {
+          "median": 0.6361421945250403,
+          "min": 0.5395136907188477,
+          "max": 0.7333058425958919
+        }
+      }
+    }
+  },
+  "framing": {
+    "skillcorner": {
+      "n_matches": 20,
+      "visible_area_share": {
+        "median": 0.29073918143145927,
+        "min": 0.24524044149545415,
+        "max": 0.3517499693941503
+      },
+      "visible_area_missing_share": {
+        "median": 0.05487063643829261,
+        "min": 0.04155124653739612,
+        "max": 0.09248737373737374
+      },
+      "observed_by_zone": [
+        {
+          "third": "left",
+          "channel": "bottom",
+          "n": 729480,
+          "observed_share": 0.7498574326917804
+        },
+        {
+          "third": "left",
+          "channel": "centre",
+          "n": 2086347,
+          "observed_share": 0.5954479288440514
+        },
+        {
+          "third": "left",
+          "channel": "top",
+          "n": 618902,
+          "observed_share": 0.8177320480463789
+        },
+        {
+          "third": "middle",
+          "channel": "bottom",
+          "n": 1968555,
+          "observed_share": 0.6136663694943754
+        },
+        {
+          "third": "middle",
+          "channel": "centre",
+          "n": 3023056,
+          "observed_share": 0.5755083597525154
+        },
+        {
+          "third": "middle",
+          "channel": "top",
+          "n": 1704125,
+          "observed_share": 0.6747668158145675
+        },
+        {
+          "third": "right",
+          "channel": "bottom",
+          "n": 724944,
+          "observed_share": 0.7457376018009667
+        },
+        {
+          "third": "right",
+          "channel": "centre",
+          "n": 2138567,
+          "observed_share": 0.6014153402722477
+        },
+        {
+          "third": "right",
+          "channel": "top",
+          "n": 654340,
+          "observed_share": 0.8086575786288474
+        }
+      ],
+      "observed_by_role": [
+        {
+          "role": "GK",
+          "in_possession": true,
+          "n": 617337,
+          "observed_share": 0.16785645441630745
+        },
+        {
+          "role": "GK",
+          "in_possession": false,
+          "n": 617337,
+          "observed_share": 0.19081798110270404
+        },
+        {
+          "role": "DEF",
+          "in_possession": true,
+          "n": 2537665,
+          "observed_share": 0.6272021720755103
+        },
+        {
+          "role": "DEF",
+          "in_possession": false,
+          "n": 2569787,
+          "observed_share": 0.5759286664614616
+        },
+        {
+          "role": "MID",
+          "in_possession": true,
+          "n": 1504511,
+          "observed_share": 0.795859917275447
+        },
+        {
+          "role": "MID",
+          "in_possession": false,
+          "n": 1491530,
+          "observed_share": 0.815611486192031
+        },
+        {
+          "role": "FWD",
+          "in_possession": true,
+          "n": 2131194,
+          "observed_share": 0.6480146809722624
+        },
+        {
+          "role": "FWD",
+          "in_possession": false,
+          "n": 2112053,
+          "observed_share": 0.7717746666395209
+        }
+      ],
+      "blackouts": {
+        "count": 885,
+        "total_s": 3280.5,
+        "max_s": 23.9,
+        "share_of_play": 0.05199129595496465,
+        "share_of_play_by_match": {
+          "median": 0.05001026467668922,
+          "min": 0.03727779660494778,
+          "max": 0.08658952959028832
+        },
+        "frames_without_rows": 10024,
+        "frames_estimated_only": 22781
+      }
+    }
+  },
+  "demos": [
+    {
+      "source": "idsse",
+      "team": "Fortuna Düsseldorf",
+      "match_ids": [
+        "J03WOH",
+        "J03WOY",
+        "J03WPY",
+        "J03WQQ"
+      ],
+      "n_reliable": 16,
+      "mean_share": 1.0
+    },
+    {
+      "source": "skillcorner",
+      "team": "Melbourne City",
+      "match_ids": [
+        "2006229",
+        "1953632",
+        "2010085"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.2495425431140487
+    },
+    {
+      "source": "skillcorner",
+      "team": "Auckland FC",
+      "match_ids": [
+        "2007721",
+        "1996436",
+        "1886347",
+        "1986691"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.23942349861242845
+    },
+    {
+      "source": "skillcorner",
+      "team": "Adelaide United",
+      "match_ids": [
+        "1996435",
+        "1874553",
+        "2016236"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.21698873454241896
+    },
+    {
+      "source": "skillcorner",
+      "team": "CC Mariners",
+      "match_ids": [
+        "1953632",
+        "2007721",
+        "2006363",
+        "2010085"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.1977079439624224
+    },
+    {
+      "source": "skillcorner",
+      "team": "Wellington P FC",
+      "match_ids": [
+        "1927964",
+        "1899585",
+        "2011166"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.1551114863476363
+    },
+    {
+      "source": "skillcorner",
+      "team": "Brisbane FC",
+      "match_ids": [
+        "1874553",
+        "2007448",
+        "1925299"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.14372564289756287
+    },
+    {
+      "source": "skillcorner",
+      "team": "Western United",
+      "match_ids": [
+        "1959846",
+        "2015213",
+        "2013725",
+        "2016236"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.12646528748985433
+    },
+    {
+      "source": "skillcorner",
+      "team": "Melbourne V FC",
+      "match_ids": [
+        "1959846",
+        "2017461",
+        "2006363",
+        "2011166"
+      ],
+      "n_reliable": 0,
+      "mean_share": 0.11307512429079769
+    }
+  ],
+  "matches": [
+    {
+      "source": "idsse",
+      "match_id": "J03WOH",
+      "date": "2022-08-26",
+      "home": "Fortuna Düsseldorf",
+      "away": "SSV Jahn Regensburg",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 47.96333333333334,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.00013748833005680422,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WOY",
+      "date": "2022-09-10",
+      "home": "Fortuna Düsseldorf",
+      "away": "F.C. Hansa Rostock",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 50.85733333333334,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.0001090725737651119,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WPY",
+      "date": "2022-10-15",
+      "home": "Fortuna Düsseldorf",
+      "away": "1. FC Nürnberg",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.306666666666665,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.00012809443669072377,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WQQ",
+      "date": "2022-11-05",
+      "home": "Fortuna Düsseldorf",
+      "away": "FC St. Pauli",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 56.23466666666666,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.00012669182311482569,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WR9",
+      "date": "2022-11-11",
+      "home": "Fortuna Düsseldorf",
+      "away": "1. FC Kaiserslautern",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 56.87733333333333,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.00012571352488647853,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WMX",
+      "date": "2023-05-27",
+      "home": "1. FC Köln",
+      "away": "FC Bayern München",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 56.912666666666674,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.0,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "idsse",
+      "match_id": "J03WN1",
+      "date": "2023-05-27",
+      "home": "VfL Bochum 1848",
+      "away": "Bayer 04 Leverkusen",
+      "frame_rate": 25.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 45.584666666666664,
+        "ball_present_share": 1.0,
+        "possession_known_share": 1.0,
+        "speed_violation_share": 0.0,
+        "observed_share": null
+      },
+      "shares": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "shares_with_estimated": {
+        "shape": 1.0,
+        "distances": 1.0,
+        "transitions": 1.0,
+        "phases": 1.0
+      },
+      "verdicts": {
+        "shape": "reliable",
+        "distances": "reliable",
+        "transitions": "reliable",
+        "phases": "reliable"
+      },
+      "framing": null
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1874553",
+      "date": "2024-11-23",
+      "home": "Brisbane FC",
+      "away": "Adelaide United",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.593333333333334,
+        "ball_present_share": 0.9388203687873977,
+        "possession_known_share": 0.9880021980705825,
+        "speed_violation_share": 7.215775127583924e-06,
+        "observed_share": 0.6501403101235238
+      },
+      "shares": {
+        "shape": 0.30330321162535107,
+        "distances": 0.13817315911588718,
+        "transitions": 0.029940119760479042,
+        "phases": 0.29918182928318476
+      },
+      "shares_with_estimated": {
+        "shape": 0.9820796190010991,
+        "distances": 0.9820796190010991,
+        "transitions": 0.9880239520958084,
+        "phases": 0.9752106484308218
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2686546853504381,
+        "visible_area_samples": 3281,
+        "visible_area_missing_samples": 180,
+        "blackouts": {
+          "count": 50,
+          "total_s": 162.40000000000003,
+          "max_s": 14.3,
+          "share_of_play": 0.04957870313835634,
+          "frames_without_rows": 567,
+          "frames_estimated_only": 1057
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1886347",
+      "date": "2024-11-30",
+      "home": "Auckland FC",
+      "away": "Newcastle",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 53.35666666666667,
+        "ball_present_share": 0.9355594427437995,
+        "possession_known_share": 0.9973761479352783,
+        "speed_violation_share": 1.0758896711005275e-05,
+        "observed_share": 0.6613192714324526
+      },
+      "shares": {
+        "shape": 0.3248891110139314,
+        "distances": 0.130317985881177,
+        "transitions": 0.07741935483870968,
+        "phases": 0.3216092959330293
+      },
+      "shares_with_estimated": {
+        "shape": 0.9825076529018555,
+        "distances": 0.9825076529018555,
+        "transitions": 0.9935483870967742,
+        "phases": 0.9802274005122759
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.287776871274358,
+        "visible_area_samples": 3207,
+        "visible_area_missing_samples": 176,
+        "blackouts": {
+          "count": 41,
+          "total_s": 157.1,
+          "max_s": 17.6,
+          "share_of_play": 0.04907228087711626,
+          "frames_without_rows": 536,
+          "frames_estimated_only": 1035
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1899585",
+      "date": "2024-12-07",
+      "home": "Auckland FC",
+      "away": "Wellington P FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 49.468333333333334,
+        "ball_present_share": 0.8965668272632323,
+        "possession_known_share": 0.9840975708365621,
+        "speed_violation_share": 1.6477823938570673e-05,
+        "observed_share": 0.6283812058913294
+      },
+      "shares": {
+        "shape": 0.23752568983524813,
+        "distances": 0.08271284660220343,
+        "transitions": 0.057692307692307696,
+        "phases": 0.22566625113709107
+      },
+      "shares_with_estimated": {
+        "shape": 0.9734510292779893,
+        "distances": 0.9734510292779893,
+        "transitions": 0.9935897435897436,
+        "phases": 0.9654661231090597
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2797430612430983,
+        "visible_area_samples": 2972,
+        "visible_area_missing_samples": 193,
+        "blackouts": {
+          "count": 43,
+          "total_s": 171.4,
+          "max_s": 18.6,
+          "share_of_play": 0.057747380479094376,
+          "frames_without_rows": 755,
+          "frames_estimated_only": 959
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1925299",
+      "date": "2024-12-21",
+      "home": "Brisbane FC",
+      "away": "Perth Glory",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 59.53,
+        "ball_present_share": 0.9252757713197828,
+        "possession_known_share": 0.9818578867797749,
+        "speed_violation_share": 0.0,
+        "observed_share": 0.6264172555971068
+      },
+      "shares": {
+        "shape": 0.18458480318046924,
+        "distances": 0.05954980682009071,
+        "transitions": 0.005780346820809248,
+        "phases": 0.17489781062769472
+      },
+      "shares_with_estimated": {
+        "shape": 0.9821098605745002,
+        "distances": 0.9821098605745002,
+        "transitions": 0.9942196531791907,
+        "phases": 0.9685592698359371
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2720683756048621,
+        "visible_area_samples": 3577,
+        "visible_area_missing_samples": 168,
+        "blackouts": {
+          "count": 37,
+          "total_s": 148.2,
+          "max_s": 20.6,
+          "share_of_play": 0.04149168486477406,
+          "frames_without_rows": 601,
+          "frames_estimated_only": 881
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1927964",
+      "date": "2024-12-22",
+      "home": "Western Sydney",
+      "away": "Wellington P FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 61.934999999999995,
+        "ball_present_share": 0.9360081806194667,
+        "possession_known_share": 0.9981970345254434,
+        "speed_violation_share": 1.0063618843790831e-05,
+        "observed_share": 0.6714391002893487
+      },
+      "shares": {
+        "shape": 0.343263098409623,
+        "distances": 0.1929980355749307,
+        "transitions": 0.06896551724137931,
+        "phases": 0.340168456177175
+      },
+      "shares_with_estimated": {
+        "shape": 0.9858184655956513,
+        "distances": 0.9858184655956513,
+        "transitions": 0.9942528735632183,
+        "phases": 0.9851457172842496
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.3189142514311987,
+        "visible_area_samples": 3720,
+        "visible_area_missing_samples": 223,
+        "blackouts": {
+          "count": 57,
+          "total_s": 204.9,
+          "max_s": 15.8,
+          "share_of_play": 0.05513845160248648,
+          "frames_without_rows": 501,
+          "frames_estimated_only": 1548
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1953632",
+      "date": "2024-12-31",
+      "home": "CC Mariners",
+      "away": "Melbourne City",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.665,
+        "ball_present_share": 0.916491356443794,
+        "possession_known_share": 0.9957925546510564,
+        "speed_violation_share": 0.0,
+        "observed_share": 0.7068606158512648
+      },
+      "shares": {
+        "shape": 0.4595871825360529,
+        "distances": 0.30308850879599986,
+        "transitions": 0.10457516339869281,
+        "phases": 0.4503490960090247
+      },
+      "shares_with_estimated": {
+        "shape": 0.981401872008293,
+        "distances": 0.981401872008293,
+        "transitions": 0.9869281045751634,
+        "phases": 0.9803347663038507
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.3517499693941503,
+        "visible_area_samples": 3283,
+        "visible_area_missing_samples": 217,
+        "blackouts": {
+          "count": 54,
+          "total_s": 190.2,
+          "max_s": 15.9,
+          "share_of_play": 0.05798957285283087,
+          "frames_without_rows": 576,
+          "frames_estimated_only": 1326
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1959846",
+      "date": "2025-01-10",
+      "home": "Melbourne V FC",
+      "away": "Western United",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 49.665,
+        "ball_present_share": 0.9505016946877411,
+        "possession_known_share": 0.9954025302862513,
+        "speed_violation_share": 5.693474708636432e-06,
+        "observed_share": 0.6439031831587512
+      },
+      "shares": {
+        "shape": 0.29400315446827074,
+        "distances": 0.1268834524648478,
+        "transitions": 0.03614457831325301,
+        "phases": 0.29094936071680255
+      },
+      "shares_with_estimated": {
+        "shape": 0.989932548072083,
+        "distances": 0.989932548072083,
+        "transitions": 0.9879518072289156,
+        "phases": 0.9863753817242189
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2937014915885605,
+        "visible_area_samples": 2977,
+        "visible_area_missing_samples": 131,
+        "blackouts": {
+          "count": 42,
+          "total_s": 119.90000000000002,
+          "max_s": 14.0,
+          "share_of_play": 0.040236249538575124,
+          "frames_without_rows": 286,
+          "frames_estimated_only": 913
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1986691",
+      "date": "2025-01-26",
+      "home": "Western Sydney",
+      "away": "Auckland FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 52.72,
+        "ball_present_share": 0.8959914011127972,
+        "possession_known_share": 0.9954476479514416,
+        "speed_violation_share": 1.4589275423636086e-05,
+        "observed_share": 0.6663612066819247
+      },
+      "shares": {
+        "shape": 0.3172104198280223,
+        "distances": 0.12642261001517452,
+        "transitions": 0.03125,
+        "phases": 0.30921219018715224
+      },
+      "shares_with_estimated": {
+        "shape": 0.9581120384420839,
+        "distances": 0.9581120384420839,
+        "transitions": 0.95625,
+        "phases": 0.9538758219524532
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.294707977103885,
+        "visible_area_samples": 3168,
+        "visible_area_missing_samples": 293,
+        "blackouts": {
+          "count": 46,
+          "total_s": 273.9,
+          "max_s": 23.6,
+          "share_of_play": 0.08658952959028832,
+          "frames_without_rows": 1301,
+          "frames_estimated_only": 1438
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1996436",
+      "date": "2025-02-01",
+      "home": "Auckland FC",
+      "away": "Macarthur FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 45.083333333333336,
+        "ball_present_share": 0.9415526802218115,
+        "possession_known_share": 0.9939001848428836,
+        "speed_violation_share": 3.882409578680913e-05,
+        "observed_share": 0.668097072133545
+      },
+      "shares": {
+        "shape": 0.3819593345656192,
+        "distances": 0.16613678373382626,
+        "transitions": 0.11267605633802817,
+        "phases": 0.3734935304990758
+      },
+      "shares_with_estimated": {
+        "shape": 0.9973752310536045,
+        "distances": 0.9973752310536045,
+        "transitions": 1.0,
+        "phases": 0.9920887245841035
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.30050580986688924,
+        "visible_area_samples": 2707,
+        "visible_area_missing_samples": 132,
+        "blackouts": {
+          "count": 41,
+          "total_s": 112.3,
+          "max_s": 8.3,
+          "share_of_play": 0.04151571164510166,
+          "frames_without_rows": 59,
+          "frames_estimated_only": 1064
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "1996435",
+      "date": "2025-02-01",
+      "home": "Sydney FC",
+      "away": "Adelaide United",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 53.625,
+        "ball_present_share": 0.919005439005439,
+        "possession_known_share": 0.9901787101787102,
+        "speed_violation_share": 0.0,
+        "observed_share": 0.7333058425958919
+      },
+      "shares": {
+        "shape": 0.5287334887334887,
+        "distances": 0.30707070707070705,
+        "transitions": 0.265625,
+        "phases": 0.5133488733488734
+      },
+      "shares_with_estimated": {
+        "shape": 0.9832478632478633,
+        "distances": 0.9832478632478633,
+        "transitions": 0.9895833333333334,
+        "phases": 0.9812587412587412
+      },
+      "verdicts": {
+        "shape": "limited",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "limited"
+      },
+      "framing": {
+        "visible_area_share": 0.3232891128319172,
+        "visible_area_samples": 3217,
+        "visible_area_missing_samples": 160,
+        "blackouts": {
+          "count": 39,
+          "total_s": 147.4,
+          "max_s": 23.9,
+          "share_of_play": 0.04581196581196582,
+          "frames_without_rows": 496,
+          "frames_estimated_only": 978
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2006229",
+      "date": "2025-03-07",
+      "home": "Melbourne City",
+      "away": "Macarthur FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.26833333333333,
+        "ball_present_share": 0.9386689597985319,
+        "possession_known_share": 0.9929977580541138,
+        "speed_violation_share": 1.8268662268901423e-05,
+        "observed_share": 0.7212892963383327
+      },
+      "shares": {
+        "shape": 0.47612174073277846,
+        "distances": 0.26630017505604864,
+        "transitions": 0.13095238095238096,
+        "phases": 0.470747212923436
+      },
+      "shares_with_estimated": {
+        "shape": 0.986425478332975,
+        "distances": 0.986425478332975,
+        "transitions": 0.9880952380952381,
+        "phases": 0.9797610638493903
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.3493878629023826,
+        "visible_area_samples": 3249,
+        "visible_area_missing_samples": 168,
+        "blackouts": {
+          "count": 43,
+          "total_s": 144.3,
+          "max_s": 16.2,
+          "share_of_play": 0.044316820736463876,
+          "frames_without_rows": 395,
+          "frames_estimated_only": 1048
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2006363",
+      "date": "2025-03-08",
+      "home": "Melbourne V FC",
+      "away": "CC Mariners",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.32,
+        "ball_present_share": 0.9415193912616593,
+        "possession_known_share": 0.9980363279332352,
+        "speed_violation_share": 1.3847949514332628e-05,
+        "observed_share": 0.581235807810929
+      },
+      "shares": {
+        "shape": 0.15108001963672066,
+        "distances": 0.043231467844869906,
+        "transitions": 0.009950248756218905,
+        "phases": 0.15049705449189985
+      },
+      "shares_with_estimated": {
+        "shape": 0.9876043200785469,
+        "distances": 0.9876043200785469,
+        "transitions": 0.9900497512437811,
+        "phases": 0.9868065783014237
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2512154203774733,
+        "visible_area_samples": 3269,
+        "visible_area_missing_samples": 176,
+        "blackouts": {
+          "count": 49,
+          "total_s": 164.4,
+          "max_s": 12.8,
+          "share_of_play": 0.05044182621502209,
+          "frames_without_rows": 386,
+          "frames_estimated_only": 1258
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2007448",
+      "date": "2025-03-15",
+      "home": "Perth Glory",
+      "away": "Brisbane FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 48.748333333333335,
+        "ball_present_share": 0.9292625388902185,
+        "possession_known_share": 0.9788026941092003,
+        "speed_violation_share": 5.0391405551970017e-05,
+        "observed_share": 0.603870374524853
+      },
+      "shares": {
+        "shape": 0.2074600841054395,
+        "distances": 0.0724127320592157,
+        "transitions": 0.04411764705882353,
+        "phases": 0.20530616431330986
+      },
+      "shares_with_estimated": {
+        "shape": 0.9836575609422544,
+        "distances": 0.9836575609422544,
+        "transitions": 0.9779411764705882,
+        "phases": 0.9699818797223837
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.28712367600101263,
+        "visible_area_samples": 2928,
+        "visible_area_missing_samples": 184,
+        "blackouts": {
+          "count": 40,
+          "total_s": 168.70000000000002,
+          "max_s": 20.6,
+          "share_of_play": 0.05767718554480496,
+          "frames_without_rows": 459,
+          "frames_estimated_only": 1228
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2007721",
+      "date": "2025-03-16",
+      "home": "Auckland FC",
+      "away": "CC Mariners",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 55.72833333333333,
+        "ball_present_share": 0.9405149983551155,
+        "possession_known_share": 0.9985345575260939,
+        "speed_violation_share": 1.6748146398897303e-06,
+        "observed_share": 0.6885597979432729
+      },
+      "shares": {
+        "shape": 0.4075724496814906,
+        "distances": 0.23228758560875676,
+        "transitions": 0.11834319526627218,
+        "phases": 0.3999760744085893
+      },
+      "shares_with_estimated": {
+        "shape": 0.9924933456948889,
+        "distances": 0.9924933456948889,
+        "transitions": 0.9881656804733728,
+        "phases": 0.9915662290277237
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.321077279596049,
+        "visible_area_samples": 3336,
+        "visible_area_missing_samples": 144,
+        "blackouts": {
+          "count": 40,
+          "total_s": 132.8,
+          "max_s": 12.5,
+          "share_of_play": 0.03971648174178306,
+          "frames_without_rows": 230,
+          "frames_estimated_only": 1098
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2010085",
+      "date": "2025-04-05",
+      "home": "Melbourne City",
+      "away": "CC Mariners",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.098333333333336,
+        "ball_present_share": 0.9441449212853138,
+        "possession_known_share": 0.9953479774484735,
+        "speed_violation_share": 2.024149949028224e-05,
+        "observed_share": 0.597553623286857
+      },
+      "shares": {
+        "shape": 0.14387381003727778,
+        "distances": 0.05382174435441634,
+        "transitions": 0.0,
+        "phases": 0.13509350257247604
+      },
+      "shares_with_estimated": {
+        "shape": 0.9894944391386056,
+        "distances": 0.9894944391386056,
+        "transitions": 0.9869281045751634,
+        "phases": 0.9850888813580209
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2704116937791949,
+        "visible_area_samples": 3249,
+        "visible_area_missing_samples": 135,
+        "blackouts": {
+          "count": 37,
+          "total_s": 121.0,
+          "max_s": 15.9,
+          "share_of_play": 0.03727779660494778,
+          "frames_without_rows": 321,
+          "frames_estimated_only": 889
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2011166",
+      "date": "2025-04-12",
+      "home": "Wellington P FC",
+      "away": "Melbourne V FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 45.211666666666666,
+        "ball_present_share": 0.9496811295019723,
+        "possession_known_share": 0.9941755446603016,
+        "speed_violation_share": 0.00012027577192082677,
+        "observed_share": 0.5917343947941325
+      },
+      "shares": {
+        "shape": 0.14280974674678365,
+        "distances": 0.028090094739558372,
+        "transitions": 0.0,
+        "phases": 0.14144579201533528
+      },
+      "shares_with_estimated": {
+        "shape": 0.9867290890994213,
+        "distances": 0.9867290890994213,
+        "transitions": 0.9932885906040269,
+        "phases": 0.9836325432226195
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2475115992342883,
+        "visible_area_samples": 2715,
+        "visible_area_missing_samples": 125,
+        "blackouts": {
+          "count": 28,
+          "total_s": 102.39999999999999,
+          "max_s": 22.8,
+          "share_of_play": 0.03774836878386847,
+          "frames_without_rows": 320,
+          "frames_estimated_only": 704
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2013725",
+      "date": "2025-04-27",
+      "home": "Western United",
+      "away": "Sydney FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 51.9,
+        "ball_present_share": 0.9226396917148362,
+        "possession_known_share": 0.9956968529222865,
+        "speed_violation_share": 4.773151215339763e-05,
+        "observed_share": 0.6168636303677855
+      },
+      "shares": {
+        "shape": 0.21978163134232498,
+        "distances": 0.08397559409120103,
+        "transitions": 0.0,
+        "phases": 0.21624919717405267
+      },
+      "shares_with_estimated": {
+        "shape": 0.9737957610789981,
+        "distances": 0.9737957610789981,
+        "transitions": 0.9754901960784313,
+        "phases": 0.9710982658959537
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2947452793818068,
+        "visible_area_samples": 3115,
+        "visible_area_missing_samples": 216,
+        "blackouts": {
+          "count": 44,
+          "total_s": 189.5,
+          "max_s": 16.0,
+          "share_of_play": 0.06085420680796403,
+          "frames_without_rows": 779,
+          "frames_estimated_only": 1116
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2015213",
+      "date": "2025-05-03",
+      "home": "Western United",
+      "away": "Auckland FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 50.66,
+        "ball_present_share": 0.9258784050532964,
+        "possession_known_share": 0.9952954336096855,
+        "speed_violation_share": 1.8193097902517744e-05,
+        "observed_share": 0.6192694643342699
+      },
+      "shares": {
+        "shape": 0.22012764837478616,
+        "distances": 0.08925516515330964,
+        "transitions": 0.011834319526627219,
+        "phases": 0.215752072641137
+      },
+      "shares_with_estimated": {
+        "shape": 0.9899328859060402,
+        "distances": 0.9899328859060402,
+        "transitions": 0.9881656804733728,
+        "phases": 0.9857547045663904
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.3007503038858935,
+        "visible_area_samples": 3041,
+        "visible_area_missing_samples": 184,
+        "blackouts": {
+          "count": 51,
+          "total_s": 162.60000000000002,
+          "max_s": 16.9,
+          "share_of_play": 0.053493880773786036,
+          "frames_without_rows": 270,
+          "frames_estimated_only": 1356
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2016236",
+      "date": "2025-05-09",
+      "home": "Western United",
+      "away": "Adelaide United",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 54.358333333333334,
+        "ball_present_share": 0.9162655219990802,
+        "possession_known_share": 0.9912310286677909,
+        "speed_violation_share": 9.29884542940122e-05,
+        "observed_share": 0.5395136907188477
+      },
+      "shares": {
+        "shape": 0.09931013337421432,
+        "distances": 0.022443660892227504,
+        "transitions": 0.0,
+        "phases": 0.09673463130461445
+      },
+      "shares_with_estimated": {
+        "shape": 0.9845776483213246,
+        "distances": 0.9845776483213246,
+        "transitions": 0.9896907216494846,
+        "phases": 0.9760846236394297
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.24524044149545415,
+        "visible_area_samples": 3268,
+        "visible_area_missing_samples": 267,
+        "blackouts": {
+          "count": 60,
+          "total_s": 238.5,
+          "max_s": 18.1,
+          "share_of_play": 0.07312586233328223,
+          "frames_without_rows": 472,
+          "frames_estimated_only": 1913
+        }
+      }
+    },
+    {
+      "source": "skillcorner",
+      "match_id": "2017461",
+      "date": "2025-05-17",
+      "home": "Melbourne V FC",
+      "away": "Auckland FC",
+      "frame_rate": 10.0,
+      "quality": {
+        "frame_completeness": 1.0,
+        "in_play_minutes": 47.68333333333333,
+        "ball_present_share": 0.9281719678434114,
+        "possession_known_share": 0.9955959454736106,
+        "speed_violation_share": 2.929709508034165e-05,
+        "observed_share": 0.5842207605773497
+      },
+      "shares": {
+        "shape": 0.16169171618315276,
+        "distances": 0.055574973785389725,
+        "transitions": 0.01910828025477707,
+        "phases": 0.15774204823488291
+      },
+      "shares_with_estimated": {
+        "shape": 0.9739252009786787,
+        "distances": 0.9739252009786787,
+        "transitions": 0.9808917197452229,
+        "phases": 0.9695211464522894
+      },
+      "verdicts": {
+        "shape": "excluded",
+        "distances": "excluded",
+        "transitions": "excluded",
+        "phases": "excluded"
+      },
+      "framing": {
+        "visible_area_share": 0.2549855739669226,
+        "visible_area_samples": 2859,
+        "visible_area_missing_samples": 194,
+        "blackouts": {
+          "count": 43,
+          "total_s": 168.6,
+          "max_s": 22.5,
+          "share_of_play": 0.05893044390073401,
+          "frames_without_rows": 714,
+          "frames_estimated_only": 972
+        }
+      }
+    }
+  ]
+}

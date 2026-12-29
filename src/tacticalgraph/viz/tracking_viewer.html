@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>__TITLE__</title>
+<style>
+  :root { color-scheme: light; --text: #22223b; --home: #1f6feb; --away: #b35300; --field: #f7f7f7; --line: #4a4a4a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh; min-height: 600px; background: #fff; color: var(--text);
+    font: 14px/1.25 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  header { grid-column: 1 / -1; padding: 8px 12px; }
+  h1 { margin: 0; font-size: 18px; }
+  h2 { margin: 0 0 4px; font-size: 15px; }
+  h3 { margin: 4px 0 2px; font-size: 14px; }
+  p { margin: 0 0 4px; }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 8px 6px 12px; }
+  aside { display: flex; flex-direction: column; min-height: 0; padding: 0 2px 6px 4px; border-left: 1px solid #d6d6de; }
+
+  button, .choice span { font: inherit; color: var(--text); background: #fff; border: 1px solid #8a8a99; border-radius: 4px; }
+  button { min-width: 24px; min-height: 28px; padding: 2px 10px; }
+  select { font: inherit; color: var(--text); min-height: 28px; max-width: 100%; }
+  button:disabled, select:disabled, input:disabled + span, #time:disabled { opacity: 0.45; }
+  button:focus-visible, select:focus-visible, #time:focus-visible, .choice input:focus-visible + span { outline: 2px solid var(--home); outline-offset: 2px; }
+  fieldset { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { float: left; margin-right: 4px; padding: 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .choice { position: relative; display: inline-flex; }
+  .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .choice span { display: inline-block; min-width: 32px; min-height: 26px; padding: 3px 8px; text-align: center; }
+  .choice input:checked + span { background: var(--home); border-color: var(--home); color: #fff; }
+
+  #strip { display: flex; flex: none; align-items: center; gap: 8px; height: 28px; }
+  #ball-status { padding: 3px 8px; border-radius: 4px; background: var(--text); color: #fff; font-weight: 600; }
+  #ball-status, #no-data { flex: none; white-space: nowrap; }
+  /* Only the list of kinds gives way when the strip is full. */
+  #action-status { display: flex; flex: 0 1 auto; min-width: 0; margin-left: auto; padding: 3px 8px; border-radius: 4px; white-space: pre; }
+  #action-status.now { background: var(--text); color: #fff; font-weight: 600; }
+  #action-head, #action-tail { flex: none; }
+  #action-kinds { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  #pitch { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  .row { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding-top: 4px; }
+  #time { flex: none; width: 100%; height: 24px; margin: 4px 0 0; accent-color: var(--home); }
+  #transport { display: flex; gap: 4px; }
+  #play { min-width: 72px; background: var(--home); border-color: var(--home); color: #fff; }
+  #legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .mark { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
+  .mark.home { background: var(--home); border-color: var(--home); }
+  .mark.away { background: var(--away); border-color: var(--away); }
+  .mark.estimated { background: var(--field); border-color: var(--line); }
+  .mark.ball { width: 9px; height: 9px; background: var(--text); border-color: var(--text); }
+  .mark.area { width: 18px; border-radius: 0; border: 1px dashed var(--text); background: rgba(34, 34, 59, 0.08); }
+  #hint { flex: none; padding-top: 4px; }
+
+  #tabs { display: flex; flex: none; gap: 4px; margin-bottom: 4px; }
+  #tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+  #tabs button[aria-selected="true"] { border-bottom-color: var(--home); font-weight: 600; }
+  #panel-highlights, #panel-quality { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  #reel-row { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 2px 4px; }
+  #highlight-notes { flex: none; }
+  #goals-missing { padding-left: 6px; border-left: 3px solid var(--text); font-weight: 600; }
+  #highlights { flex: 1 1 0; min-height: 144px; overflow-y: auto; padding: 0 4px 4px; }
+  #highlights::-webkit-scrollbar { width: 8px; }
+  #highlights::-webkit-scrollbar-track { background: #ececf1; }
+  #highlights::-webkit-scrollbar-thumb { background: #8a8a99; border-radius: 4px; }
+  #highlights button { display: block; width: 100%; margin-bottom: 4px; padding: 2px 6px; text-align: left; }
+  #highlights button > span { display: block; }
+  #highlights button > .first { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  #highlights .main { font-weight: 600; }
+  #highlights .goal { padding: 0 5px; border-radius: 3px; background: var(--text); color: #fff; }
+  #highlights .mark { display: inline-block; width: 10px; height: 10px; margin-right: 2px; }
+  #highlights button[aria-current="true"] { background: var(--home); border-color: var(--home); color: #fff; }
+  #highlights button[aria-current="true"] .mark { border-color: #fff; }
+  #highlights button[aria-current="true"] .mark.home { background: #fff; border-color: #fff; }
+  #columns { font-weight: 600; }
+  #moments { flex: 1 1 0; min-height: 144px; overflow-y: auto; padding: 0 4px 4px; }
+  #moments::-webkit-scrollbar { width: 8px; }
+  #moments::-webkit-scrollbar-track { background: #ececf1; }
+  #moments::-webkit-scrollbar-thumb { background: #8a8a99; border-radius: 4px; }
+  #moments button { display: block; width: 100%; min-height: 24px; margin-bottom: 4px; padding: 2px 1px; text-align: left; white-space: nowrap; }
+  #moments button[aria-current="true"] { background: var(--home); border-color: var(--home); color: #fff; }
+  #this-frame { flex: none; padding-top: 6px; border-top: 1px solid #d6d6de; }
+  #frame-info { height: 160px; overflow: hidden; }
+
+  #field { fill: var(--field); }
+  .lines { fill: none; stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .spot { fill: var(--line); }
+  #camera-area { fill: rgba(34, 34, 59, 0.08); stroke: var(--text); stroke-width: 1px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+  .player circle { stroke-width: 0; vector-effect: non-scaling-stroke; }
+  .player[data-team="home"] circle { fill: var(--home); stroke: var(--home); }
+  .player[data-team="away"] circle { fill: var(--away); stroke: var(--away); }
+  .player text { fill: #fff; font-weight: 600; text-anchor: middle; }
+  .player[data-state="estimated"] circle { fill: var(--field); stroke-width: 2.5px; }
+  .player[data-state="estimated"] text { fill: var(--text); }
+  #ball { fill: var(--text); stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  #ball[data-state="estimated"] { fill: var(--field); stroke: var(--text); }
+</style>
+</head>
+<body>
+<header><h1>__TITLE__</h1></header>
+
+<main>
+  <div id="strip">
+    <span id="ball-status" hidden>BALL NOT IN PLAY</span>
+    <span id="no-data" hidden></span>
+    <span id="action-status" role="status" class="" hidden><span id="action-head"></span><span id="action-kinds"></span><span id="action-tail"></span></span>
+  </div>
+  <div id="stage">
+    <svg id="pitch" role="img" aria-label="Pitch with player positions" preserveAspectRatio="xMidYMid meet" hidden></svg>
+    <p id="loading" role="status">Loading match data…</p>
+  </div>
+  <div class="row">
+    <fieldset id="periods"><legend class="visually-hidden">Half</legend></fieldset>
+    <span id="clock" data-t="0.0"></span>
+  </div>
+  <input id="time" type="range" min="0" max="0" step="0.2" value="0" aria-label="Time in period" autocomplete="off" disabled>
+  <div class="row">
+    <div id="transport">
+      <button type="button" id="back5" disabled>-5 s</button>
+      <button type="button" id="back" disabled>-0.2 s</button>
+      <button type="button" id="play" disabled>Play</button>
+      <button type="button" id="forward" disabled>+0.2 s</button>
+      <button type="button" id="forward5" disabled>+5 s</button>
+    </div>
+    <fieldset id="speeds">
+      <legend>Speed</legend>
+      <label class="choice"><input type="radio" name="speed" value="0.5" autocomplete="off" disabled><span>0.5x</span></label>
+      <label class="choice"><input type="radio" name="speed" value="1" autocomplete="off" checked disabled><span>1x</span></label>
+      <label class="choice"><input type="radio" name="speed" value="2" autocomplete="off" disabled><span>2x</span></label>
+      <label class="choice"><input type="radio" name="speed" value="4" autocomplete="off" disabled><span>4x</span></label>
+    </fieldset>
+  </div>
+  <div id="legend" class="row"></div>
+  <p id="hint">Space: play/pause · Left/Right: 5 s</p>
+</main>
+
+<aside>
+  <div id="tabs" role="tablist" aria-label="Lists">
+    <button type="button" role="tab" id="tab-highlights" aria-controls="panel-highlights" aria-selected="true" tabindex="0" disabled>Highlights</button>
+    <button type="button" role="tab" id="tab-quality" aria-controls="panel-quality" aria-selected="false" tabindex="-1" disabled>Data quality</button>
+  </div>
+  <div id="panel-highlights" role="tabpanel" aria-labelledby="tab-highlights">
+    <h2 class="visually-hidden">Highlights</h2>
+    <div id="reel-row">
+      <button type="button" id="reel" disabled>Play highlights</button>
+      <label>Show <select id="kind-filter" autocomplete="off" disabled></select></label>
+    </div>
+    <div id="highlight-notes"></div>
+    <div id="highlights"></div>
+  </div>
+  <div id="panel-quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+    <h2>Review moments</h2>
+    <p id="explain" hidden></p>
+    <p id="equal" hidden></p>
+    <p id="columns" hidden>Half · minute · usable share · fast moves</p>
+    <div id="moments"></div>
+  </div>
+  <section id="this-frame">
+    <h2>This frame</h2>
+    <div id="frame-info"></div>
+  </section>
+</aside>
+
+<script>
+"use strict";
+(function () {
+  var SVG = "http://www.w3.org/2000/svg";
+  var MARGIN_X = 9, MARGIN_Y = 6;           // metres of pitch surroundings that stay visible
+  var CONTROLS = ["time", "back5", "back", "play", "forward", "forward5", "tab-highlights", "tab-quality", "reel", "kind-filter"];
+  var TABS = ["highlights", "quality"];
+  // From the most to the least important, as in the filter.
+  var KINDS = [["goal", "Goal", "Goals"], ["penalty", "Penalty", "Penalties"], ["shot", "Shot", "Shots"],
+               ["corner", "Corner", "Corners"], ["free_kick", "Free kick", "Free kicks"]];
+  var NOW_S = 2;                             // how long after its instant an action says "now"
+  var GROUPS = [["worst", "Worst (lowest share)"], ["median", "Median (typical minute)"], ["best", "Best (highest share)"]];
+  var LOAD_ERROR = "Could not load data.js. Keep it in the same folder as index.html, or build the viewer again.";
+
+  function $(id) { return document.getElementById(id); }
+  function make(tag, attributes, text) {
+    var element = document.createElement(tag);
+    for (var name in attributes) element.setAttribute(name, attributes[name]);
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+  function shape(tag, attributes) {
+    var element = document.createElementNS(SVG, tag);
+    for (var name in attributes) element.setAttribute(name, attributes[name]);
+    return element;
+  }
+
+  var data = null;                           // window.TRACKING once loaded
+  var period = 0, time = 0, speed = 1;       // index of the period, seconds inside it
+  var playing = false, last = 0, request = 0;
+  var drawn = null;                          // the sample on screen, to redraw only on change
+  var indexes = [];                          // per period: sample number -> position in the arrays
+  var nodes = [], ball = null, layers = {}, items = [], periodInputs = [];
+  var scale = 8;                             // screen pixels per metre
+  var cards = [];                            // the actions of the filtered list, with their buttons
+  var reel = null;                           // {list, at} while "Play highlights" runs
+  var finished = false;                      // the sequence ran to its end and nothing moved since
+  var clicked = null;                        // the last action clicked, while the instant is inside it
+  var shown = null;                          // what the strip says
+  var followed = null;                       // the action the list was last scrolled to
+
+  /* ---------- formats ---------- */
+
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function minutes(seconds) {
+    var whole = Math.floor(seconds + 1e-6);
+    return two(Math.floor(whole / 60)) + ":" + two(whole % 60);
+  }
+  function tenths(seconds) {
+    var value = Math.round(seconds * 10);
+    return minutes(Math.floor(value / 10)) + "." + (value % 10);
+  }
+  function halfName(number) {
+    var ordinal = number === 1 ? "1st" : number === 2 ? "2nd" : number === 3 ? "3rd" : number + "th";
+    return ordinal + " half";
+  }
+  function percent(share) {
+    var value = Math.round(share * 1000) / 10;
+    if (share < 1 && value >= 100) value = 99.9;     // never shown as complete when it is not
+    return value + "%";
+  }
+  function duration() {
+    var slots = data.periods[period].slots;
+    return slots[slots.length - 1] / data.hz;
+  }
+
+  /* ---------- pitch ---------- */
+
+  function drawPitch() {
+    var svg = $("pitch");
+    var length = data.pitch_length, width = data.pitch_width, x = length / 2, y = width / 2;
+    var box = [-(x + MARGIN_X), -(y + MARGIN_Y), length + 2 * MARGIN_X, width + 2 * MARGIN_Y];
+    svg.setAttribute("viewBox", box.join(" "));
+
+    var clip = shape("clipPath", { id: "view" });
+    clip.appendChild(shape("rect", { x: box[0], y: box[1], width: box[2], height: box[3] }));
+    var all = shape("g", { "clip-path": "url(#view)" });
+    var rect = function (left, top, w, h, attributes) {
+      var element = shape("rect", { x: left, y: top, width: w, height: h, "class": "lines" });
+      for (var name in attributes) element.setAttribute(name, attributes[name]);
+      return element;
+    };
+    all.appendChild(rect(-x, -y, length, width, { id: "field", "class": "" }));
+    all.appendChild(rect(-x, -y, length, width, { id: "pitch-outline" }));
+    all.appendChild(shape("line", { x1: 0, y1: -y, x2: 0, y2: y, "class": "lines" }));
+    all.appendChild(shape("circle", { cx: 0, cy: 0, r: 9.15, "class": "lines" }));
+    all.appendChild(shape("circle", { cx: 0, cy: 0, r: 0.3, "class": "spot" }));
+    [-1, 1].forEach(function (side) {
+      var edge = function (depth) { return side < 0 ? -x : x - depth; };
+      all.appendChild(rect(edge(16.5), -20.16, 16.5, 40.32));
+      all.appendChild(rect(edge(5.5), -9.16, 5.5, 18.32));
+      all.appendChild(rect(side < 0 ? -x - 2 : x, -3.66, 2, 7.32));
+      all.appendChild(shape("circle", { cx: side * (x - 11), cy: 0, r: 0.3, "class": "spot" }));
+    });
+
+    layers.camera = shape("polygon", { id: "camera-area", hidden: "" });
+    layers.players = shape("g", {});
+    layers.ball = shape("g", {});
+    all.appendChild(layers.camera);
+    all.appendChild(layers.players);
+    all.appendChild(layers.ball);
+    svg.appendChild(clip);
+    svg.appendChild(all);
+  }
+
+  // Marks have a minimum size on screen, so their size in metres follows the size of the pitch.
+  function measure() {
+    var svg = $("pitch"), size = svg.getBoundingClientRect();
+    if (!data || !size.width || !size.height) return;
+    scale = Math.min(size.width / (data.pitch_length + 2 * MARGIN_X),
+                     size.height / (data.pitch_width + 2 * MARGIN_Y));
+    nodes.forEach(function (node) { if (node) sizePlayer(node); });
+    if (ball) sizeBall();
+  }
+  function sizePlayer(node) {
+    var font = Math.max(12, 1.7 * scale);
+    node.circle.setAttribute("r", Math.max(1.8, 9 / scale));
+    // The text is written in screen pixels and scaled back into metres.
+    node.text.setAttribute("font-size", font.toFixed(1));
+    node.text.setAttribute("y", (0.35 * font).toFixed(1));
+    node.text.setAttribute("transform", "scale(" + 1 / scale + ")");
+  }
+  function sizeBall() { ball.setAttribute("r", Math.max(0.8, 4 / scale)); }
+
+  function playerNode(index) {
+    if (!nodes[index]) {
+      var player = data.players[index];
+      var group = shape("g", { "class": "player", "data-team": player.team });
+      var circle = shape("circle", {});
+      var text = shape("text", {});
+      text.textContent = player.shirt === null ? "" : String(player.shirt);
+      group.appendChild(circle);
+      group.appendChild(text);
+      nodes[index] = { group: group, circle: circle, text: text };
+      sizePlayer(nodes[index]);
+    }
+    return nodes[index];
+  }
+
+  function stateOf(flag) { return flag === null ? "unknown" : flag ? "observed" : "estimated"; }
+
+  function drawFrame(at) {
+    var frames = data.periods[period];
+    var players = at === undefined ? [] : frames.players[at];
+    var spot = at === undefined ? null : frames.ball[at];
+    var view = at === undefined ? null : frames.view[at];
+    var inPlay = at === undefined ? null : frames.in_play[at];
+
+    var counts = { home: [0, 0, 0], away: [0, 0, 0] };     // drawn, observed, estimated
+    var seen = {};
+    players.forEach(function (entry) {
+      var node = playerNode(entry[0]), team = data.players[entry[0]].team, state = stateOf(entry[3]);
+      node.group.setAttribute("transform", "translate(" + entry[1] + " " + -entry[2] + ")");
+      node.group.setAttribute("data-state", state);
+      if (!node.group.parentNode) layers.players.appendChild(node.group);
+      seen[entry[0]] = true;
+      counts[team][0] += 1;
+      if (state === "observed") counts[team][1] += 1;
+      if (state === "estimated") counts[team][2] += 1;
+    });
+    nodes.forEach(function (node, index) { if (node && !seen[index]) node.group.remove(); });
+
+    if (spot) {
+      if (!ball) { ball = shape("circle", { id: "ball" }); sizeBall(); }
+      ball.setAttribute("cx", spot[0]);
+      ball.setAttribute("cy", -spot[1]);
+      ball.setAttribute("data-state", stateOf(spot[2]));
+      if (!ball.parentNode) layers.ball.appendChild(ball);
+    } else if (ball) {
+      ball.remove();
+      ball = null;
+    }
+
+    if (view) {
+      var points = [];
+      for (var i = 0; i < 8; i += 2) points.push(view[i] + "," + -view[i + 1]);
+      layers.camera.setAttribute("points", points.join(" "));
+      layers.camera.removeAttribute("hidden");
+    } else {
+      layers.camera.setAttribute("hidden", "");
+    }
+
+    var message = at === undefined ? "No tracking data at this time"
+      : players.length ? "" : "No player positions in this frame";
+    $("no-data").textContent = message;
+    $("no-data").hidden = !message;
+    $("ball-status").hidden = inPlay !== 0;
+
+    var team = function (name, c) {
+      if (!c[0]) return name + ": 0 drawn";
+      if (!data.has_observed) return name + ": " + c[0] + " drawn · observed/estimated not recorded";
+      return name + ": " + c[0] + " drawn · " + c[1] + " observed · " + c[2] + " estimated";
+    };
+    var rows = [
+      team("Home", counts.home),
+      team("Away", counts.away),
+      "Ball: " + (!spot ? "no position" : data.has_observed && spot[2] !== null ? stateOf(spot[2]) : "drawn"),
+      "Camera area: " + (view ? "shown" : data.has_view ? "not recorded for this frame" : "not recorded by this source"),
+      "Ball in play: " + (inPlay === 1 ? "yes" : inPlay === 0 ? "no"
+        : data.has_in_play ? "not recorded for this frame" : "not recorded by this source")
+    ];
+    rows.forEach(function (row, i) { $("frame-info").children[i].textContent = row; });
+  }
+
+  /* ---------- highlights ---------- */
+
+  function periodIndex(number) {
+    return data.periods.map(function (p) { return p.period; }).indexOf(number);
+  }
+  function name(kind) {
+    return KINDS.filter(function (k) { return k[0] === kind; })[0][1];
+  }
+  // Kinds in time order, consecutive repeats collected.
+  function sequence(action) {
+    var groups = [];
+    action.kinds.forEach(function (kind) {
+      var last = groups[groups.length - 1];
+      if (last && last.kind === kind) last.count += 1;
+      else groups.push({ kind: kind, count: 1 });
+    });
+    return groups.map(function (g) {
+      return { kind: g.kind, text: name(g.kind) + (g.count > 1 ? " \u00d7" + g.count : "") };
+    });
+  }
+  function team(side) { return side === "home" ? "Home" : "Away"; }
+  function instant(action) { return (action.approximate ? "\u2248" : "") + minutes(action.event_s); }
+
+  function contains(action, now) {
+    return action.period === data.periods[period].period &&
+      now >= action.start_s - 1e-6 && now <= action.end_s + 1e-6;
+  }
+  function currentAction(now) {
+    if (reel) return reel.list[reel.at];
+    if (clicked && contains(clicked, now)) return clicked;
+    clicked = null;
+    return data.highlights.reduce(function (best, action) {
+      return contains(action, now) && (!best || action.start_s >= best.start_s) ? action : best;
+    }, null);
+  }
+
+  // Scroll the box of the list, never the page, as little as needed.
+  function follow(button) {
+    var box = $("highlights").getBoundingClientRect(), own = button.getBoundingClientRect();
+    if (own.top < box.top) $("highlights").scrollTop -= box.top - own.top;
+    else if (own.bottom > box.bottom) $("highlights").scrollTop += own.bottom - box.bottom;
+  }
+
+  function showAction(now) {
+    var action = currentAction(now);
+    cards.forEach(function (card) {
+      if (card.action !== action) return card.button.removeAttribute("aria-current");
+      card.button.setAttribute("aria-current", "true");
+      if (reel && followed !== action && !$("panel-highlights").hidden) {
+        followed = action;
+        follow(card.button);
+      }
+    });
+
+    var head = "", kinds = "", tail = "", isNow = false;
+    if (finished) {
+      head = "Highlights finished";
+    } else if (action) {
+      if (reel) head = "Highlights " + (reel.at + 1) + " of " + reel.list.length + " \u00b7 ";
+      kinds = sequence(action).map(function (g) { return g.text; }).join(" \u2192 ");
+      isNow = !action.approximate && now >= action.event_s - 1e-6 && now <= action.event_s + NOW_S + 1e-6;
+      tail = " \u00b7 " + team(action.team) + " \u00b7 at " + instant(action) +
+        (action.approximate ? " (approximate)" : "") + (isNow ? " \u00b7 now" : "") +
+        (reel && !playing ? " \u00b7 paused" : "");
+    }
+    var text = head + kinds + tail;
+    if (text === shown) return;              // the strip is announced only when it changes
+    shown = text;
+    $("action-head").textContent = head;
+    $("action-kinds").textContent = kinds;
+    $("action-tail").textContent = tail;
+    $("action-status").setAttribute("class", isNow ? "now" : "");
+    $("action-status").hidden = !text;
+  }
+
+  function endReel() {
+    reel = null;
+    followed = null;
+    $("reel").textContent = "Play highlights";
+  }
+  // A command on the time ends the sequence; play or pause stay as that command leaves them.
+  function takeOver() {
+    endReel();
+    finished = false;
+  }
+  function moveTo(action) {
+    setPeriod(periodIndex(action.period));
+    time = action.start_s;
+    last = performance.now();
+  }
+
+  function startReel() {
+    var list = cards.map(function (card) { return card.action; });
+    if (!list.length) return;
+    var at = finished ? 0 : list.indexOf(currentAction(time));
+    if (at < 0) {
+      at = list.map(function (a) {
+        var index = periodIndex(a.period);
+        return index > period || (index === period && a.event_s > time);
+      }).indexOf(true);
+    }
+    reel = { list: list, at: Math.max(at, 0) };
+    finished = false;
+    followed = null;
+    moveTo(reel.list[reel.at]);
+    $("reel").textContent = "Stop highlights";
+    if (!playing) play();
+    else render();
+    $("play").focus();                       // so that Space pauses and does not stop the sequence
+  }
+  function toggleReel() {
+    if (!reel) return startReel();
+    endReel();
+    pause();
+  }
+
+  // At the end of an action, cut to the next one; true when the sequence is over.
+  function cut() {
+    var end = Math.min(reel.list[reel.at].end_s, duration());
+    if (time < end - 1e-6) return false;
+    if (reel.at + 1 < reel.list.length) {
+      reel.at += 1;
+      moveTo(reel.list[reel.at]);
+      return false;
+    }
+    time = end;
+    endReel();
+    finished = true;
+    return true;
+  }
+
+  function card(action, hasXg) {
+    var button = make("button", {
+      type: "button", "data-period": action.period, "data-start": action.start_s,
+      "data-event": action.event_s, "data-end": action.end_s, "data-team": action.team,
+      "data-kind": action.kind
+    });
+    var line = function (attributes) {
+      var element = make("span", attributes || {});
+      button.appendChild(element);
+      button.appendChild(document.createTextNode(" "));
+      return element;
+    };
+    var first = line({ "class": "first" }), types = make("span", {});
+    sequence(action).forEach(function (group, i) {
+      if (i) types.appendChild(document.createTextNode(" \u2192 "));
+      var word = make("span", group.kind === action.kind ? { "class": "main" } : {});
+      if (group.kind === "goal") {
+        word.appendChild(make("span", { "class": "goal" }, name("goal")));
+        var rest = group.text.slice(name("goal").length);
+        if (rest) word.appendChild(make("span", {}, rest));
+      } else {
+        word.textContent = group.text;
+      }
+      types.appendChild(word);
+    });
+    first.appendChild(types);
+    first.appendChild(document.createTextNode(" "));
+    first.appendChild(make("span", {}, instant(action)));
+
+    var second = line();
+    second.appendChild(make("span", { "class": "mark " + action.team, "aria-hidden": "true" }));
+    var facts = team(action.team) + " \u00b7 usable" +
+      (action.usable_share === null ? ": not available" : " " + percent(action.usable_share));
+    var attempt = action.kinds.some(function (k) { return k === "goal" || k === "shot" || k === "penalty"; });
+    if (action.xg !== null) facts += " \u00b7 xG " + action.xg.toFixed(2);
+    else if (hasXg && attempt) facts += " \u00b7 xG n/a";
+    second.appendChild(make("span", {}, facts));
+    if (action.approximate) line().textContent = "time approximate";
+
+    button.addEventListener("click", function () {
+      takeOver();
+      moveTo(action);
+      clicked = action;
+      render();
+    });
+    return button;
+  }
+
+  function buildList() {
+    var box = $("highlights"), kind = $("kind-filter").value, number = null;
+    var hasXg = data.highlights.some(function (a) { return a.xg !== null; });
+    box.textContent = "";
+    box.scrollTop = 0;
+    cards = [];
+    data.highlights.forEach(function (action) {
+      if (kind !== "all" && action.kinds.indexOf(kind) < 0) return;
+      if (action.period !== number) {
+        number = action.period;
+        box.appendChild(make("h3", {}, halfName(number)));
+      }
+      var button = card(action, hasXg);
+      box.appendChild(button);
+      cards.push({ action: action, button: button });
+    });
+  }
+
+  function buildHighlights() {
+    var notes = $("highlight-notes"), actions = data.highlights;
+    var note = function (text, attributes) { notes.appendChild(make("p", attributes || {}, text)); };
+    if (!data.has_events) {
+      $("reel-row").hidden = true;
+      notes.hidden = true;
+      $("highlights").appendChild(make("p", {}, "No highlights: this source has no event data."));
+      return;
+    }
+    if (actions.length) {
+      note("Usable: share of in-play frames where each team has at most 1 outfield player " +
+           (data.has_observed ? "not observed." : "missing."));
+      if (!actions.some(function (a) { return a.xg !== null; })) note("This source has no xG.");
+    }
+    if (data.events_note) note(data.events_note);
+    var missing = data.goals_missing;
+    if (missing) {
+      note(missing === 1 ? "1 goal of the official result is not in this list."
+        : missing + " goals of the official result are not in this list.", { id: "goals-missing" });
+    }
+    if (!actions.length) {
+      $("reel-row").hidden = true;
+      $("highlights").appendChild(make("p", {}, "No highlights for this match."));
+      return;
+    }
+
+    var option = function (value, label, count) {
+      $("kind-filter").appendChild(make("option", { value: value }, label + " (" + count + ")"));
+    };
+    option("all", "All", actions.length);
+    KINDS.forEach(function (k) {
+      var count = actions.filter(function (a) { return a.kinds.indexOf(k[0]) >= 0; }).length;
+      if (count) option(k[0], k[2], count);
+    });
+    $("kind-filter").value = "all";
+    buildList();
+  }
+
+  function selectTab(chosen) {
+    TABS.forEach(function (tab) {
+      var on = tab === chosen;
+      $("tab-" + tab).setAttribute("aria-selected", String(on));
+      $("tab-" + tab).tabIndex = on ? 0 : -1;
+      $("panel-" + tab).hidden = !on;
+    });
+    followed = null;                         // a hidden list could not be scrolled
+    render();
+  }
+
+  /* ---------- time ---------- */
+
+  function render() {
+    var now = Math.round(time * 10) / 10;
+    var sample = Math.floor(now * data.hz + 1e-6);
+    var end = duration();
+
+    $("clock").textContent = "Time in period " + tenths(now) + " / " + tenths(end);
+    $("clock").setAttribute("data-t", now.toFixed(1));
+    $("time").max = String(end);
+    $("time").value = String(now);
+    $("time").setAttribute("aria-valuetext", minutes(now) + " of " + minutes(end));
+
+    if (drawn !== period + ":" + sample) {
+      drawn = period + ":" + sample;
+      drawFrame(indexes[period].get(sample));
+    }
+
+    var number = data.periods[period].period;
+    items.forEach(function (item) {
+      var m = item.moment;
+      if (m.period === number && now >= m.start_s && now < m.end_s) item.button.setAttribute("aria-current", "true");
+      else item.button.removeAttribute("aria-current");
+    });
+    showAction(now);
+  }
+
+  function seek(seconds) {
+    time = Math.min(duration(), Math.max(0, Math.round(seconds * 10) / 10));
+    last = performance.now();
+    render();
+  }
+
+  function advance() {
+    if (!playing) return;
+    var now = performance.now();
+    time = Math.min(duration(), time + (now - last) / 1000 * speed);
+    last = now;
+    if (reel ? cut() : time >= duration()) stop();
+    else request = requestAnimationFrame(advance);
+    render();
+  }
+
+  function stop() {
+    playing = false;
+    cancelAnimationFrame(request);
+    $("play").textContent = "Play";
+  }
+  function pause() {
+    stop();
+    // Rest on the sample that is drawn, which is also a position of the time bar.
+    time = Math.floor(Math.round(time * 10) / 10 * data.hz + 1e-6) / data.hz;
+    render();
+  }
+  function play() {
+    if (time >= duration()) time = 0;
+    finished = false;
+    playing = true;
+    last = performance.now();
+    $("play").textContent = "Pause";
+    request = requestAnimationFrame(advance);
+    render();
+  }
+  function toggle() { if (playing) pause(); else play(); }
+
+  function setPeriod(index) {
+    period = index;
+    periodInputs[index].checked = true;
+  }
+
+  /* ---------- page ---------- */
+
+  function buildPeriods() {
+    data.periods.forEach(function (entry, index) {
+      var label = make("label", { "class": "choice" });
+      var input = make("input", { type: "radio", name: "period", value: String(entry.period), autocomplete: "off" });
+      input.addEventListener("change", function () {
+        takeOver();
+        pause();
+        setPeriod(index);
+        seek(0);
+      });
+      label.appendChild(input);
+      label.appendChild(make("span", {}, halfName(entry.period)));
+      $("periods").appendChild(label);
+      periodInputs.push(input);
+    });
+    setPeriod(0);
+  }
+
+  function buildLegend() {
+    var entry = function (mark, text) {
+      var item = make("span", {});
+      item.appendChild(make("span", { "class": "mark " + mark, "aria-hidden": "true" }));
+      item.appendChild(make("span", {}, text));
+      $("legend").appendChild(item);
+    };
+    var note = data.has_observed ? "" : " (observed or estimated: not recorded)";
+    entry("home", "Home" + note);
+    entry("away", "Away" + note);
+    if (data.has_observed) entry("estimated", "Estimated");
+    entry("ball", "Ball");
+    if (data.has_view) entry("area", "Camera area");
+  }
+
+  function buildMoments() {
+    var list = $("moments"), moments = data.moments;
+    if (!moments.length) {
+      list.appendChild(make("p", {}, data.has_in_play
+        ? "No review moments for this match."
+        : "No review moments: this source does not record ball in play."));
+      return;
+    }
+    $("explain").textContent = "Minutes with 30 s or more of ball in play, ranked by usable share: " +
+      (data.has_observed
+        ? "in-play frames where each team has at most 1 outfield player not observed."
+        : "in-play frames where each team has at most 1 outfield player missing. This source does not record observed or estimated.") +
+      " \"Fast\" counts player moves over 12 m/s in play, usually tracking errors. One jump can count more than once, " +
+      "more often when the source has a higher frame rate. At equal share, Worst takes the minutes with the most, " +
+      "Best those with the fewest.";
+    $("explain").hidden = false;
+    $("columns").hidden = false;
+
+    var same = function (key) { return moments.every(function (m) { return m[key] === moments[0][key]; }); };
+    if (moments.length > 1 && same("usable_share")) {
+      $("equal").textContent = same("fast_moves")
+        ? "All listed minutes have the same share and fast moves: their order says nothing about quality."
+        : "All listed minutes have the same share: only the fast moves set Worst apart from Best.";
+      $("equal").hidden = false;
+    }
+
+    GROUPS.forEach(function (group) {
+      var members = moments.filter(function (m) { return m.kind === group[0]; });
+      if (!members.length) return;
+      list.appendChild(make("h3", {}, group[1]));
+      members.forEach(function (m) {
+        var button = make("button", { type: "button" },
+          halfName(m.period) + " · " + minutes(m.start_s) + "–" + minutes(m.end_s) + " · " +
+          percent(m.usable_share) + " · " + m.fast_moves + " fast");
+        button.addEventListener("click", function () {
+          takeOver();
+          setPeriod(periodIndex(m.period));
+          seek(m.start_s);
+        });
+        list.appendChild(button);
+        items.push({ moment: m, button: button });
+      });
+    });
+  }
+
+  function jump(seconds) {                   // a command of the user on the time
+    takeOver();
+    seek(seconds);
+  }
+
+  function listen() {
+    $("play").addEventListener("click", toggle);
+    $("back5").addEventListener("click", function () { jump(time - 5); });
+    $("back").addEventListener("click", function () { jump(time - 0.2); });
+    $("forward").addEventListener("click", function () { jump(time + 0.2); });
+    $("forward5").addEventListener("click", function () { jump(time + 5); });
+    $("time").addEventListener("input", function () { jump(Number($("time").value)); });
+    $("reel").addEventListener("click", toggleReel);
+    $("kind-filter").addEventListener("change", function () {
+      endReel();
+      buildList();
+      render();
+    });
+    TABS.forEach(function (tab, i) {
+      $("tab-" + tab).addEventListener("click", function () { selectTab(tab); });
+      $("tab-" + tab).addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        var other = TABS[(i + 1) % TABS.length];
+        selectTab(other);
+        $("tab-" + other).focus();
+        event.preventDefault();
+      });
+    });
+    speedInputs().forEach(function (input) {
+      input.addEventListener("change", function () { speed = Number(input.value); });
+    });
+    // Shortcuts act only while the focus is on the page: a focused control keeps its own keys.
+    document.addEventListener("keydown", function (event) {
+      var target = event.target;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (target && /^(INPUT|BUTTON|SELECT|TEXTAREA|A)$/i.test(target.tagName)) return;
+      if (event.key === " ") { if (!event.repeat) toggle(); }
+      else if (event.key === "ArrowLeft") jump(time - 5);
+      else if (event.key === "ArrowRight") jump(time + 5);
+      else return;
+      event.preventDefault();
+    });
+    window.addEventListener("resize", measure);
+    if (window.ResizeObserver) new ResizeObserver(measure).observe($("stage"));
+  }
+
+  function speedInputs() {
+    return Array.prototype.map.call($("speeds").children, function (child) { return child.children[0]; })
+      .filter(function (input) { return input && input.getAttribute("name") === "speed"; });
+  }
+
+  function start() {
+    data = window.TRACKING;
+    data.periods.forEach(function (entry) {
+      indexes.push(new Map(entry.slots.map(function (sample, at) { return [sample, at]; })));
+    });
+    for (var i = 0; i < 5; i++) $("frame-info").appendChild(make("p", {}));
+    drawPitch();
+    $("loading").hidden = true;
+    $("pitch").removeAttribute("hidden");
+    buildPeriods();
+    buildLegend();
+    buildMoments();
+    buildHighlights();
+    listen();
+    CONTROLS.forEach(function (id) { $(id).disabled = false; });
+    speedInputs().forEach(function (input) { input.disabled = false; });
+    measure();
+    render();
+  }
+
+  function fail() { $("loading").textContent = LOAD_ERROR; }
+
+  // data.js is added from code so that "still loading" and "cannot load" can be told apart.
+  var script = document.createElement("script");
+  script.onload = function () { if (window.TRACKING) start(); else fail(); };
+  script.onerror = fail;
+  script.src = "data.js";
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

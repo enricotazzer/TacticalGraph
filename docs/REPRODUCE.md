@@ -101,3 +101,23 @@ python scripts/render_tables.py
 python -m pytest -q
 python scripts/check_app_pages.py
 ```
+
+## 7. Tracking data (version 2)
+
+Independent of the blocks above. About 5 GB of downloads and derived files; one match is processed
+at a time.
+
+```bash
+python scripts/download_tracking.py --source all
+python scripts/build_tracking.py --source all
+python scripts/check_tracking_reader.py --match J03WOH
+python scripts/audit_tracking.py
+python scripts/render_tables.py
+```
+
+The local viewer of one or more matches, opened with a double click:
+
+```bash
+python scripts/build_tracking_viewer.py --source idsse --match J03WOH
+python scripts/build_tracking_viewer.py --source skillcorner --match 1886347
+```
