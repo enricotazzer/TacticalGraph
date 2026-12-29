@@ -1,5 +1,12 @@
 # Version 2: plan
 
+> **Note of 2026-12-28.** Decisions taken on 2026-12-27 change the plan below:
+>
+> - v2 is about the coach's own team after the match; the opponent analysis moves to v3;
+> - hypotheses H1b, H2b, H4, H5 and H6 are out of v2.0;
+> - tracking comes first: its analysis is in [TRACKING_DATA.md](TRACKING_DATA.md);
+> - phases of play will cross our own rules with SkillCorner's phases.
+
 Version 1 answered "what can passing networks and event data support?" and closed with a corrected
 set of results. Version 2 has two aims:
 

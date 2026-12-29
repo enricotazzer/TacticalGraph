@@ -6,8 +6,9 @@
 Version 1 was reviewed with figures in the README that no longer matched any report: a table typed
 by hand goes stale without anything failing. So a table that quotes a result sits between
 `<!-- table:NAME -->` and `<!-- /table -->`, and only this script writes there. The prose around it
-stays hand-written. Everything is read from `demo_data/reports/`, which is committed, so the check
-runs in CI without the data drive.
+stays hand-written. Everything is read from `demo_data/reports/` and, for the tracking tables, from
+`docs/reports/tracking_audit.json`. Both are committed, so the check runs in CI without the data
+drive.
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REPORTS = REPO_ROOT / "demo_data" / "reports"
-DOCUMENTS = ("README.md", "docs/RESULTS_V1.md")
+TRACKING_REPORT = REPO_ROOT / "docs" / "reports" / "tracking_audit.json"
+DOCUMENTS = ("README.md", "docs/RESULTS_V1.md", "docs/TRACKING_DATA.md")
 MARKER = re.compile(r"(<!-- table:(\w+) -->\n).*?(<!-- /table -->)", re.S)
 
 MODELS = {
@@ -173,8 +175,126 @@ def policy() -> str:
                   "Same choice, knock-out", "Value x1000, knock-out"], rows)
 
 
+SOURCES = {"idsse": "IDSSE", "skillcorner": "SkillCorner"}
+MEASURED = {  # what a verdict of the source says
+    True: "players observed by the provider",
+    False: "presence of the data, not its precision (no observed flag)",
+}
+
+
+def tracking() -> dict:
+    return json.loads(TRACKING_REPORT.read_text())
+
+
+def percent(share: float | None) -> str:
+    return "n/a" if share is None else f"{share:.1%}"
+
+
+def percent_range(spread_: dict) -> str:
+    return f"{percent(spread_['min'])} to {percent(spread_['max'])}"
+
+
+def tracking_quality() -> str:
+    report = tracking()
+    measures, verdicts = [], []
+    for match in report["matches"]:
+        key = [SOURCES[match["source"]], match["match_id"]]
+        quality = match["quality"]
+        measures.append([*key, f"{match['home']} - {match['away']}",
+                         percent(quality["frame_completeness"]),
+                         f"{quality['in_play_minutes']:.1f}",
+                         percent(quality["ball_present_share"]),
+                         percent(quality["possession_known_share"]),
+                         f"{quality['speed_violation_share']:.3%}",
+                         percent(quality["observed_share"])])
+        verdicts.append([*key, *[f"{percent(share)} ({percent(match['shares_with_estimated'][a])}) "
+                                 f"{match['verdicts'][a]}"
+                                 for a, share in match["shares"].items()]])
+    first = table(["Source", "Match", "Teams", "Frames present", "In play, min", "Ball present",
+                   "Possession known", "Moves over the speed limit", "Players observed"], measures)
+    second = table(["Source", "Match",
+                    *[a.capitalize() for a in report["matches"][0]["shares"]]], verdicts)
+    return first + "\nUsable share (with estimated positions) and verdict:\n\n" + second
+
+
+def tracking_verdicts() -> str:
+    report = tracking()
+    rows = []
+    for source, summary in report["sources"].items():
+        for analysis, found in summary["analyses"].items():
+            with_estimated = found["share_with_estimated"]
+            rows.append([
+                SOURCES[source], analysis, found["verdict"],
+                f"{found['n_reliable']} / {found['n_limited']} / {found['n_excluded']}",
+                percent(found["share"]["median"]), percent_range(found["share"]),
+                f"{percent(with_estimated['median'])} ({percent_range(with_estimated)})",
+                MEASURED[source in report["framing"]],
+            ])
+    return table(["Source", "Analysis", "Source verdict", "Matches reliable / limited / excluded",
+                  "Median usable share", "Range", "With estimated positions: median (range)",
+                  "What the verdict measures"], rows)
+
+
+def tracking_framing() -> str:
+    report = tracking()
+    matches = []
+    for match in report["matches"]:
+        found = match["framing"]
+        if found is None:
+            continue
+        dark = found["blackouts"]
+        matches.append([match["match_id"], percent(found["visible_area_share"]),
+                        f"{found['visible_area_missing_samples']} of "
+                        f"{found['visible_area_samples']}",
+                        str(dark["count"]), f"{dark['total_s']:.1f}", f"{dark['max_s']:.1f}",
+                        percent(dark["share_of_play"]), str(dark["frames_without_rows"]),
+                        str(dark["frames_estimated_only"])])
+    out = table(["Match", "Pitch in view, mean", "Samples without a polygon",
+                 "Stretches without observed players", "Total, s", "Longest, s",
+                 "Share of play", "Frames with no player row", "Frames with estimates only"],
+                matches)
+    for source, found in report["framing"].items():
+        zones = {(z["third"], z["channel"]): z for z in found["observed_by_zone"]}
+        rows = [[channel, *[f"{percent(zones[third, channel]['observed_share'])} "
+                            f"(n {zones[third, channel]['n']})"
+                            for third in ("left", "middle", "right")]]
+                for channel in ("top", "centre", "bottom")]
+        out += f"\n{SOURCES[source]}, observed player rows by fixed part of the pitch:\n\n"
+        out += table(["Channel \\ third", "left", "middle", "right"], rows)
+        roles = {(r["role"], r["in_possession"]): r for r in found["observed_by_role"]}
+        rows = [[role, *[f"{percent(roles[role, own]['observed_share'])} (n {roles[role, own]['n']})"
+                         for own in (True, False)]]
+                for role in dict.fromkeys(r["role"] for r in found["observed_by_role"])]
+        out += f"\n{SOURCES[source]}, observed player rows by role:\n\n"
+        out += table(["Role", "Own team in possession", "Other team in possession"], rows)
+    return out
+
+
+def tracking_demos() -> str:
+    report = tracking()
+    matches = {(m["source"], m["match_id"]): m for m in report["matches"]}
+    rows = []
+    for demo in report["demos"]:
+        source, team = demo["source"], demo["team"]
+        chosen = []
+        for match_id in demo["match_ids"]:
+            match = matches[source, match_id]
+            at_home = match["home"] == team
+            chosen.append(f"{match_id} ({'home' if at_home else 'away'}, "
+                          f"{match['away' if at_home else 'home']})")
+        played = sum(team in (m["home"], m["away"]) for (s, _), m in matches.items()
+                     if s == source)
+        rows.append([SOURCES[source], team, str(played), "; ".join(chosen),
+                     f"{demo['n_reliable']} of {4 * len(demo['match_ids'])}",
+                     percent(demo["mean_share"])])
+    return table(["Source", "Team", "Matches available", "Proposed matches",
+                  "Reliable verdicts", "Mean usable share"], rows)
+
+
 TABLES = {"prediction": prediction, "pool": pool, "patterns": patterns, "playbook": playbook,
-          "completion": completion, "policy": policy}
+          "completion": completion, "policy": policy,
+          "tracking_quality": tracking_quality, "tracking_verdicts": tracking_verdicts,
+          "tracking_framing": tracking_framing, "tracking_demos": tracking_demos}
 
 
 def render(text: str) -> str:

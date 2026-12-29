@@ -24,9 +24,9 @@ separately in [DATA_SOURCES.md](DATA_SOURCES.md) — read that before proposing 
   64 matches is far too few for Module 3, whose unit is a match; Module 5's unit is a pass, of
   which there are ~57k. The cost is honest: it is a tournament, not a league, so nothing
   transfers back to the league analysis in either direction.
-- **Tracking is out of scope.** No open tracking exists at league-season scale. If it is ever
-  added, PFF FC's World Cup 2022 release (64 matches, 30 fps, identified players) is the
-  candidate, because it overlaps StatsBomb's WC 2022 events and 360 exactly.
+- **Tracking was out of scope in version 1.** Version 2 reads two open sources, IDSSE and
+  SkillCorner: see [TRACKING_DATA.md](TRACKING_DATA.md). No open tracking exists at league-season
+  scale.
 
 ## Phases 4-5 — Modules 3 and 4: IMPLEMENTED
 

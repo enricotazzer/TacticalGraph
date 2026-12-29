@@ -94,6 +94,8 @@ def sample(tmp_path):
 def test_estimated_players_stay_marked(sample):
     assert sample.positions["observed"].isin([True, False]).all()
     assert (~sample.positions["observed"]).any()
+    first = sample.positions.query("frame == 10 and team != 'ball'").set_index("player_id")
+    assert first.loc[["10", "11", "20"], "observed"].tolist() == [True, False, True]
 
 
 def test_a_frame_without_detections_is_kept(sample):

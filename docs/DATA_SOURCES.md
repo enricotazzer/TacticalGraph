@@ -129,30 +129,24 @@ independent of who touches the ball. What is actually obtainable:
 
 | Source | Matches | Rate | Players identified | Licence |
 |---|---|---|---|---|
-| **PFF FC — World Cup 2022** | **64** (all) | **30 fps** | yes | free, form-gated; terms not published |
-| SkillCorner open data | 10 (A-League 24/25) | 10 fps | yes (~97% accurate) | **MIT** |
-| SkillCorner / Friends-of-Tracking | 9 (top-5 leagues) | 10 fps | yes | open |
-| Metrica Sports sample | 3 | 25 fps | anonymised | open |
+| **IDSSE / Bassek et al.** (Bundesliga and 2. Bundesliga 22/23) | **7** | 25 fps | yes | **CC BY 4.0** |
+| **SkillCorner open data** (A-League 24/25) | **20** | 10 fps | yes (~97% accurate) | **MIT** |
+| PFF FC, World Cup 2022 | 64 (all) | 30 fps | yes | free, form-gated; terms not published |
+| Metrica Sports sample | 3 | 25 fps | anonymised | no licence |
 | 3. Liga 2023/24 (STS/Track 160) | 336 (full season) | 25 fps | yes | research agreement only |
 | Frauen-Bundesliga 2023/24 (STS) | 116 | 25 fps | yes | research agreement only |
 
 The PFF World Cup figures come from a published dataset table (64 matches, 29,931 passes,
 **11,849,751 frames** at 30 fps ≈ 103 minutes per match), not from marketing copy.
 
-**Scope decision: tracking is out of scope for this project, and the limitation is reported
-rather than worked around.** Two unresolved points, both checkable and neither resolvable from
-public pages:
+**Scope decision: version 2 uses IDSSE and SkillCorner.** Version 1 left tracking out; version 2
+reads these two sources because their licences are clear. What their data can and cannot support is
+measured in [TRACKING_DATA.md](TRACKING_DATA.md). Neither has video.
 
-1. PFF's own blog describes the dataset as *broadcast* tracking while the academic table
-   classifies it as *optical*. This determines whether off-camera players are interpolated or
-   simply absent — which matters for any off-ball claim.
-2. The licence terms sit behind the download form, so whether they permit a public portfolio
-   repository is unconfirmed. `fchelp@pff.com` is the stated contact.
-
-If tracking is ever brought in, **PFF World Cup 2022 is the candidate**, because it covers the
-same 64 matches as StatsBomb's WC 2022 events *and* 360 — three data layers on one corpus, and
-tracking's player identities would unblock the player-level defensive centrality that 360
-cannot support.
+PFF is not used: its licence terms sit behind the download form (`fchelp@pff.com` is the stated
+contact), and its own blog calls the data *broadcast* tracking while the academic table calls it
+*optical*. It remains the candidate if tracking is extended, because it covers the same 64 matches
+as StatsBomb's WC 2022 events and 360.
 
 No open tracking exists at league-season scale for the Premier League, Bundesliga or Serie A.
 Premier League tracking is collected commercially (Second Spectrum, now Genius Sports/Hawk-Eye)
